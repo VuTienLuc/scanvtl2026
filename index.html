@@ -679,6 +679,9 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .v2row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .v2row .vq.lab{min-width:70px}
 .void .hint{margin:0}
+.dual-t{display:grid;gap:6px}
+.dualcard{border-color:var(--warn);background:var(--warn-soft)}
+.dual-l{margin:6px 0;padding-left:18px;display:grid;gap:3px}
 
 /* — Thông tin lớp, kiểm tra danh sách, so sánh, nhận xét quá trình — */
 .gtabs{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -2209,6 +2212,7 @@ function flags(sh) {
   const d = sh.data, f = []; if (!d) return f;
   if (!grade(d)) f.push(['Không khớp mã đề', 'bad']);
   if (d.low) f.push([d.omr ? 'Ô tô mờ' : 'AI chưa chắc', '']);
+  if (d.dual?.length) f.push([`Tô 2 ô: ${d.dual.slice(0, 3).map(x => x.lab).join(', ')}${d.dual.length > 3 ? '…' : ''} · chọn ô đậm`, '']);
   if (d.p1.includes('X') || d.p2.some(r => r.includes('X'))) f.push(['Tô nhiều ô', '']);
   if (sh.match) {
     if (sh.match.how === 'none') f.push(['Không có trong DS lớp', 'bad']);
@@ -2295,9 +2299,9 @@ async function addFiles(list) {
   renderAll();
   if (errs.length) toast(errs[0]);
   else if (added && omrOn()) {
-    const mine = sheets.slice(before), bad = mine.filter(s => s.status === 'error').length, low = mine.filter(s => s.data?.low).length;
+    const mine = sheets.slice(before), bad = mine.filter(s => s.status === 'error').length, low = mine.filter(s => s.data?.low).length, du = mine.filter(s => s.data?.dual?.length).length;
     const q = mine.filter(s => s.viaAi && s.status === 'wait'), done = added - bad - q.length;
-    toast(`Máy đã chấm ${done}/${added} phiếu${q.length ? ` · ${q.length} phiếu khác mẫu chuyển AI đọc${engineReady() ? '' : ' (AI chưa sẵn sàng)'}` : ''}${bad ? ` · ${bad} phiếu không đọc được` : ''}${low ? ` · ${low} phiếu có ô cần xem lại` : ''}`, bad ? { label: 'Xem phiếu lỗi', fn: () => { shFilter = 'error'; selMode = false; openPane('sheets'); renderSheets(); } } : undefined);
+    toast(`Máy đã chấm ${done}/${added} phiếu${q.length ? ` · ${q.length} phiếu khác mẫu chuyển AI đọc${engineReady() ? '' : ' (AI chưa sẵn sàng)'}` : ''}${bad ? ` · ${bad} phiếu không đọc được` : ''}${low ? ` · ${low} phiếu có ô cần xem lại` : ''}${du ? ` · ${du} phiếu tô 2 ô, đã chọn ô đậm` : ''}`, bad ? { label: 'Xem phiếu lỗi', fn: () => { shFilter = 'error'; selMode = false; openPane('sheets'); renderSheets(); } } : undefined);
     if (q.length && engineReady()) setTimeout(() => runAll(q.map(s => s.id), false, 'ai'), 0);
   }
   else if (added) toast(`Đã thêm ${added} phiếu`);
@@ -2760,6 +2764,7 @@ const SH_FILTERS = [
   ['all', 'Tất cả', () => true],
   ['error', 'Lỗi', s => s.status === 'error'],
   ['review', 'Cần xem lại', s => s.status === 'done' && flags(s).length > 0],
+  ['dual', 'Tô 2 ô', s => s.status === 'done' && s.data?.dual?.length > 0],
   ['wait', 'Chờ chấm', s => s.status === 'wait'],
   ['done', 'Đã chấm', s => s.status === 'done']
 ];
@@ -2972,9 +2977,10 @@ function renderDetail() {
     h += `<label class="field"><span>Học sinh lớp ${esc(cfg.curClass)}${how ? ' · ' + how : ''}</span><select id="dStu"><option value="">— Chọn học sinh —</option>${RO.map((r, i) => `<option value="${i}"${cur !== null && normSbd(r.sbd) === cur ? ' selected' : ''}>${esc(r.stt)}. ${esc(r.ten)} · ${esc(r.sbd)}</option>`).join('')}</select></label>
       <p class="hint" style="margin-top:-8px">${d.omr ? 'Máy' : 'AI'} đọc trên phiếu: SBD <b class="mono">${esc(d.sbd_doc || '—')}</b>${d.omr ? '' : ' · ' + esc(d.ten_doc || 'không ghi tên')}</p>`;
   }
+  if (d.omr && d.dual?.length) h += `<div class="note warn"><b>Câu tô 2 ô, máy đã chọn ô đậm hơn:</b><ul class="dual-l">${d.dual.map(x => `<li><b>${esc(x.lab)}</b>: chọn <b>${esc(x.pick)}</b>, bỏ ${esc(x.drop)} (${x.dam ? 'cũng tô nhưng nhạt hơn' : 'tô mờ, có thể đã tẩy'})</li>`).join('')}</ul>Ô bỏ được khoanh nét đứt màu cam trên ảnh. Sai thì thầy sửa trực tiếp bên dưới.</div>`;
   if (d.omr && d.low) h += `<div class="note warn">Máy thấy ${esc(d.note)} (vòng cam trên ảnh). Đối chiếu ảnh và sửa trực tiếp bên dưới nếu cần.</div>`;
   else if (!d.omr && (d.low || d.note)) h += `<div class="note warn">AI đánh dấu cần xem lại${d.note ? ': ' + esc(d.note) : ''}. Đối chiếu ảnh và sửa trực tiếp bên dưới.</div>`;
-  if (d.omr) h += `<p class="hint" style="margin-top:-6px">Vòng xanh: ô máy đọc là đã tô · vòng cam: ô tô mờ, tẩy chưa sạch hoặc tô nhiều ô.</p>`;
+  if (d.omr) h += `<p class="hint" style="margin-top:-6px">Vòng xanh: ô máy chọn · vòng cam nét đứt: ô mờ hoặc ô bị bỏ khi tô 2 ô · vòng cam liền: tô nhiều ô đậm như nhau.</p>`;
   if (!g) {
     h += `<div class="note bad">Không có đáp án cho mã đề "${esc(d.ma_de || 'trống')}". Sửa mã đề ở trên cho đúng, hoặc thêm mã đề này ở bước 1.</div>`;
   } else {
@@ -3601,7 +3607,10 @@ function renderSummary() {
   const code = codes.length > 1 ? (sumCode || codes[0]) : '';
   const st = qStats(code), worst = st.items.filter(x => x.pct < 1).sort((a, b) => a.pct - b.pct).slice(0, 5);
   if (!L.length) { $('#sumBody').innerHTML = '<div class="empty">Chưa có bài nào chấm xong. Chấm phiếu ở bước 3 trước.</div>'; return; }
-  $('#sumBody').innerHTML = `
+  const DU = L.filter(x => x.s.data?.dual?.length);
+  $('#sumBody').innerHTML = `${DU.length ? `<section class="card dualcard"><h4>Ghi chú: câu tô 2 ô <span>${DU.length} phiếu</span></h4>
+    <p class="hint" style="color:var(--ink)">Các câu dưới đây có 2 ô cùng được tô. Máy đã chọn ô đậm hơn để chấm, ô nhạt hơn bị bỏ.</p>
+    <div class="dual-t">${DU.map(({ s }) => `<button type="button" class="wrow" data-dualopen="${s.id}"><b>${esc(s.data.ho_ten || 'SBD ' + (s.data.sbd || '?'))}</b><small>${s.data.dual.map(x => `${esc(x.lab)}: chọn ${esc(x.pick)}, bỏ ${esc(x.drop)}`).join(' · ')}</small></button>`).join('')}</div></section>` : ''}
   <section class="card"><h4>Xuất và chia sẻ <span>${L.length} học sinh</span></h4>
     <div class="exp-grid">
       <button class="exp" type="button" data-exp="pdfclass"><b>Báo cáo PDF cả lớp</b><span>Thống kê, phổ điểm, xếp loại, bảng điểm, phân tích từng câu, chi tiết bài làm từng em</span></button>
@@ -4000,9 +4009,9 @@ async function scanOmr(full, r) {
   scan.n++; scan.ids.push(sh.id);
   const img = $('#scanLast'); img.src = sh.thumb; img.style.visibility = 'visible';
   const g = grade(sh.data), who = sh.data.ho_ten || (sh.data.sbd ? 'SBD ' + sh.data.sbd : 'chưa đọc được SBD');
-  const warn = sh.data.low || !g || (sh.match && sh.match.how !== 'exact');
+  const warn = sh.data.low || sh.data.dual?.length || !g || (sh.match && sh.match.how !== 'exact');
   setTimeout(renderAll, 0);
-  scanKeep(`Phiếu ${scan.n} · ${who} · ${g ? fmt(g.total) + ' điểm' : 'không khớp mã đề ' + (sh.data.ma_de || '')}${sh.data.low ? ' · có ô cần xem lại' : ''} · đổi phiếu tiếp`, warn ? 'warn' : true);
+  scanKeep(`Phiếu ${scan.n} · ${who} · ${g ? fmt(g.total) + ' điểm' : 'không khớp mã đề ' + (sh.data.ma_de || '')}${sh.data.dual?.length ? ` · ${sh.data.dual.map(x => x.lab + ' chọn ' + x.pick).join(', ')} (tô 2 ô)` : ''}${sh.data.low ? ' · có ô cần xem lại' : ''} · đổi phiếu tiếp`, warn ? 'warn' : true);
   return true;
 }
 async function openScanner(target) {
@@ -4325,16 +4334,18 @@ function omrRead(src) {
   fits.forEach(f => f.blk.cells.forEach((c, i) => {
     const key = f.blk.kind + ':' + c.g; (groups[key] = groups[key] || []).push({ o: c.o, v: f.fill[i], x: c.x * S + f.dx, y: c.y * S + f.dy, r: f.blk.r * S });
   }));
-  const marks = [], unsure = [], stat = {};
+  const marks = [], unsure = [], stat = {}, dual = [];
+  const chOf = (kind, o) => kind === 'p1' ? 'ABCD'[o] : kind === 'p2' ? 'ĐS'[o] : kind === 'p3' ? (o === 0 ? 'dấu' : String(o - 1)) : String(o);
   const pick = (key, label) => {
     const L = (groups[key] || []).slice().sort((x, y) => y.v - x.v); if (!L.length) return { o: -1 };
     const [b1, b2] = L; stat[label] = [+b1.v.toFixed(2), b2 ? +b2.v.toFixed(2) : 0];
     if (b1.v < Tf) { if (b1.v > Tf * 0.7) { unsure.push(label); marks.push({ ...b1, cls: 'weak' }); } return { o: -1 }; }
-    if (b2 && b2.v >= Tf && b2.v >= b1.v * 0.75) { L.filter(c => c.v >= Tf).forEach(c => marks.push({ ...c, cls: 'multi' })); unsure.push(label); return { o: -2 }; }
-    const weak1 = b1.v < Tf * 1.3, smudge = b2 && b2.v > Tf * 0.7;
+    // Hai ô đậm gần như nhau: tô nhiều ô, không tính. Một ô đậm, ô kia mờ hơn rõ: chọn ô đậm hơn và ghi chú
+    if (b2 && b2.v >= Tf && b2.v >= b1.v * 0.9) { L.filter(c => c.v >= Tf).forEach(c => marks.push({ ...c, cls: 'multi' })); unsure.push(label); return { o: -2 }; }
+    const weak1 = b1.v < Tf * 1.3, smudge = b2 && b2.v > Tf * 0.7, kind = key.split(':')[0];
     marks.push({ ...b1, cls: weak1 ? 'weak' : 'on' });
-    if (smudge) marks.push({ ...b2, cls: 'weak' });
-    if (weak1 || smudge) unsure.push(label);
+    if (smudge) { marks.push({ ...b2, cls: 'drop' }); dual.push({ lab: label, pick: chOf(kind, b1.o), drop: chOf(kind, b2.o), dam: b2.v >= Tf, r: +(b2.v / b1.v).toFixed(2) }); }
+    if (weak1) unsure.push(label);
     return { o: b1.o };
   };
   const digits = (kind, n, lab) => { let s = ''; for (let g = 0; g < n; g++) { const r = pick(`${kind}:${g}`, `${lab} cột ${g + 1}`); s += r.o >= 0 ? String(r.o) : r.o === -2 ? '?' : ''; } return s; };
@@ -4345,7 +4356,7 @@ function omrRead(src) {
     let s = ''; for (let c = 0; c < 4; c++) { const r = pick(`p3:${k * 4 + c}`, `III.${k + 1}`); s += r.o === 0 ? (c === 0 ? '-' : ',') : r.o > 0 ? String(r.o - 1) : r.o === -2 ? '?' : ''; }
     p3.push(s);
   }
-  return { ok: true, canvas: out, sbd, md, p1, p2, p3, marks, stat, unsure: [...new Set(unsure)], T: Tf, noBar, ms: Math.round(performance.now() - t0),
+  return { ok: true, canvas: out, sbd, md, p1, p2, p3, marks, stat, unsure: [...new Set(unsure)], dual, T: Tf, noBar, ms: Math.round(performance.now() - t0),
     fit: fits.map(f => ({ k: f.blk.kind + f.blk.k, dx: f.dx, dy: f.dy, ring: +f.ring.toFixed(3) })) };
 }
 function omrAnnotate(res) {
@@ -4354,20 +4365,22 @@ function omrAnnotate(res) {
   res.marks.forEach(m => {
     g.beginPath(); g.arc(m.x, m.y, m.r + 4, 0, Math.PI * 2);
     g.lineWidth = m.cls === 'on' ? 3 : 3.5; g.strokeStyle = m.cls === 'on' ? '#1d4ed8' : '#ea580c';
-    g.setLineDash(m.cls === 'weak' ? [5, 4] : []); g.stroke();
+    g.setLineDash(m.cls === 'weak' || m.cls === 'drop' ? [5, 4] : []); g.stroke();
   });
   g.setLineDash([]); return c;
 }
 function omrData(res) {
   const d = { sbd: res.sbd, ho_ten: '', ma_de: res.md, p1: res.p1.slice(), p2: res.p2.map(r => r.slice()), p3: res.p3.slice(),
     low: false, note: '', omr: { p1: res.p1, p2: res.p2, p3: res.p3 } };
+  d.omrDual = res.dual || [];
   padData(d); omrNote(d, res.unsure);
   return d;
 }
 function omrNote(d, unsure) {   // chỉ nhắc những câu thuộc đề đang chấm
   const inUse = u => { const m = u.match(/^(I|II|III)\.(\d+)/); if (!m) return true; const n = +m[2]; return m[1] === 'I' ? n <= cfg.n1 : m[1] === 'II' ? n <= cfg.n2 : n <= cfg.n3; };
-  const U = (unsure || []).filter(inUse);
-  d.low = U.length > 0; d.note = U.length ? `ô tô mờ, tẩy chưa sạch hoặc tô nhiều ô ở ${U.slice(0, 8).join(', ')}${U.length > 8 ? ` và ${U.length - 8} chỗ nữa` : ''}` : '';
+  const U = (unsure || []).filter(inUse), D = (d.omrDual || []).filter(x => inUse(x.lab));
+  d.low = U.length > 0; d.note = U.length ? `ô tô mờ hoặc tô nhiều ô ở ${U.slice(0, 8).join(', ')}${U.length > 8 ? ` và ${U.length - 8} chỗ nữa` : ''}` : '';
+  d.dual = D; d.dualNote = D.length ? D.map(x => `${x.lab} chọn ${x.pick} (bỏ ${x.drop})`).join('; ') : '';
   d.omrUnsure = unsure || [];
 }
 const omrSig = d => [normSbd(d.sbd), d.ma_de, d.p1.join(''), d.p2.map(r => r.join('')).join(''), d.p3.join('|')].join('/');
@@ -4962,7 +4975,7 @@ function renderTiles() {
   card.innerHTML = `<div class="rc-big">${fmt(avg)}<small>điểm TB</small></div>
     <div class="rc-mid"><b>${G.length} bài · cao ${fmt(Math.max(...tot))} · thấp ${fmt(Math.min(...tot))}</b>
       <div class="rc-bars" aria-hidden="true">${bins.map(b => `<i class="${b ? '' : 'zero'}" style="height:${b ? Math.max(12, b / top * 100) : 6}%"></i>`).join('')}</div>
-      <span>${review ? `<b style="color:var(--warn)">${review} phiếu cần xem lại</b>` : 'Không có phiếu cần xem lại'}${ab ? ` · ${ab} em chưa có bài` : ''}</span></div>
+      <span>${review ? `<b style="color:var(--warn)">${review} phiếu cần xem lại</b>` : 'Không có phiếu cần xem lại'}${(() => { const n = sheets.filter(x => x.status === 'done' && x.data?.dual?.length).length; return n ? ` · ${n} phiếu tô 2 ô` : ''; })()}${ab ? ` · ${ab} em chưa có bài` : ''}</span></div>
     <svg class="rc-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
 }
 
@@ -4970,6 +4983,7 @@ function renderTiles() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-pane]'); if (t) { if (t.dataset.mon) { cfg.van.mon = t.dataset.mon; saveCfg(); renderVan(); } if (t.dataset.pane === 'sheets' && sheets.some(x => x.status === 'error')) { shFilter = 'error'; renderSheets(); } openPane(t.dataset.pane); return; }
   if (e.target.closest('[data-close]')) { closePane(); return; }
+  const dq = e.target.closest('[data-dualopen]'); if (dq) { closeSummary(); openDetail(Number(dq.dataset.dualopen)); return; }
   if (e.target.closest('[data-sum]')) { if (graded().length) openSummary(); else toast('Chấm xong ít nhất một phiếu rồi mới tổng hợp được.'); return; }
   if (e.target.closest('[data-cam]')) { closePane(); openScanner(); return; }
   if (e.target.classList?.contains('pane')) closePane();
@@ -5125,7 +5139,7 @@ $('#camIn').addEventListener('change', e => {
     if (!omrOn() || sh.viaAi) { toast(sh.viaAi ? `Phiếu khác mẫu: ${engineReady() ? 'đang nhờ AI đọc' : 'cần AI đọc, AI chưa sẵn sàng'}` : 'Đã thêm phiếu. Bấm Quét phiếu bằng camera để chụp phiếu tiếp theo.', again); return; }
     if (sh.status !== 'done') { toast(`Chưa đọc được: ${sh.err}. Chụp lại cho phẳng, rõ 4 góc`, again); return; }
     const g = grade(sh.data), who = sh.data.ho_ten || (sh.data.sbd ? 'SBD ' + sh.data.sbd : 'chưa đọc được SBD');
-    toast(`Phiếu ${sheets.length} · ${who} · ${g ? fmt(g.total) + ' điểm' : 'không khớp mã đề'}${sh.data.low ? ' · có ô cần xem lại' : ''}`, again);
+    toast(`Phiếu ${sheets.length} · ${who} · ${g ? fmt(g.total) + ' điểm' : 'không khớp mã đề'}${sh.data.dual?.length ? ' · tô 2 ô, đã chọn ô đậm' : ''}${sh.data.low ? ' · có ô cần xem lại' : ''}`, again);
   }).finally(() => { e.target.value = ''; });
 });
 $('#scanClose').addEventListener('click', closeScanner);
@@ -7284,7 +7298,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 applyTheme();
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1750';
+var APP_VER = '2026.12.01-1759';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
