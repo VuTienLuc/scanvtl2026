@@ -636,6 +636,17 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .key-bai b{font-weight:700}
 .key-bai .btn{margin-left:auto;min-height:38px;padding:0 12px;font-size:13.5px}
 @media (max-width:380px){.bai-card .grid2,.bai-new .grid2{grid-template-columns:1fr}}
+.bai-dup{display:grid;gap:12px;padding:14px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+.bai-dup>p{margin:0;font-size:14.5px;line-height:1.5}
+.lop-picks{display:flex;flex-wrap:wrap;gap:8px}
+.lop-pick{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:99px;background:var(--surface);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none}
+.lop-pick input{position:absolute;opacity:0;pointer-events:none}
+.lop-pick:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.lop-pick:has(input:checked)::before{content:"✓";font-weight:800}
+.lop-pick:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.lop-pick.dis{opacity:.55;cursor:not-allowed}
+.lop-pick small{font-weight:500;font-size:12px}
+.bai-dup .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 
 <header class="wrap top">
@@ -888,6 +899,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
     <div class="panel-body">
       <div class="bai-warn" id="baiWarn" hidden></div>
       <div id="baiCur"></div>
+      <div class="bai-dup" id="baiDup" hidden></div>
       <div class="sec-h"><span class="num">+</span><div><b>Tạo bài mới</b><small>Ngày tự điền là hôm nay, thầy sửa nếu cần</small></div></div>
       <div class="bai-new">
         <label class="field"><span>Tên bài</span><input type="text" id="bnTen" placeholder="VD: Kiểm tra 15 phút Chương II" autocomplete="off"></label>
@@ -4679,7 +4691,7 @@ function openPane(id) {
   if (id === 'cls') renderClass(true);
   if (id === 'mail') renderMail();
   if (id === 'set') renderSet();
-  if (id === 'bai') renderBai(true);
+  if (id === 'bai') { dupSrc = ''; renderBai(true); }
   if (id === 'key') renderKeyBai();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
@@ -6346,7 +6358,7 @@ function baiKeyOk(b) {
 }
 function baiMeta(b) { return [b.lop ? 'Lớp ' + b.lop : 'Chưa có lớp', fmtDY(b.ngay), KIEU[b.kieu]?.s || 'TX'].join(' · '); }
 function baiSorted() {
-  return (cfg.bais || []).slice().sort((a, b) => String(b.ngay || '').localeCompare(String(a.ngay || '')) || (b.created || 0) - (a.created || 0));
+  return (cfg.bais || []).slice().sort((a, b) => String(b.ngay || '').localeCompare(String(a.ngay || '')) || normT(a.ten).localeCompare(normT(b.ten)) || String(a.lop || '').localeCompare(String(b.lop || ''), 'vi', { numeric: true }) || (b.created || 0) - (a.created || 0));
 }
 function renderBaiBar() {
   const b = baiCur(), bar = $('#baiBar'); if (!bar) return;
@@ -6376,6 +6388,7 @@ function renderBai(full) {
       </div>
       <label class="field"><span>Loại điểm</span><select id="bcKieu" data-bc="kieu">${kieuOpts(b.kieu)}</select></label>
       <div class="btnrow"><button class="btn primary-soft" type="button" data-pane="key">Nhập / sửa đáp án</button><button class="btn" type="button" data-bai-dup="${esc(b.id)}">Nhân bản cho lớp khác</button></div>
+      ${(() => { const S = baiSame(b); return S.length ? `<div class="btnrow"><button class="btn" type="button" id="bcPush">Chép đáp án này sang ${S.length} bài cùng tên (lớp ${esc(S.map(x => x.lop || '?').join(', '))})</button></div>` : ''; })()}
     </div>` : `<p class="hint">Chưa chọn bài. Tạo bài mới bên dưới: đáp án thầy nhập sau đó chỉ dùng cho bài này.</p>`;
   }
   // form tạo bài
@@ -6401,6 +6414,7 @@ function renderBai(full) {
       <button class="btn" type="button" data-bai-del="${esc(x.id)}" aria-label="Xóa bài ${esc(x.ten)}">Xóa</button></div></div>`;
   }).join('');
   renderBaiWarn();
+  if (full) renderBaiDup();
 }
 function renderBaiWarn() {
   const w = $('#baiWarn'), n = sheets.length;
@@ -6451,18 +6465,72 @@ function baiCreate() {
     openPane('key');
   });
 }
+var dupSrc = '';
 function baiDup(id) {
   const s0 = (cfg.bais || []).find(x => x.id === id); if (!s0) return;
   if (id === cfg.curBai) baiSync();
-  baiSwitch(() => {
-    baiSync();
-    const b = JSON.parse(JSON.stringify(s0));
-    Object.assign(b, { id: gbNewId(), lop: '', ngay: todayISO(), created: Date.now() });
-    cfg.bais = [...cfg.bais, b]; cfg.curBai = b.id; baiApply(b); renderBai(true);
-    toast('Đã nhân bản cùng đáp án. Thầy nhập lớp cho bài mới.');
-    setTimeout(() => { const el = $('#bcLop'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } }, 60);
-  });
+  dupSrc = id; renderBaiDup(true);
 }
+function dupHas(src, lop) { return (cfg.bais || []).some(x => x.lop === lop && normT(x.ten) === normT(src.ten)); }
+function renderBaiDup(scroll) {
+  const box = $('#baiDup'), src = (cfg.bais || []).find(x => x.id === dupSrc);
+  if (!src) { box.hidden = true; box.innerHTML = ''; return; }
+  const lops = gbClassNames().filter(l => l !== src.lop);
+  box.hidden = false;
+  box.innerHTML = `<p>Nhân bản <b>${esc(src.ten || 'bài chưa đặt tên')}</b>${src.lop ? ` (lớp ${esc(src.lop)})` : ''} với nguyên cấu trúc đề và ${(src.keys || []).length} mã đề đáp án. Chọn lớp sẽ dùng bài này:</p>
+    ${lops.length ? `<div class="lop-picks" role="group" aria-label="Chọn lớp">${lops.map(l => { const had = dupHas(src, l);
+      return `<label class="lop-pick${had ? ' dis' : ''}"><input type="checkbox" value="${esc(l)}"${had ? ' disabled' : ''}>Lớp ${esc(l)}${had ? ' <small>· đã có</small>' : ''}</label>`; }).join('')}</div>` : ''}
+    <div class="grid2">
+      <label class="field"><span>${lops.length ? 'Lớp khác (cách nhau dấu phẩy)' : 'Lớp (nhiều lớp cách nhau dấu phẩy)'}</span><input type="text" id="dupMore" placeholder="VD: 11A4, 11A5" autocomplete="off"></label>
+      <label class="field"><span>Ngày kiểm tra</span><input type="date" id="dupNgay" value="${esc(src.ngay || todayISO())}"></label>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="dupGo" disabled>Chọn lớp để nhân bản</button><button class="btn" type="button" id="dupNo">Thôi</button></div>`;
+  dupCount();
+  if (scroll) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function dupLops() {
+  const src = (cfg.bais || []).find(x => x.id === dupSrc); if (!src) return [];
+  const pick = [...$('#baiDup').querySelectorAll('.lop-picks input:checked')].map(i => i.value);
+  const known = gbClassNames(), fix = l => known.find(k => k.toLowerCase() === l.toLowerCase()) || (/^\d+[a-z]\d*$/i.test(l) ? l.toUpperCase() : l);
+  const more = ($('#dupMore')?.value || '').split(/[,;]+/).map(cleanLop).filter(Boolean).map(fix);
+  return [...new Set([...pick, ...more])].filter(l => l !== src.lop);
+}
+function dupCount() {
+  const L = dupLops(), b = $('#dupGo'); if (!b) return;
+  b.disabled = !L.length;
+  b.textContent = L.length ? `Tạo ${L.length} bài cho lớp ${L.join(', ')}` : 'Chọn lớp để nhân bản';
+}
+function dupGo() {
+  const src = (cfg.bais || []).find(x => x.id === dupSrc); if (!src) return;
+  if (src.id === cfg.curBai) baiSync();
+  const L = dupLops(), ngay = $('#dupNgay').value || todayISO(), made = [], skip = [];
+  L.forEach(lop => {
+    if (dupHas(src, lop)) { skip.push(lop); return; }
+    const b = JSON.parse(JSON.stringify(src));
+    Object.assign(b, { id: gbNewId(), lop, ngay, created: Date.now() + made.length });
+    cfg.bais.push(b); made.push(b);
+  });
+  dupSrc = ''; saveCfg(); renderBai(true); renderTiles();
+  if (!made.length) { toast(`Các lớp đã chọn đều có bài “${src.ten}” rồi`); return; }
+  const msg = `Đã tạo “${src.ten}” cho ${made.length === 1 ? 'lớp ' + made[0].lop : made.length + ' lớp: ' + made.map(b => b.lop).join(', ')}${skip.length ? ` · bỏ qua ${skip.join(', ')} vì đã có` : ''}`;
+  toast(msg, made.length === 1 ? { label: 'Chấm ngay', fn: () => baiUse(made[0].id) } : undefined);
+}
+$('#baiDup').addEventListener('change', dupCount);
+$('#baiDup').addEventListener('input', dupCount);
+$('#baiDup').addEventListener('click', e => {
+  if (e.target.closest('#dupGo')) dupGo();
+  else if (e.target.closest('#dupNo')) { dupSrc = ''; renderBaiDup(); }
+});
+function baiSame(b) { return (cfg.bais || []).filter(x => x.id !== b.id && normT(x.ten) === normT(b.ten)); }
+function baiPush() {
+  const b = baiCur(); if (!b) return; baiSync();
+  const S = baiSame(b); if (!S.length) return;
+  const old = S.map(x => ({ x, v: Object.fromEntries(BAI_F.map(f => [f, JSON.parse(JSON.stringify(x[f]))])) }));
+  S.forEach(x => BAI_F.forEach(f => { x[f] = JSON.parse(JSON.stringify(b[f])); }));
+  saveCfg(); renderBai(true);
+  toast(`Đã chép đáp án sang lớp ${S.map(x => x.lop || '?').join(', ')}`, { label: 'Hoàn tác', fn: () => { old.forEach(({ x, v }) => Object.assign(x, v)); saveCfg(); renderBai(true); } });
+}
+$('#baiCur').addEventListener('click', e => { if (e.target.closest('#bcPush')) baiPush(); });
 function baiDel(id) {
   const i = (cfg.bais || []).findIndex(x => x.id === id); if (i < 0) return;
   const b = cfg.bais[i], wasCur = id === cfg.curBai;
@@ -6506,7 +6574,7 @@ if (!(cfg.bais || []).length && !cfg.keys.some(k => k.sample)) {
 }
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1344';
+var APP_VER = '2026.12.01-1403';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
