@@ -14,6 +14,8 @@
  *    nhập mật khẩu giống hệt MAT_KHAU, bấm "Kiểm tra kết nối".
  * 6. Gửi điểm qua Gmail: trong Apps Script chọn hàm capQuyenGuiMail ở thanh trên → bấm Chạy → cho phép gửi email.
  *    (Gmail thường gửi được khoảng 100 thư/ngày; tài khoản trường Google Workspace nhiều hơn.)
+ * 7. Lưu đề kiểm tra lên Google Drive: chọn hàm capQuyenDrive → bấm Chạy → cho phép truy cập Drive.
+ *    Đề lưu vào thư mục KHO_DE bên dưới (đổi được trong Cài đặt của app), mỗi bài một thư mục con.
  * Sửa code sau này: Triển khai → Quản lý triển khai → bút chì → Phiên bản: Mới → Triển khai (URL giữ nguyên).
  *
  * CẤU TRÚC SHEET:
@@ -22,6 +24,8 @@
  *  - "_dongbo": dữ liệu đồng bộ giữa nhiều máy (app tự quản lý, không cần sửa).
  */
 const MAT_KHAU = ''; // ví dụ: 'toan10a3'. Để trống = không cần mật khẩu.
+
+const KHO_DE = '1Td7QOFedJ40ApUwkI0bZfFa97k_vaQbz'; // thư mục Google Drive chứa đề kiểm tra
 
 const PREFIX = 'Lớp ';
 const HEAD_BG = '#e8ecf9';
@@ -37,7 +41,7 @@ function doPost(e) {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (MAT_KHAU && b.token !== MAT_KHAU) return out_({ ok: false, error: 'Sai mật khẩu kết nối' });
     switch (b.action) {
-      case 'ping': return out_({ ok: true, ver: 3, name: SpreadsheetApp.getActive().getName(), url: SpreadsheetApp.getActive().getUrl(), classes: listClasses_() });
+      case 'ping': return out_({ ok: true, ver: 4, name: SpreadsheetApp.getActive().getName(), url: SpreadsheetApp.getActive().getUrl(), classes: listClasses_() });
       case 'getAll': return out_({ ok: true, classes: getAll_() });
       case 'saveRoster': return out_(saveRoster_(b.lop, b.students || []));
       case 'saveScores': return out_(saveScores_(b));
@@ -45,6 +49,9 @@ function doPost(e) {
       case 'syncPull': return out_(syncPull_(b));
       case 'sendMail': return out_(sendMail_(b));
       case 'mailQuota': return out_({ ok: true, remain: MailApp.getRemainingDailyQuota() });
+      case 'deSave': return out_(deSave_(b));
+      case 'deList': return out_(deList_(b));
+      case 'deGet': return out_(deGet_(b));
       default: return out_({ ok: false, error: 'Lệnh không hợp lệ: ' + b.action });
     }
   } catch (err) {
@@ -257,4 +264,60 @@ function sendMail_(b) {
   if (b.pdf) opt.attachments = [Utilities.newBlob(Utilities.base64Decode(b.pdf), 'application/pdf', String(b.pdfName || 'ket-qua.pdf'))];
   MailApp.sendEmail(to, String(b.subject || 'Kết quả bài kiểm tra').slice(0, 250), String(b.body || ''), opt);
   return { ok: true, remain: MailApp.getRemainingDailyQuota() };
+}
+
+/* ---------- Kho đề kiểm tra trên Google Drive ---------- */
+/** Chạy hàm này một lần trong Apps Script (nút Chạy) để cho phép lưu đề lên Drive. */
+function capQuyenDrive() {
+  Logger.log('Kho đề: ' + DriveApp.getFolderById(KHO_DE).getName());
+}
+function khoRoot_(id) { return DriveApp.getFolderById(String(id || KHO_DE)); }
+function deFolder_(root, bai) {   // mỗi bài một thư mục con, nhận ra bằng mô tả "cpa:<mã bài>"
+  const tag = 'cpa:' + bai.id, it = root.getFolders();
+  while (it.hasNext()) { const f = it.next(); if (f.getDescription() === tag) return f; }
+  const f = root.createFolder(clean_([bai.ngay, bai.ten, bai.lop ? 'Lớp ' + bai.lop : ''].filter(String).join(' · ')));
+  f.setDescription(tag);
+  return f;
+}
+function deFiles_(f) {
+  const out = [], it = f.getFiles();
+  while (it.hasNext()) {
+    const x = it.next(), d = x.getDescription() || '';
+    if (d.indexOf('de:') === 0) out.push({ code: d.slice(3), id: x.getId(), name: x.getName(), url: x.getUrl(), size: x.getSize(), mime: x.getMimeType() });
+  }
+  return out;
+}
+/** b = { folder, bai: {id, ten, lop, ngay, kieu}, key: {...}, files: [{code, name, mime, b64}] } */
+function deSave_(b) {
+  if (!b.bai || !b.bai.id) return { ok: false, error: 'Thiếu thông tin bài' };
+  const root = khoRoot_(b.folder), f = deFolder_(root, b.bai);
+  (b.files || []).forEach(function (x) {
+    const old = f.getFiles();
+    while (old.hasNext()) { const o = old.next(); if (o.getDescription() === 'de:' + x.code) o.setTrashed(true); }
+    const blob = Utilities.newBlob(Utilities.base64Decode(x.b64), x.mime || 'application/octet-stream', clean_('Mã ' + x.code + ' - ' + x.name));
+    f.createFile(blob).setDescription('de:' + x.code);
+  });
+  const meta = JSON.stringify({ app: 'cham-phieu-ai', v: 1, bai: b.bai, key: b.key || {}, savedAt: new Date().toISOString() });
+  const js = f.getFilesByName('dap-an.json');
+  if (js.hasNext()) js.next().setContent(meta); else f.createFile('dap-an.json', meta, 'application/json');
+  return { ok: true, folder: { id: f.getId(), url: f.getUrl(), name: f.getName() }, files: deFiles_(f) };
+}
+function deList_(b) {
+  const root = khoRoot_(b.folder), out = [], it = root.getFolders();
+  while (it.hasNext()) {
+    const f = it.next();
+    if ((f.getDescription() || '').indexOf('cpa:') !== 0) continue;
+    const js = f.getFilesByName('dap-an.json');
+    if (!js.hasNext()) continue;
+    let m; try { m = JSON.parse(js.next().getBlob().getDataAsString()); } catch (e) { continue; }
+    out.push({ folder: { id: f.getId(), url: f.getUrl(), name: f.getName() }, bai: m.bai, key: m.key, savedAt: m.savedAt, files: deFiles_(f) });
+  }
+  out.sort(function (a, c) { return String(c.savedAt).localeCompare(String(a.savedAt)); });
+  return { ok: true, root: { name: root.getName(), url: root.getUrl() }, items: out };
+}
+function deGet_(b) {
+  const f = DriveApp.getFileById(String(b.id || ''));
+  if ((f.getDescription() || '').indexOf('de:') !== 0) return { ok: false, error: 'File này không thuộc kho đề' };
+  if (f.getSize() > 25 * 1024 * 1024) return { ok: false, error: 'File lớn hơn 25 MB, thầy bấm Mở để tải trên Drive' };
+  return { ok: true, name: f.getName(), mime: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
 }

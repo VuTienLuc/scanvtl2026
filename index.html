@@ -761,6 +761,25 @@ html:not(.tips) .sec-h small{display:none}
 .seg.theme-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 .seg.theme-seg button{min-height:42px}
 .seg.theme-seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+/* — Kho đề trên Drive — */
+.de-box{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--sunken)}
+.de-box h5{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.de-box h5 a{margin-left:auto;font-weight:600;font-size:13px;color:var(--accent)}
+.de-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px}
+.de-row .code{font:700 14px var(--f-mono);padding:4px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.de-row .fn{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.de-row .fn a{color:var(--accent);font-weight:600}
+.de-row .fn .pend{color:var(--warn);font-weight:600}
+.de-row .fn .none{color:var(--muted)}
+.de-row .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.kho-list{display:grid;gap:8px}
+.kho-item{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.kho-item b{font-size:15px}
+.kho-item small{color:var(--muted);font-size:12.5px}
+.kho-item .files{display:flex;flex-wrap:wrap;gap:6px}
+.kho-item .files span{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+.kho-item .files button,.kho-item .files a{min-height:32px;padding:0 10px;border-radius:99px;border:0;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center}
 </style>
 
 <header class="wrap top">
@@ -1032,6 +1051,10 @@ html:not(.tips) .sec-h small{display:none}
       <div class="sec-h"><span class="num">≡</span><div><b>Các bài đã tạo</b><small id="baiListSub"></small></div></div>
       <div class="bai-filter"><label class="field" style="flex:1"><span>Xem theo lớp</span><select id="baiFilter"></select></label></div>
       <div class="bai-list" id="baiList"></div>
+      <div class="sec-h"><span class="num">☁</span><div><b>Kho đề trên Google Drive</b><small>Đề và đáp án đã lưu, mở hoặc tải về để dùng lại</small></div></div>
+      <div class="btnrow"><button class="btn" type="button" id="khoLoad">Xem kho đề</button><a class="btn link" id="khoOpen" href="#" target="_blank" rel="noopener" hidden>Mở thư mục trên Drive</a></div>
+      <p class="hint" id="khoMsg" aria-live="polite"></p>
+      <div class="kho-list" id="khoList"></div>
     </div>
   </div>
 </section>
@@ -1077,6 +1100,7 @@ html:not(.tips) .sec-h small{display:none}
           <li><b>Triển khai → Tùy chọn triển khai mới</b> → bánh răng chọn <b>Ứng dụng web</b>. Thực thi: <b>Tôi</b>; Người có quyền truy cập: <b>Bất kỳ ai</b> → Triển khai.</li>
           <li>Google hỏi quyền: chọn tài khoản → <b>Nâng cao</b> → <b>Đi tới … (không an toàn)</b> → <b>Cho phép</b>. Script chạy trong tài khoản của thầy.</li>
           <li>Sao chép <b>URL ứng dụng web</b> (đuôi <code>/exec</code>), dán vào ô dưới rồi bấm <b>Kiểm tra kết nối</b>.</li>
+          <li>Để lưu đề lên Drive và gửi Gmail: trong Apps Script chọn hàm <b>capQuyenDrive</b>, bấm <b>Chạy</b>, cho phép; làm tương tự với <b>capQuyenGuiMail</b>.</li>
         </ol>
         <div class="code-box">
           <div class="code-head"><span id="gasInfo">Code.gs</span>
@@ -1084,6 +1108,7 @@ html:not(.tips) .sec-h small{display:none}
             <button class="btn" type="button" id="sGasDl">Tải Code.gs</button></div>
           <pre class="code-pre" id="gasPre" tabindex="0" aria-label="Mã Apps Script"></pre>
         </div>
+        <label class="field"><span>Thư mục kho đề trên Google Drive (link hoặc mã thư mục)</span><input type="text" id="sKho" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…"></label>
         <label class="field"><span>URL ứng dụng web Apps Script</span><input type="text" id="sGasUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" inputmode="url"></label>
         <div class="btnrow">
           <button class="btn primary-soft" type="button" id="sGasTest">Kiểm tra kết nối</button>
@@ -1353,6 +1378,8 @@ html:not(.tips) .sec-h small{display:none}
  *    nhập mật khẩu giống hệt MAT_KHAU, bấm "Kiểm tra kết nối".
  * 6. Gửi điểm qua Gmail: trong Apps Script chọn hàm capQuyenGuiMail ở thanh trên → bấm Chạy → cho phép gửi email.
  *    (Gmail thường gửi được khoảng 100 thư/ngày; tài khoản trường Google Workspace nhiều hơn.)
+ * 7. Lưu đề kiểm tra lên Google Drive: chọn hàm capQuyenDrive → bấm Chạy → cho phép truy cập Drive.
+ *    Đề lưu vào thư mục KHO_DE bên dưới (đổi được trong Cài đặt của app), mỗi bài một thư mục con.
  * Sửa code sau này: Triển khai → Quản lý triển khai → bút chì → Phiên bản: Mới → Triển khai (URL giữ nguyên).
  *
  * CẤU TRÚC SHEET:
@@ -1361,6 +1388,8 @@ html:not(.tips) .sec-h small{display:none}
  *  - "_dongbo": dữ liệu đồng bộ giữa nhiều máy (app tự quản lý, không cần sửa).
  */
 const MAT_KHAU = ''; // ví dụ: 'toan10a3'. Để trống = không cần mật khẩu.
+
+const KHO_DE = '1Td7QOFedJ40ApUwkI0bZfFa97k_vaQbz'; // thư mục Google Drive chứa đề kiểm tra
 
 const PREFIX = 'Lớp ';
 const HEAD_BG = '#e8ecf9';
@@ -1376,7 +1405,7 @@ function doPost(e) {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (MAT_KHAU && b.token !== MAT_KHAU) return out_({ ok: false, error: 'Sai mật khẩu kết nối' });
     switch (b.action) {
-      case 'ping': return out_({ ok: true, ver: 3, name: SpreadsheetApp.getActive().getName(), url: SpreadsheetApp.getActive().getUrl(), classes: listClasses_() });
+      case 'ping': return out_({ ok: true, ver: 4, name: SpreadsheetApp.getActive().getName(), url: SpreadsheetApp.getActive().getUrl(), classes: listClasses_() });
       case 'getAll': return out_({ ok: true, classes: getAll_() });
       case 'saveRoster': return out_(saveRoster_(b.lop, b.students || []));
       case 'saveScores': return out_(saveScores_(b));
@@ -1384,6 +1413,9 @@ function doPost(e) {
       case 'syncPull': return out_(syncPull_(b));
       case 'sendMail': return out_(sendMail_(b));
       case 'mailQuota': return out_({ ok: true, remain: MailApp.getRemainingDailyQuota() });
+      case 'deSave': return out_(deSave_(b));
+      case 'deList': return out_(deList_(b));
+      case 'deGet': return out_(deGet_(b));
       default: return out_({ ok: false, error: 'Lệnh không hợp lệ: ' + b.action });
     }
   } catch (err) {
@@ -1597,6 +1629,63 @@ function sendMail_(b) {
   MailApp.sendEmail(to, String(b.subject || 'Kết quả bài kiểm tra').slice(0, 250), String(b.body || ''), opt);
   return { ok: true, remain: MailApp.getRemainingDailyQuota() };
 }
+
+/* ---------- Kho đề kiểm tra trên Google Drive ---------- */
+/** Chạy hàm này một lần trong Apps Script (nút Chạy) để cho phép lưu đề lên Drive. */
+function capQuyenDrive() {
+  Logger.log('Kho đề: ' + DriveApp.getFolderById(KHO_DE).getName());
+}
+function khoRoot_(id) { return DriveApp.getFolderById(String(id || KHO_DE)); }
+function deFolder_(root, bai) {   // mỗi bài một thư mục con, nhận ra bằng mô tả "cpa:<mã bài>"
+  const tag = 'cpa:' + bai.id, it = root.getFolders();
+  while (it.hasNext()) { const f = it.next(); if (f.getDescription() === tag) return f; }
+  const f = root.createFolder(clean_([bai.ngay, bai.ten, bai.lop ? 'Lớp ' + bai.lop : ''].filter(String).join(' · ')));
+  f.setDescription(tag);
+  return f;
+}
+function deFiles_(f) {
+  const out = [], it = f.getFiles();
+  while (it.hasNext()) {
+    const x = it.next(), d = x.getDescription() || '';
+    if (d.indexOf('de:') === 0) out.push({ code: d.slice(3), id: x.getId(), name: x.getName(), url: x.getUrl(), size: x.getSize(), mime: x.getMimeType() });
+  }
+  return out;
+}
+/** b = { folder, bai: {id, ten, lop, ngay, kieu}, key: {...}, files: [{code, name, mime, b64}] } */
+function deSave_(b) {
+  if (!b.bai || !b.bai.id) return { ok: false, error: 'Thiếu thông tin bài' };
+  const root = khoRoot_(b.folder), f = deFolder_(root, b.bai);
+  (b.files || []).forEach(function (x) {
+    const old = f.getFiles();
+    while (old.hasNext()) { const o = old.next(); if (o.getDescription() === 'de:' + x.code) o.setTrashed(true); }
+    const blob = Utilities.newBlob(Utilities.base64Decode(x.b64), x.mime || 'application/octet-stream', clean_('Mã ' + x.code + ' - ' + x.name));
+    f.createFile(blob).setDescription('de:' + x.code);
+  });
+  const meta = JSON.stringify({ app: 'cham-phieu-ai', v: 1, bai: b.bai, key: b.key || {}, savedAt: new Date().toISOString() });
+  const js = f.getFilesByName('dap-an.json');
+  if (js.hasNext()) js.next().setContent(meta); else f.createFile('dap-an.json', meta, 'application/json');
+  return { ok: true, folder: { id: f.getId(), url: f.getUrl(), name: f.getName() }, files: deFiles_(f) };
+}
+function deList_(b) {
+  const root = khoRoot_(b.folder), out = [], it = root.getFolders();
+  while (it.hasNext()) {
+    const f = it.next();
+    if ((f.getDescription() || '').indexOf('cpa:') !== 0) continue;
+    const js = f.getFilesByName('dap-an.json');
+    if (!js.hasNext()) continue;
+    let m; try { m = JSON.parse(js.next().getBlob().getDataAsString()); } catch (e) { continue; }
+    out.push({ folder: { id: f.getId(), url: f.getUrl(), name: f.getName() }, bai: m.bai, key: m.key, savedAt: m.savedAt, files: deFiles_(f) });
+  }
+  out.sort(function (a, c) { return String(c.savedAt).localeCompare(String(a.savedAt)); });
+  return { ok: true, root: { name: root.getName(), url: root.getUrl() }, items: out };
+}
+function deGet_(b) {
+  const f = DriveApp.getFileById(String(b.id || ''));
+  if ((f.getDescription() || '').indexOf('de:') !== 0) return { ok: false, error: 'File này không thuộc kho đề' };
+  if (f.getSize() > 25 * 1024 * 1024) return { ok: false, error: 'File lớn hơn 25 MB, thầy bấm Mở để tải trên Drive' };
+  return { ok: true, name: f.getName(), mime: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -6727,6 +6816,7 @@ function renderBai(full) {
       </div>
       <label class="field"><span>Loại điểm</span><select id="bcKieu" data-bc="kieu">${kieuOpts(b.kieu)}</select></label>
       <div class="btnrow"><button class="btn primary-soft" type="button" data-pane="key">Nhập / sửa đáp án</button><button class="btn" type="button" data-bai-dup="${esc(b.id)}">Nhân bản cho lớp khác</button></div>
+      ${deBoxHtml(b)}
       ${(() => { const S = baiSame(b); return S.length ? `<div class="btnrow"><button class="btn" type="button" id="bcPush">Chép đáp án này sang ${S.length} bài cùng tên (lớp ${esc(S.map(x => x.lop || '?').join(', '))})</button></div>` : ''; })()}
     </div>` : `<p class="hint">Chưa chọn bài. Tạo bài mới bên dưới: đáp án thầy nhập sau đó chỉ dùng cho bài này.</p>`;
   }
@@ -6754,6 +6844,7 @@ function renderBai(full) {
   }).join('');
   renderBaiWarn();
   if (full) renderBaiDup();
+  renderKho();
 }
 function renderBaiWarn() {
   const w = $('#baiWarn'), n = sheets.length;
@@ -7401,8 +7492,109 @@ $('#tipsOn').addEventListener('change', e => { cfg.tips = e.target.checked; save
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 applyTheme();
 
+
+/* ---------- Đề kiểm tra từng mã đề: lưu lên Google Drive, mở, tải về, dùng lại ---------- */
+var deWait = {}, deBusy = false, khoItems = null, khoRoot = null;
+var KHO_DEF = '1Td7QOFedJ40ApUwkI0bZfFa97k_vaQbz';
+function khoId() { const v = String(cfg.kho || '').trim(); return (v.match(/folders\/([\w-]{10,})/) || v.match(/^([\w-]{10,})$/) || [])[1] || KHO_DEF; }
+const khoUrl = () => `https://drive.google.com/drive/folders/${khoId()}`;
+function deBoxHtml(b) {
+  const can = gasOK() && !inClaude, W = (deWait && deWait[b.id]) || {}, F = (b.drive && b.drive.files) || {};
+  const rows = (b.keys || []).map((k, i) => {
+    const c = String(k.code || ''), w = W[c], f = F[c];
+    const st = w ? `<span class="pend">Chờ lưu: ${esc(w.name)}</span>` : f ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : '<span class="none">Chưa có file đề</span>';
+    return `<div class="de-row"><span class="code">${esc(c || '—')}</span><span class="fn">${st}</span>
+      <label class="btn" role="button" tabindex="0">${f || w ? 'Đổi file' : 'Chọn file'}<input type="file" hidden data-defile="${esc(c)}" accept=".pdf,.doc,.docx,.odt,.png,.jpg,.jpeg,.tex,.txt,application/pdf,image/*"></label></div>`;
+  }).join('');
+  const nW = Object.keys(W).length, saved = b.drive && b.drive.at;
+  return `<div class="de-box"><h5>Đề kiểm tra trên Google Drive${b.drive && b.drive.folderUrl ? `<a href="${esc(b.drive.folderUrl)}" target="_blank" rel="noopener">Mở thư mục</a>` : ''}</h5>${rows}
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-de="save"${!can || deBusy ? ' disabled' : ''}>${deBusy ? 'Đang lưu…' : nW ? `Lưu ${nW} file đề và đáp án lên Drive` : 'Lưu đáp án lên Drive'}</button></div>
+    ${can ? (saved ? `<p class="hint" style="margin:0">Đã lưu ${new Date(saved).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</p>` : '') : `<p class="hint" style="margin:0">${inClaude ? 'Lưu đề lên Drive chạy trên bản web của app.' : 'Nối Apps Script trong Cài đặt để lưu đề lên Drive.'}</p>`}</div>`;
+}
+function deBoxRefresh() { const box = $('#baiCur .de-box'), b = baiCur(); if (box && b) box.outerHTML = deBoxHtml(b); else renderBai(); }
+function fileB64(f) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Không đọc được file')); r.readAsDataURL(f); }); }
+function gasDriveErr(e) {
+  const t = e?.message || 'Không lưu được';
+  return /Lệnh không hợp lệ: de/.test(t) ? 'Mã Apps Script là bản cũ. Mở Cài đặt, bấm Sao chép code, dán đè vào Apps Script rồi triển khai Phiên bản mới.'
+    : /DriveApp|permission|quyền|authoriz/i.test(t) ? 'Apps Script chưa được phép dùng Drive: mở Apps Script, chọn hàm capQuyenDrive, bấm Chạy và cho phép.'
+    : /not found|Không tìm thấy|No item with the given ID/i.test(t) ? 'Không mở được thư mục kho đề. Kiểm tra link thư mục trong Cài đặt và tài khoản chạy Apps Script có quyền sửa thư mục đó.' : t;
+}
+async function deSave() {
+  const b = baiCur(); if (!b || deBusy) return;
+  baiSync();
+  const W = deWait[b.id] || {}, files = [];
+  deBusy = true; deBoxRefresh();
+  try {
+    for (const [code, f] of Object.entries(W)) files.push({ code, name: f.name, mime: f.type || 'application/octet-stream', b64: await fileB64(f) });
+    const key = Object.fromEntries(BAI_F.map(x => [x, JSON.parse(JSON.stringify(b[x]))]));
+    const r = await gasCall('deSave', { folder: khoId(), bai: { id: b.id, ten: b.ten, lop: b.lop, ngay: b.ngay, kieu: b.kieu }, key, files });
+    b.drive = { folderId: r.folder.id, folderUrl: r.folder.url, at: Date.now(), files: Object.fromEntries((r.files || []).map(x => [x.code, { id: x.id, name: x.name, url: x.url }])) };
+    delete deWait[b.id]; saveCfg(); khoItems = null;
+    toast(`Đã lưu ${files.length ? files.length + ' file đề và ' : ''}đáp án ${(b.keys || []).length} mã đề lên Drive`, { label: 'Mở thư mục', fn: () => window.open(r.folder.url, '_blank', 'noopener') });
+  } catch (e) { toast(gasDriveErr(e)); }
+  finally { deBusy = false; deBoxRefresh(); renderBaiBar(); }
+}
+async function khoLoad() {
+  if (!gasOK() || inClaude) { $('#khoMsg').textContent = inClaude ? 'Kho đề trên Drive chạy trên bản web của app.' : 'Nối Apps Script trong Cài đặt để xem kho đề.'; return; }
+  $('#khoMsg').textContent = 'Đang tải kho đề…'; $('#khoLoad').disabled = true;
+  try { const r = await gasCall('deList', { folder: khoId() }); khoItems = r.items || []; khoRoot = r.root; renderKho(); }
+  catch (e) { $('#khoMsg').textContent = gasDriveErr(e); }
+  finally { $('#khoLoad').disabled = false; }
+}
+function renderKho() {
+  const box = $('#khoList'); if (!box) return;
+  $('#khoOpen').hidden = !khoRoot; if (khoRoot) $('#khoOpen').href = khoRoot.url;
+  if (!khoItems) { box.innerHTML = ''; return; }
+  $('#khoMsg').textContent = khoItems.length ? `${khoItems.length} bài trong thư mục “${khoRoot?.name || ''}”` : `Thư mục “${khoRoot?.name || ''}” chưa có đề nào lưu từ app.`;
+  box.innerHTML = khoItems.map((it, i) => {
+    const B = it.bai || {}, K = it.key || {}, codes = (K.keys || []).map(k => k.code).filter(Boolean), here = (cfg.bais || []).some(x => x.id === B.id);
+    return `<div class="kho-item"><div><b>${esc(B.ten || it.folder.name)}</b><br><small>${esc([B.lop ? 'Lớp ' + B.lop : '', B.ngay ? fmtDY(B.ngay) : '', KIEU[B.kieu]?.s, codes.length ? codes.length + ' mã đề: ' + codes.join(', ') : ''].filter(Boolean).join(' · '))}${here ? ' · đang có trong app' : ''}</small></div>
+      ${it.files.length ? `<div class="files">${it.files.map((f, j) => `<span>Mã ${esc(f.code)}<a href="${esc(f.url)}" target="_blank" rel="noopener">Mở</a><button type="button" data-kget="${i}:${j}">Tải về</button></span>`).join('')}</div>` : '<small>Chỉ có đáp án, chưa có file đề</small>'}
+      <div class="btnrow"><button class="btn primary-soft" type="button" data-kuse="${i}">Dùng lại đáp án này</button><a class="btn link" href="${esc(it.folder.url)}" target="_blank" rel="noopener">Thư mục</a></div></div>`;
+  }).join('');
+}
+function khoUse(i) {
+  const it = khoItems?.[i]; if (!it) return;
+  const B = it.bai || {}, K = it.key || {};
+  if (!Array.isArray(K.keys) || !K.keys.length) { toast('Bài này trên Drive chưa có đáp án'); return; }
+  baiSwitch(() => {
+    baiSync();
+    const b = { id: gbNewId(), ten: B.ten || 'Bài từ kho đề', lop: cfg.curClass || '', ngay: todayISO(), kieu: B.kieu || 'tx', created: Date.now(),
+      drive: { folderId: it.folder.id, folderUrl: it.folder.url, at: Date.parse(it.savedAt) || Date.now(), files: Object.fromEntries(it.files.map(f => [f.code, { id: f.id, name: f.name, url: f.url }])) } };
+    BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(K[f] !== undefined ? K[f] : DEFAULT[f])); });
+    b.keys = b.keys.map(k => ({ ...k, sample: false }));
+    cfg.bais = [...(cfg.bais || []), b]; cfg.curBai = b.id; baiApply(b); renderBai(true);
+    toast(`Đã nạp “${b.ten}” với ${b.keys.length} mã đề${b.lop ? ' cho lớp ' + b.lop : ''}. Thầy kiểm tra lớp và ngày ở đầu mục.`);
+    setTimeout(() => $('#paneBai .panel-body')?.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+  });
+}
+async function khoGet(i, j) {
+  const f = khoItems?.[i]?.files?.[j]; if (!f) return;
+  toast(`Đang tải ${f.name}…`);
+  try {
+    const r = await gasCall('deGet', { id: f.id });
+    const bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (let x = 0; x < bin.length; x++) u8[x] = bin.charCodeAt(x);
+    const nm = String(r.name || f.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, m => m === 'đ' ? 'd' : 'D');
+    await saveFile(nm, new Blob([u8], { type: r.mime || 'application/octet-stream' }), `Đã tải ${r.name || f.name}`);
+  } catch (e) { toast(gasDriveErr(e)); }
+}
+$('#paneBai').addEventListener('change', e => {
+  const inp = e.target.closest('[data-defile]'); if (!inp) return;
+  const f = inp.files && inp.files[0], b = baiCur(); if (!f || !b) return;
+  if (f.size > 20 * 1024 * 1024) { toast('File lớn hơn 20 MB. Thầy nén PDF hoặc tải thẳng lên Drive.'); return; }
+  (deWait[b.id] ||= {})[inp.dataset.defile] = f; deBoxRefresh();
+});
+$('#paneBai').addEventListener('click', e => {
+  if (e.target.closest('[data-de="save"]')) { deSave(); return; }
+  if (e.target.closest('#khoLoad')) { khoLoad(); return; }
+  const u = e.target.closest('[data-kuse]'); if (u) { khoUse(+u.dataset.kuse); return; }
+  const g = e.target.closest('[data-kget]'); if (g) { const [i, j] = g.dataset.kget.split(':').map(Number); khoGet(i, j); return; }
+});
+$('#paneBai').addEventListener('keydown', e => { const l = e.target.closest('.de-row label.btn'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.querySelector('input').click(); } });
+$('#sKho').addEventListener('input', e => { cfg.kho = e.target.value.trim(); saveCfg(); khoItems = null; khoRoot = null; });
+
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1818';
+var APP_VER = '2026.12.01-2335';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -7423,6 +7615,7 @@ function renderSetGas() {
   const u = $('#sGasUrl'); if (!u) return;
   if (document.activeElement !== u) u.value = cfg.gas.url || '';
   const t = $('#sGasTok'); if (document.activeElement !== t) t.value = cfg.gas.token || '';
+  const kk = $('#sKho'); if (kk && document.activeElement !== kk) kk.value = cfg.kho || khoUrl();
   const code = $('#gasCode').textContent, lines = code.split('\n').length;
   $('#gasInfo').textContent = `Code.gs · ${lines} dòng${GAS_VER ? ' · bản ' + GAS_VER : ''}`;
   const pw = (cfg.gas.token || '').trim();
