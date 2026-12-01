@@ -823,6 +823,73 @@ html:not(.tips) .sec-h small{display:none}
 .stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
 .stepper input{text-align:center;min-width:0}
 .st-b{min-height:44px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 20px var(--f-ui);touch-action:manipulation}
+/* Kiểm tra nhanh */
+.qc-new{display:grid;gap:12px;padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.qc-nh b{display:block;font:700 18px/1.2 var(--f-display)}
+.qc-nh small{color:var(--muted);font-size:13px}
+.qc-keyseg{display:flex;gap:8px}
+.qc-k{flex:1;min-height:50px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--surface);font:700 19px var(--f-body);color:var(--ink)}
+.qc-k[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qc-k.none{flex:1.7;font-size:13.5px;font-weight:600;color:var(--muted)}
+.qc-k.none[aria-pressed="true"]{background:var(--sunken);border-color:var(--line-strong);color:var(--ink)}
+.qc-go{min-height:54px;font-size:16.5px;flex:1}
+.qc-lbl{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.qc-qs{display:grid;gap:8px}
+.qc-q{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-align:left;color:var(--ink);width:100%;font:inherit}
+.qc-q[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.qc-no{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--sunken);font:700 15px var(--f-mono)}
+.qc-qt{min-width:0}.qc-qt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qc-qt small{display:block;color:var(--muted);font-size:13px}
+.qc-pct{font:700 17px var(--f-mono)}
+.qc-mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--sunken);margin-top:7px}
+.qc-mini i{display:block;height:100%}
+.qc-det{padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:grid;gap:16px}
+.qc-dh b{display:block;font:700 17px var(--f-display)}.qc-dh small{color:var(--muted);font-size:13px}
+.qc-bars{display:grid;gap:8px}
+.qc-bar{display:grid;grid-template-columns:36px 1fr 78px;gap:10px;align-items:center}
+.qc-bar .L{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font:700 17px var(--f-body);background:var(--sunken);color:var(--ink)}
+.qc-bar .T{height:22px;border-radius:6px;background:var(--sunken);overflow:hidden}
+.qc-bar .T i{display:block;height:100%;background:var(--chref);border-radius:6px}
+.qc-bar.ok .L{background:var(--ok);color:#fff}.qc-bar.ok .T i{background:var(--ok)}
+.qc-bar .N{font:600 14px var(--f-mono);text-align:right;color:var(--muted);white-space:nowrap}.qc-bar .N b{color:var(--ink)}
+.qc-names{display:grid;gap:12px}
+.qc-names h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.qc-names .nm{display:flex;flex-wrap:wrap;gap:6px}
+.qc-names .nm span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--sunken);color:var(--ink)}
+.qc-names .nm span.y{background:var(--ok-soft);color:var(--ok)}.qc-names .nm span.n{background:var(--bad-soft);color:var(--bad)}
+.qc-names .nm span.m{color:var(--muted)}
+.qc-help{padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;line-height:1.5}
+.qc-st{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+.qc-sr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qc-sr:last-child{border-bottom:0}
+.qc-sr .m{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.qc-sr .m i{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 12px var(--f-mono);font-style:normal;background:var(--sunken);color:var(--muted)}
+.qc-sr .m i.y{background:var(--ok-soft);color:var(--ok)}.qc-sr .m i.n{background:var(--bad-soft);color:var(--bad)}
+.qc-sr .m b{font:700 13px var(--f-mono);min-width:38px;text-align:right}
+.qc-past{display:grid;gap:2px}
+.qc-pr{display:flex;justify-content:space-between;align-items:center}.qc-pr.cur .btn:first-child{font-weight:700}
+.qc-cards{display:grid;gap:12px;padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.qc-cards p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+#qcOv{position:absolute;inset:0;width:100%;height:100%}
+.qcscan .scan-msg{top:calc(70px + env(safe-area-inset-top,0px))}
+.qc-q-lab{font-weight:700;font-size:15px}
+.scan-msg.fade{opacity:0;transition:opacity .4s}
+.qc-live{position:absolute;left:0;right:0;bottom:0;display:grid;gap:10px;padding:16px max(14px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgb(0 0 0/.78) 30%)}
+.qc-lb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qc-lb span{display:flex;justify-content:center;gap:8px;align-items:baseline;padding:8px 0;border-radius:10px;background:rgb(0 0 0/.5);font:700 21px var(--f-mono);border:1px solid rgb(255 255 255/.22)}
+.qc-lb span small{font:600 14px var(--f-body);opacity:.75}
+.qc-miss{font-size:13.5px;color:rgb(255 255 255/.85);line-height:1.45;max-height:4.4em;overflow:hidden}
+.qc-show{position:fixed;inset:0;z-index:60;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto 1fr;gap:4vh;padding:calc(20px + env(safe-area-inset-top,0px)) max(24px,5vw) calc(24px + env(safe-area-inset-bottom,0px))}
+.qc-show[hidden]{display:none}
+.qs-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.qs-top>div{flex:1;min-width:200px}
+.qs-top b{display:block;font:700 clamp(22px,4vw,44px)/1.15 var(--f-display)}
+.qs-top span{color:var(--muted);font-size:clamp(15px,2vw,22px)}
+#qcShowB{display:grid}.qc-show .qc-bars{align-content:center;gap:2.5vh}
+.qc-show .qc-bar{grid-template-columns:clamp(48px,8vh,84px) 1fr clamp(110px,18vw,220px);gap:2vw}
+.qc-show .qc-bar .L{width:clamp(48px,8vh,84px);height:clamp(48px,8vh,84px);font-size:clamp(24px,5vh,44px);border-radius:14px}
+.qc-show .qc-bar .T{height:clamp(30px,6vh,64px);border-radius:10px}
+.qc-show .qc-bar .N{font-size:clamp(18px,3.4vh,34px)}
 </style>
 
 <header class="wrap top">
@@ -860,6 +927,7 @@ html:not(.tips) .sec-h small{display:none}
   <nav class="tiles" aria-label="Các mục">
     <button class="tile" type="button" id="tKey" data-pane="key"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="t-txt"><b>Đáp án</b><small id="tKeyS"></small></span></button>
     <button class="tile" type="button" id="tCls" data-pane="cls"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="t-txt"><b>Quản lý lớp</b><small id="tClsS"></small></span></button>
+    <button class="tile" type="button" id="tQc" data-pane="qc"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h2"/></svg></span><span class="t-txt"><b>Kiểm tra nhanh</b><small id="tQcS"></small></span></button>
     <button class="tile" type="button" id="tSh" data-pane="sheets"><span class="t-ico" data-tone="orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="t-txt"><b>Phiếu bài làm</b><small id="tShS"></small></span></button>
     <button class="tile" type="button" id="tAi" data-pane="ai"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9.5 9.5h5v5h-5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><span class="t-txt"><b>AI đọc phiếu</b><small id="tAiS"></small></span></button>
     <button class="tile" type="button" id="tGs" data-pane="gs"><span class="t-ico" data-tone="green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="t-txt"><b>Google Sheet</b><small id="tGsS"></small></span></button>
@@ -1382,6 +1450,31 @@ html:not(.tips) .sec-h small{display:none}
     </div>
     <div class="panel-body" id="sumBody"></div>
   </div>
+</div>
+<section class="pane" id="paneQc" data-pane-id="qc" role="dialog" aria-modal="true" aria-labelledby="h_qc">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="grow"><h3 id="h_qc">Kiểm tra nhanh</h3><p class="ph-sub" id="qcSum">Thẻ giơ tay, quét cả lớp</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body" id="qcBody"></div>
+  </div>
+</section>
+<input type="file" id="qcPhotoIn" accept="image/*" capture="environment" multiple hidden>
+<div class="scan qcscan" id="qcScan" hidden role="dialog" aria-modal="true" aria-label="Quét thẻ giơ tay">
+  <video id="qcVid" playsinline muted autoplay></video>
+  <canvas id="qcOv"></canvas>
+  <div class="scan-top">
+    <button class="sbtn" id="qcDone" type="button">Xong</button>
+    <div class="scount" id="qcCnt" aria-live="polite">0 em</div>
+    <button class="sbtn" id="qcTorch" type="button" aria-pressed="false" style="visibility:hidden">Đèn</button>
+  </div>
+    <div class="scan-msg" id="qcMsg" aria-live="polite">Đang mở camera…</div>
+  <div class="qc-live"><div class="qc-q-lab" id="qcQ"></div><div class="qc-lb" id="qcLb"></div><div class="qc-miss" id="qcMiss"></div></div>
+</div>
+<div class="qc-show" id="qcShow" hidden role="dialog" aria-modal="true" aria-label="Chiếu kết quả">
+  <div class="qs-top"><div><b id="qcShowT"></b><span id="qcShowN"></span></div><button class="btn" type="button" id="qcShowKey">Hiện đáp án đúng</button><button class="btn" type="button" id="qcShowX">Đóng</button></div>
+  <div id="qcShowB"></div>
 </div>
 <div class="scan" id="scan" hidden role="dialog" aria-modal="true" aria-label="Quét phiếu bằng camera">
   <video id="scanVid" playsinline muted autoplay></video>
@@ -5150,10 +5243,10 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
-  const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#ovVan').hidden || !!openPaneId;
+  const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#qcScan').hidden || !$('#qcShow').hidden || !$('#ovVan').hidden || !!openPaneId;
   document.body.classList.toggle('lock', any);
 }
 function openPane(id) {
@@ -5166,6 +5259,7 @@ function openPane(id) {
   if (id === 'set') renderSet();
   if (id === 'bai') { dupSrc = ''; renderBai(true); }
   if (id === 'key') renderKeyBai();
+  if (id === 'qc') renderQc();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
@@ -5184,6 +5278,7 @@ function renderTiles() {
   const R = roster();
   const nCl = gbClassNames().length, nTe = cfg.curClass ? gbTests(cfg.curClass).length : 0;
   set('Cls', cfg.curClass ? `Lớp ${cfg.curClass} · ${R.length ? R.length + ' em' : 'chưa có DS'} · ${nTe} bài` : nCl ? `${nCl} lớp · chưa chọn lớp` : 'Danh sách, sổ điểm, tiến bộ', R.length ? 'ok' : '');
+  { const lq = cfg.curClass, tq = lq && cfg.qc?.[lq]?.slice(-1)[0], nq = tq && tq.ngay === todayISO() ? tq.qs.length : 0; set('Qc', nq ? `Hôm nay ${nq} câu · lớp ${lq}` : 'Thẻ giơ tay, quét cả lớp', nq ? 'ok' : ''); }
   const n = sheets.length, done = sheets.filter(x => x.status === 'done').length, err = sheets.filter(x => x.status === 'error').length;
   set('Sh', n ? `${n} phiếu · đã chấm ${done}${err ? ` · ${err} lỗi` : ''}` : 'Chưa có phiếu', n ? (done === n ? 'ok' : 'warn') : '');
   set('Ai', omrOnly() ? 'Đang dùng máy chấm · AI để dự phòng' : cfg.reader === 'auto' && engineReady() ? 'Đọc phiếu dọc và mẫu khác' : engineProbe ? 'Đang kết nối…' : engineReady()
@@ -5459,7 +5554,7 @@ document.addEventListener('click', e => {
 
 $('#ovClose').addEventListener('click', closeDetail);
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeDetail(); });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (scan.on) closeScanner(); else if (!$('#ovVan').hidden) closeVanDetail(); else if (!$('#ov').hidden) closeDetail(); else if (!$('#ov2').hidden) closeSummary(); else if (openPaneId) closePane(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#qcScan').hidden) qcClose(); else if (!$('#qcShow').hidden) qcShowClose(); else if (scan.on) closeScanner(); else if (!$('#ovVan').hidden) closeVanDetail(); else if (!$('#ov').hidden) closeDetail(); else if (!$('#ov2').hidden) closeSummary(); else if (openPaneId) closePane(); });
 $('#ov2Close').addEventListener('click', closeSummary);
 $('#ov2').addEventListener('click', e => { if (e.target.id === 'ov2') closeSummary(); });
 $('#sumBody').addEventListener('click', e => {
@@ -7774,7 +7869,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.02-0003';
+var APP_VER = '2026.12.02-0648';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -7913,6 +8008,1364 @@ function renderInstall() {
     : 'Cài lên màn hình chính: menu ⋮ của Chrome → Thêm vào màn hình chính.';
 }
 $('#installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; renderInstall(); });
+
+/* Nhận thẻ mã vuông (ArUco) — rút gọn từ js-aruco2 2.0.0 (MIT): cv.js © 2011 Juan Mellado; aruco.js © js-aruco/js-aruco2.
+   Bộ mã ARUCO_MIP_25h7 © 2017 Rafael Muñoz Salinas (BSD). */
+function qcVendorFn() {
+var CV = {};
+CV.Image = function(width, height, data){
+  this.width = width || 0;
+  this.height = height || 0;
+  this.data = data || [];
+};
+
+CV.grayscale = function(imageSrc, imageDst){
+  var src = imageSrc.data, dst = imageDst.data, len = src.length,
+      i = 0, j = 0;
+
+  for (; i < len; i += 4){
+    dst[j ++] =
+      (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114 + 0.5) & 0xff;
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.threshold = function(imageSrc, imageDst, threshold){
+  var src = imageSrc.data, dst = imageDst.data,
+      len = src.length, tab = [], i;
+
+  for (i = 0; i < 256; ++ i){
+    tab[i] = i <= threshold? 0: 255;
+  }
+
+  for (i = 0; i < len; ++ i){
+    dst[i] = tab[ src[i] ];
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.adaptiveThreshold = function(imageSrc, imageDst, kernelSize, threshold){
+  var src = imageSrc.data, dst = imageDst.data, len = src.length, tab = [], i;
+
+  CV.stackBoxBlur(imageSrc, imageDst, kernelSize);
+
+  for (i = 0; i < 768; ++ i){
+    tab[i] = (i - 255 <= -threshold)? 255: 0;
+  }
+
+  for (i = 0; i < len; ++ i){
+    dst[i] = tab[ src[i] - dst[i] + 255 ];
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.otsu = function(imageSrc){
+  var src = imageSrc.data, len = src.length, hist = [],
+      threshold = 0, sum = 0, sumB = 0, wB = 0, wF = 0, max = 0,
+      mu, between, i;
+
+  for (i = 0; i < 256; ++ i){
+    hist[i] = 0;
+  }
+
+  for (i = 0; i < len; ++ i){
+    hist[ src[i] ] ++;
+  }
+
+  for (i = 0; i < 256; ++ i){
+    sum += hist[i] * i;
+  }
+
+  for (i = 0; i < 256; ++ i){
+    wB += hist[i];
+    if (0 !== wB){
+
+      wF = len - wB;
+      if (0 === wF){
+        break;
+      }
+
+      sumB += hist[i] * i;
+
+      mu = (sumB / wB) - ( (sum - sumB) / wF );
+
+      between = wB * wF * mu * mu;
+
+      if (between > max){
+        max = between;
+        threshold = i;
+      }
+    }
+  }
+
+  return threshold;
+};
+
+CV.stackBoxBlurMult =
+  [1, 171, 205, 293, 57, 373, 79, 137, 241, 27, 391, 357, 41, 19, 283, 265];
+
+CV.stackBoxBlurShift =
+  [0, 9, 10, 11, 9, 12, 10, 11, 12, 9, 13, 13, 10, 9, 13, 13];
+
+CV.BlurStack = function(){
+  this.color = 0;
+  this.next = null;
+};
+
+CV.stackBoxBlur = function(imageSrc, imageDst, kernelSize){
+  var src = imageSrc.data, dst = imageDst.data,
+      height = imageSrc.height, width = imageSrc.width,
+      heightMinus1 = height - 1, widthMinus1 = width - 1,
+      size = kernelSize + kernelSize + 1, radius = kernelSize + 1,
+      mult = CV.stackBoxBlurMult[kernelSize],
+      shift = CV.stackBoxBlurShift[kernelSize],
+      stack, stackStart, color, sum, pos, start, p, x, y, i;
+
+  stack = stackStart = new CV.BlurStack();
+  for (i = 1; i < size; ++ i){
+    stack = stack.next = new CV.BlurStack();
+  }
+  stack.next = stackStart;
+
+  pos = 0;
+
+  for (y = 0; y < height; ++ y){
+    start = pos;
+
+    color = src[pos];
+    sum = radius * color;
+
+    stack = stackStart;
+    for (i = 0; i < radius; ++ i){
+      stack.color = color;
+      stack = stack.next;
+    }
+    for (i = 1; i < radius; ++ i){
+      stack.color = src[pos + i];
+      sum += stack.color;
+      stack = stack.next;
+    }
+
+    stack = stackStart;
+    for (x = 0; x < width; ++ x){
+      dst[pos ++] = (sum * mult) >>> shift;
+
+      p = x + radius;
+      p = start + (p < widthMinus1? p: widthMinus1);
+      sum -= stack.color - src[p];
+
+      stack.color = src[p];
+      stack = stack.next;
+    }
+  }
+
+  for (x = 0; x < width; ++ x){
+    pos = x;
+    start = pos + width;
+
+    color = dst[pos];
+    sum = radius * color;
+
+    stack = stackStart;
+    for (i = 0; i < radius; ++ i){
+      stack.color = color;
+      stack = stack.next;
+    }
+    for (i = 1; i < radius; ++ i){
+      stack.color = dst[start];
+      sum += stack.color;
+      stack = stack.next;
+
+      start += width;
+    }
+
+    stack = stackStart;
+    for (y = 0; y < height; ++ y){
+      dst[pos] = (sum * mult) >>> shift;
+
+      p = y + radius;
+      p = x + ( (p < heightMinus1? p: heightMinus1) * width );
+      sum -= stack.color - dst[p];
+
+      stack.color = dst[p];
+      stack = stack.next;
+
+      pos += width;
+    }
+  }
+
+  return imageDst;
+};
+
+CV.gaussianBlur = function(imageSrc, imageDst, imageMean, kernelSize){
+  var kernel = CV.gaussianKernel(kernelSize);
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  imageMean.width = imageSrc.width;
+  imageMean.height = imageSrc.height;
+
+  CV.gaussianBlurFilter(imageSrc, imageMean, kernel, true);
+  CV.gaussianBlurFilter(imageMean, imageDst, kernel, false);
+
+  return imageDst;
+};
+
+CV.gaussianBlurFilter = function(imageSrc, imageDst, kernel, horizontal){
+  var src = imageSrc.data, dst = imageDst.data,
+      height = imageSrc.height, width = imageSrc.width,
+      pos = 0, limit = kernel.length >> 1,
+      cur, value, i, j, k;
+
+  for (i = 0; i < height; ++ i){
+
+    for (j = 0; j < width; ++ j){
+      value = 0.0;
+
+      for (k = -limit; k <= limit; ++ k){
+
+        if (horizontal){
+          cur = pos + k;
+          if (j + k < 0){
+            cur = pos;
+          }
+          else if (j + k >= width){
+            cur = pos;
+          }
+        }else{
+          cur = pos + (k * width);
+          if (i + k < 0){
+            cur = pos;
+          }
+          else if (i + k >= height){
+            cur = pos;
+          }
+        }
+
+        value += kernel[limit + k] * src[cur];
+      }
+
+      dst[pos ++] = horizontal? value: (value + 0.5) & 0xff;
+    }
+  }
+
+  return imageDst;
+};
+
+CV.gaussianKernel = function(kernelSize){
+  var tab =
+    [ [1],
+      [0.25, 0.5, 0.25],
+      [0.0625, 0.25, 0.375, 0.25, 0.0625],
+      [0.03125, 0.109375, 0.21875, 0.28125, 0.21875, 0.109375, 0.03125] ],
+    kernel = [], center, sigma, scale2X, sum, x, i;
+
+  if ( (kernelSize <= 7) && (kernelSize % 2 === 1) ){
+    kernel = tab[kernelSize >> 1];
+  }else{
+    center = (kernelSize - 1.0) * 0.5;
+    sigma = 0.8 + (0.3 * (center - 1.0) );
+    scale2X = -0.5 / (sigma * sigma);
+    sum = 0.0;
+    for (i = 0; i < kernelSize; ++ i){
+      x = i - center;
+      sum += kernel[i] = Math.exp(scale2X * x * x);
+    }
+    sum = 1 / sum;
+    for (i = 0; i < kernelSize; ++ i){
+      kernel[i] *= sum;
+    }
+  }
+
+  return kernel;
+};
+
+CV.findContours = function(imageSrc, binary){
+  var width = imageSrc.width, height = imageSrc.height, contours = [],
+      src, deltas, pos, pix, nbd, outer, hole, i, j;
+
+  src = CV.binaryBorder(imageSrc, binary);
+
+  deltas = CV.neighborhoodDeltas(width + 2);
+
+  pos = width + 3;
+  nbd = 1;
+
+  for (i = 0; i < height; ++ i, pos += 2){
+
+    for (j = 0; j < width; ++ j, ++ pos){
+      pix = src[pos];
+
+      if (0 !== pix){
+        outer = hole = false;
+
+        if (1 === pix && 0 === src[pos - 1]){
+          outer = true;
+        }
+        else if (pix >= 1 && 0 === src[pos + 1]){
+          hole = true;
+        }
+
+        if (outer || hole){
+          ++ nbd;
+
+          contours.push( CV.borderFollowing(src, pos, nbd, {x: j, y: i}, hole, deltas) );
+        }
+      }
+    }
+  }
+
+  return contours;
+};
+
+CV.borderFollowing = function(src, pos, nbd, point, hole, deltas){
+  var contour = [], pos1, pos3, pos4, s, s_end, s_prev;
+
+  contour.hole = hole;
+
+  s = s_end = hole? 0: 4;
+  do{
+    s = (s - 1) & 7;
+    pos1 = pos + deltas[s];
+    if (src[pos1] !== 0){
+      break;
+    }
+  }while(s !== s_end);
+
+  if (s === s_end){
+    src[pos] = -nbd;
+    contour.push( {x: point.x, y: point.y} );
+
+  }else{
+    pos3 = pos;
+    s_prev = s ^ 4;
+
+    while(true){
+      s_end = s;
+
+      do{
+        pos4 = pos3 + deltas[++ s];
+      }while(src[pos4] === 0);
+
+      s &= 7;
+
+      if ( ( (s - 1) >>> 0) < (s_end >>> 0) ){
+        src[pos3] = -nbd;
+      }
+      else if (src[pos3] === 1){
+        src[pos3] = nbd;
+      }
+
+      contour.push( {x: point.x, y: point.y} );
+
+      s_prev = s;
+
+      point.x += CV.neighborhood[s][0];
+      point.y += CV.neighborhood[s][1];
+
+      if ( (pos4 === pos) && (pos3 === pos1) ){
+        break;
+      }
+
+      pos3 = pos4;
+      s = (s + 4) & 7;
+    }
+  }
+
+  return contour;
+};
+
+CV.neighborhood =
+  [ [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1] ];
+
+CV.neighborhoodDeltas = function(width){
+  var deltas = [], len = CV.neighborhood.length, i = 0;
+
+  for (; i < len; ++ i){
+    deltas[i] = CV.neighborhood[i][0] + (CV.neighborhood[i][1] * width);
+  }
+
+  return deltas.concat(deltas);
+};
+
+CV.approxPolyDP = function(contour, epsilon){
+  var slice = {start_index: 0, end_index: 0},
+      right_slice = {start_index: 0, end_index: 0},
+      poly = [], stack = [], len = contour.length,
+      pt, start_pt, end_pt, dist, max_dist, le_eps,
+      dx, dy, i, j, k;
+
+  epsilon *= epsilon;
+
+  k = 0;
+
+  for (i = 0; i < 3; ++ i){
+    max_dist = 0;
+
+    k = (k + right_slice.start_index) % len;
+    start_pt = contour[k];
+    if (++ k === len) {k = 0;}
+
+    for (j = 1; j < len; ++ j){
+      pt = contour[k];
+      if (++ k === len) {k = 0;}
+
+      dx = pt.x - start_pt.x;
+      dy = pt.y - start_pt.y;
+      dist = dx * dx + dy * dy;
+
+      if (dist > max_dist){
+        max_dist = dist;
+        right_slice.start_index = j;
+      }
+    }
+  }
+
+  if (max_dist <= epsilon){
+    poly.push( {x: start_pt.x, y: start_pt.y} );
+
+  }else{
+    slice.start_index = k;
+    slice.end_index = (right_slice.start_index += slice.start_index);
+
+    right_slice.start_index -= right_slice.start_index >= len? len: 0;
+    right_slice.end_index = slice.start_index;
+    if (right_slice.end_index < right_slice.start_index){
+      right_slice.end_index += len;
+    }
+
+    stack.push( {start_index: right_slice.start_index, end_index: right_slice.end_index} );
+    stack.push( {start_index: slice.start_index, end_index: slice.end_index} );
+  }
+
+  while(stack.length !== 0){
+    slice = stack.pop();
+
+    end_pt = contour[slice.end_index % len];
+    start_pt = contour[k = slice.start_index % len];
+    if (++ k === len) {k = 0;}
+
+    if (slice.end_index <= slice.start_index + 1){
+      le_eps = true;
+
+    }else{
+      max_dist = 0;
+
+      dx = end_pt.x - start_pt.x;
+      dy = end_pt.y - start_pt.y;
+
+      for (i = slice.start_index + 1; i < slice.end_index; ++ i){
+        pt = contour[k];
+        if (++ k === len) {k = 0;}
+
+        dist = Math.abs( (pt.y - start_pt.y) * dx - (pt.x - start_pt.x) * dy);
+
+        if (dist > max_dist){
+          max_dist = dist;
+          right_slice.start_index = i;
+        }
+      }
+
+      le_eps = max_dist * max_dist <= epsilon * (dx * dx + dy * dy);
+    }
+
+    if (le_eps){
+      poly.push( {x: start_pt.x, y: start_pt.y} );
+
+    }else{
+      right_slice.end_index = slice.end_index;
+      slice.end_index = right_slice.start_index;
+
+      stack.push( {start_index: right_slice.start_index, end_index: right_slice.end_index} );
+      stack.push( {start_index: slice.start_index, end_index: slice.end_index} );
+    }
+  }
+
+  return poly;
+};
+
+CV.warp = function(imageSrc, imageDst, contour, warpSize){
+  var src = imageSrc.data, dst = imageDst.data,
+      width = imageSrc.width, height = imageSrc.height,
+      pos = 0,
+      sx1, sx2, dx1, dx2, sy1, sy2, dy1, dy2, p1, p2, p3, p4,
+      m, r, s, t, u, v, w, x, y, i, j;
+
+  m = CV.getPerspectiveTransform(contour, warpSize - 1);
+
+  r = m[8];
+  s = m[2];
+  t = m[5];
+
+  for (i = 0; i < warpSize; ++ i){
+    r += m[7];
+    s += m[1];
+    t += m[4];
+
+    u = r;
+    v = s;
+    w = t;
+
+    for (j = 0; j < warpSize; ++ j){
+      u += m[6];
+      v += m[0];
+      w += m[3];
+
+      x = v / u;
+      y = w / u;
+
+      sx1 = x >>> 0;
+      sx2 = (sx1 === width - 1)? sx1: sx1 + 1;
+      dx1 = x - sx1;
+      dx2 = 1.0 - dx1;
+
+      sy1 = y >>> 0;
+      sy2 = (sy1 === height - 1)? sy1: sy1 + 1;
+      dy1 = y - sy1;
+      dy2 = 1.0 - dy1;
+
+      p1 = p2 = sy1 * width;
+      p3 = p4 = sy2 * width;
+
+      dst[pos ++] =
+        (dy2 * (dx2 * src[p1 + sx1] + dx1 * src[p2 + sx2]) +
+         dy1 * (dx2 * src[p3 + sx1] + dx1 * src[p4 + sx2]) ) & 0xff;
+
+    }
+  }
+
+  imageDst.width = warpSize;
+  imageDst.height = warpSize;
+
+  return imageDst;
+};
+
+CV.getPerspectiveTransform = function(src, size){
+  var rq = CV.square2quad(src);
+
+  rq[0] /= size;
+  rq[1] /= size;
+  rq[3] /= size;
+  rq[4] /= size;
+  rq[6] /= size;
+  rq[7] /= size;
+
+  return rq;
+};
+
+CV.square2quad = function(src){
+  var sq = [], px, py, dx1, dx2, dy1, dy2, den;
+
+  px = src[0].x - src[1].x + src[2].x - src[3].x;
+  py = src[0].y - src[1].y + src[2].y - src[3].y;
+
+  if (0 === px && 0 === py){
+    sq[0] = src[1].x - src[0].x;
+    sq[1] = src[2].x - src[1].x;
+    sq[2] = src[0].x;
+    sq[3] = src[1].y - src[0].y;
+    sq[4] = src[2].y - src[1].y;
+    sq[5] = src[0].y;
+    sq[6] = 0;
+    sq[7] = 0;
+    sq[8] = 1;
+
+  }else{
+    dx1 = src[1].x - src[2].x;
+    dx2 = src[3].x - src[2].x;
+    dy1 = src[1].y - src[2].y;
+    dy2 = src[3].y - src[2].y;
+    den = dx1 * dy2 - dx2 * dy1;
+
+    sq[6] = (px * dy2 - dx2 * py) / den;
+    sq[7] = (dx1 * py - px * dy1) / den;
+    sq[8] = 1;
+    sq[0] = src[1].x - src[0].x + sq[6] * src[1].x;
+    sq[1] = src[3].x - src[0].x + sq[7] * src[3].x;
+    sq[2] = src[0].x;
+    sq[3] = src[1].y - src[0].y + sq[6] * src[1].y;
+    sq[4] = src[3].y - src[0].y + sq[7] * src[3].y;
+    sq[5] = src[0].y;
+  }
+
+  return sq;
+};
+
+CV.isContourConvex = function(contour){
+  var orientation = 0, convex = true,
+      len = contour.length, i = 0, j = 0,
+      cur_pt, prev_pt, dxdy0, dydx0, dx0, dy0, dx, dy;
+
+  prev_pt = contour[len - 1];
+  cur_pt = contour[0];
+
+  dx0 = cur_pt.x - prev_pt.x;
+  dy0 = cur_pt.y - prev_pt.y;
+
+  for (; i < len; ++ i){
+    if (++ j === len) {j = 0;}
+
+    prev_pt = cur_pt;
+    cur_pt = contour[j];
+
+    dx = cur_pt.x - prev_pt.x;
+    dy = cur_pt.y - prev_pt.y;
+    dxdy0 = dx * dy0;
+    dydx0 = dy * dx0;
+
+    orientation |= dydx0 > dxdy0? 1: (dydx0 < dxdy0? 2: 3);
+
+    if (3 === orientation){
+        convex = false;
+        break;
+    }
+
+    dx0 = dx;
+    dy0 = dy;
+  }
+
+  return convex;
+};
+
+CV.perimeter = function(poly){
+  var len = poly.length, i = 0, j = len - 1,
+      p = 0.0, dx, dy;
+
+  for (; i < len; j = i ++){
+    dx = poly[i].x - poly[j].x;
+    dy = poly[i].y - poly[j].y;
+
+    p += Math.sqrt(dx * dx + dy * dy) ;
+  }
+
+  return p;
+};
+
+CV.minEdgeLength = function(poly){
+  var len = poly.length, i = 0, j = len - 1,
+      min = Infinity, d, dx, dy;
+
+  for (; i < len; j = i ++){
+    dx = poly[i].x - poly[j].x;
+    dy = poly[i].y - poly[j].y;
+
+    d = dx * dx + dy * dy;
+
+    if (d < min){
+      min = d;
+    }
+  }
+
+  return Math.sqrt(min);
+};
+
+CV.countNonZero = function(imageSrc, square){
+  var src = imageSrc.data, height = square.height, width = square.width,
+      pos = square.x + (square.y * imageSrc.width),
+      span = imageSrc.width - width,
+      nz = 0, i, j;
+
+  for (i = 0; i < height; ++ i){
+
+    for (j = 0; j < width; ++ j){
+
+      if ( 0 !== src[pos ++] ){
+        ++ nz;
+      }
+    }
+
+    pos += span;
+  }
+
+  return nz;
+};
+
+CV.binaryBorder = function(imageSrc, dst){
+  var src = imageSrc.data, height = imageSrc.height, width = imageSrc.width,
+      posSrc = 0, posDst = 0, i, j;
+
+  for (j = -2; j < width; ++ j){
+    dst[posDst ++] = 0;
+  }
+
+  for (i = 0; i < height; ++ i){
+    dst[posDst ++] = 0;
+
+    for (j = 0; j < width; ++ j){
+      dst[posDst ++] = (0 === src[posSrc ++]? 0: 1);
+    }
+
+    dst[posDst ++] = 0;
+  }
+
+  for (j = -2; j < width; ++ j){
+    dst[posDst ++] = 0;
+  }
+
+  return dst;
+};
+
+var AR = {};
+AR.DICTIONARIES = { ARUCO_MIP_25h7: { nBits: 25, tau: 7, codeList: [0x1ad2487,0x141b6e9,0x1780e66,0x1a86ad8,0x1146916,0x14ebcb6,0x1a1893c,0xd79525,0xf8db53,0x1b5928,0x127bf52,0x1cb3a02,0x145ed8c,0x3970ef,0xc8934c,0x5baded,0x53c9da,0x1991f79,0x1d40a4d,0x1631993,0x74d97c,0x62c8a5,0x1a6ce96,0x1c71456,0x18d8df2,0xe290fa,0x494061,0xedc6cd,0x12bd8f0,0x1a5d254,0x172eb3a,0x9d6e92,0x10a2172,0x1bd085a,0x186e528,0xb4af45,0x55a5b2,0x5e5136,0x88508b,0xea2c6f,0x1a9274c,0xbbb977,0x5ede62,0x105ba85,0x18a79bc,0x18d4b9d,0x1a144de,0x1ba5390,0x1b8a652,0x1c4948d,0x3ce285,0xb5cce7,0x16d2cb9,0xb7d338,0xb650e9,0x130e4b1,0xd3badc,0xf2161d,0x17a45a7,0x14c5c50,0x14be8ab,0x1230de9,0xf7c242,0x508697,0x14b1cc5,0x2c1e94,0xf89469,0xdc52d8,0x6eb5c4,0xd8ea08,0x16c779d,0x1770dbe,0x90a4ec,0x1bf212e,0x1a4b99a,0x1d2d3a9,0xf4f5ae,0x842e89,0x1c0e8d4,0x1af4a4c,0x189044b,0xdd3108,0x1ab639e,0x18836c5,0x5f5ad3,0x1410f5d,0xeb532f,0xbda0ba,0x9edf2d,0xd5ae4e,0x165d1b8,0x187d07a,0x1dd616d,0x912527,0x940c3c,0x516b8d,0xc1da19,0xc7db85,0x144cb34,0xcd7a34] } };
+AR.Dictionary = function (dicName) {
+  this.codes = {};
+  this.codeList = [];
+  this.tau = 0;
+  this._initialize(dicName);
+};
+
+AR.Dictionary.prototype._initialize = function (dicName) {
+  this.codes = {};
+  this.codeList = [];
+  this.tau = 0;
+  this.nBits = 0;
+  this.markSize = 0;
+  this.dicName = dicName;
+  var dictionary = AR.DICTIONARIES[dicName];
+  if (!dictionary)
+    throw 'The dictionary "' + dicName + '" is not recognized.';
+  
+  this.nBits = dictionary.nBits;
+  this.markSize = Math.sqrt(dictionary.nBits) + 2;
+  for (var i = 0; i < dictionary.codeList.length; i++) {
+    var code = null;
+    if (typeof dictionary.codeList[i] === 'number')
+      code = this._hex2bin(dictionary.codeList[i], dictionary.nBits);
+    if (typeof dictionary.codeList[i] === 'string')
+      code = this._hex2bin(parseInt(dictionary.codeList[i], 16), dictionary.nBits);
+    if (Array.isArray(dictionary.codeList[i])) 
+      code = this._bytes2bin(dictionary.codeList[i], dictionary.nBits);
+    if (code === null) 
+      throw 'Invalid code ' + i + ' in dictionary ' + dicName + ': ' + JSON.stringify(dictionary.codeList[i]);
+    if (code.length != dictionary.nBits)
+      throw 'The code ' + i + ' in dictionary ' + dicName + ' is not ' +  dictionary.nBits + ' bits long but ' + code.length + ': ' + code;
+    this.codeList.push(code);
+    this.codes[code] = {
+      id: i
+    };
+  }
+  this.tau = dictionary.tau || this._calculateTau();
+};
+
+AR.Dictionary.prototype.find = function (bits) {
+  var val = '',
+    i, j;
+  for (i = 0; i < bits.length; i++) {
+    var bitRow = bits[i];
+    for (j = 0; j < bitRow.length; j++) {
+      val += bitRow[j];
+    }
+  }
+  var minFound = this.codes[val];
+  if (minFound)
+    return {
+      id: minFound.id,
+      distance: 0
+    };
+
+  for (i = 0; i < this.codeList.length; i++) {
+    var code = this.codeList[i];
+    var distance = this._hammingDistance(val, code);
+    if (this._hammingDistance(val, code) < this.tau) {
+      if (!minFound || minFound.distance > distance) {
+        minFound = {
+          id: this.codes[code].id,
+          distance: distance
+        };
+      }
+    }
+  }
+  return minFound;
+};
+
+AR.Dictionary.prototype._hex2bin = function (hex, nBits) {
+  return hex.toString(2).padStart(nBits, '0');
+};
+
+AR.Dictionary.prototype._bytes2bin = function (byteList, nBits) {
+  var bits = '', byte;
+  for (byte of byteList) {
+    bits += byte.toString(2).padStart(bits.length + 8 > nBits?nBits - bits.length:8, '0');
+  }
+  return bits;
+};
+
+AR.Dictionary.prototype._hammingDistance = function (str1, str2) {
+  if (str1.length != str2.length)
+    throw 'Hamming distance calculation require inputs of the same length';
+  var distance = 0,
+    i;
+  for (i = 0; i < str1.length; i++)
+    if (str1[i] !== str2[i])
+      distance += 1;
+  return distance;
+};
+
+AR.Dictionary.prototype._calculateTau = function () {
+  var tau = Number.MAX_VALUE;
+  for(var i=0;i<this.codeList.length;i++)
+    for(var j=i+1;j<this.codeList.length;j++) {
+      var distance = this._hammingDistance(this.codeList[i], this.codeList[j]);
+      tau = distance < tau ? distance : tau;
+    }
+  return tau;
+};
+
+AR.Marker = function (id, corners, hammingDistance) {
+  this.id = id;
+  this.corners = corners;
+  this.hammingDistance = hammingDistance;
+};
+
+AR.Detector = function (config) {
+  config = config || {};
+  this.grey = new CV.Image();
+  this.thres = new CV.Image();
+  this.homography = new CV.Image();
+  this.binary = [];
+  this.contours = [];
+  this.polys = [];
+  this.candidates = [];
+  config.dictionaryName = config.dictionaryName || 'ARUCO_MIP_36h12';
+  this.dictionary = new AR.Dictionary(config.dictionaryName);
+  this.dictionary.tau = config.maxHammingDistance != null ? config.maxHammingDistance : this.dictionary.tau;
+};
+
+AR.Detector.prototype.detect = function (image) {
+  CV.grayscale(image, this.grey);
+  CV.adaptiveThreshold(this.grey, this.thres, 2, 7);
+
+  this.contours = CV.findContours(this.thres, this.binary);
+  //Scale Fix: https://stackoverflow.com/questions/35936397/marker-detection-on-paper-sheet-using-javascript
+  //this.candidates = this.findCandidates(this.contours, image.width * 0.20, 0.05, 10);
+  this.candidates = this.findCandidates(this.contours, image.width * 0.01, 0.05, 10);
+  this.candidates = this.clockwiseCorners(this.candidates);
+  this.candidates = this.notTooNear(this.candidates, 10);
+
+  return this.findMarkers(this.grey, this.candidates, 49);
+};
+
+AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, minLength) {
+  var candidates = [],
+    len = contours.length,
+    contour, poly, i;
+
+  this.polys = [];
+
+  for (i = 0; i < len; ++i) {
+    contour = contours[i];
+
+    if (contour.length >= minSize) {
+      poly = CV.approxPolyDP(contour, contour.length * epsilon);
+
+      this.polys.push(poly);
+
+      if ((4 === poly.length) && (CV.isContourConvex(poly))) {
+
+        if (CV.minEdgeLength(poly) >= minLength) {
+          candidates.push(poly);
+        }
+      }
+    }
+  }
+
+  return candidates;
+};
+
+AR.Detector.prototype.clockwiseCorners = function (candidates) {
+  var len = candidates.length,
+    dx1, dx2, dy1, dy2, swap, i;
+
+  for (i = 0; i < len; ++i) {
+    dx1 = candidates[i][1].x - candidates[i][0].x;
+    dy1 = candidates[i][1].y - candidates[i][0].y;
+    dx2 = candidates[i][2].x - candidates[i][0].x;
+    dy2 = candidates[i][2].y - candidates[i][0].y;
+
+    if ((dx1 * dy2 - dy1 * dx2) < 0) {
+      swap = candidates[i][1];
+      candidates[i][1] = candidates[i][3];
+      candidates[i][3] = swap;
+    }
+  }
+
+  return candidates;
+};
+
+AR.Detector.prototype.notTooNear = function (candidates, minDist) {
+  var notTooNear = [],
+    len = candidates.length,
+    dist, dx, dy, i, j, k;
+
+  for (i = 0; i < len; ++i) {
+
+    for (j = i + 1; j < len; ++j) {
+      dist = 0;
+
+      for (k = 0; k < 4; ++k) {
+        dx = candidates[i][k].x - candidates[j][k].x;
+        dy = candidates[i][k].y - candidates[j][k].y;
+
+        dist += dx * dx + dy * dy;
+      }
+
+      if ((dist / 4) < (minDist * minDist)) {
+
+        if (CV.perimeter(candidates[i]) < CV.perimeter(candidates[j])) {
+          candidates[i].tooNear = true;
+        } else {
+          candidates[j].tooNear = true;
+        }
+      }
+    }
+  }
+
+  for (i = 0; i < len; ++i) {
+    if (!candidates[i].tooNear) {
+      notTooNear.push(candidates[i]);
+    }
+  }
+
+  return notTooNear;
+};
+
+AR.Detector.prototype.findMarkers = function (imageSrc, candidates, warpSize) {
+  var markers = [],
+    len = candidates.length,
+    candidate, marker, i;
+
+  for (i = 0; i < len; ++i) {
+    candidate = candidates[i];
+
+    CV.warp(imageSrc, this.homography, candidate, warpSize);
+
+    CV.threshold(this.homography, this.homography, CV.otsu(this.homography));
+
+    marker = this.getMarker(this.homography, candidate);
+    if (marker) {
+      markers.push(marker);
+    }
+  }
+
+  return markers;
+};
+
+AR.Detector.prototype.getMarker = function (imageSrc, candidate) {
+  var markSize = this.dictionary.markSize;
+  var width = (imageSrc.width / markSize) >>> 0,
+    minZero = (width * width) >> 1,
+    bits = [],
+    rotations = [],
+    square, inc, i, j;
+
+  for (i = 0; i < markSize; ++i) {
+    inc = (0 === i || (markSize - 1) === i) ? 1 : (markSize - 1);
+
+    for (j = 0; j < markSize; j += inc) {
+      square = {
+        x: j * width,
+        y: i * width,
+        width: width,
+        height: width
+      };
+      if (CV.countNonZero(imageSrc, square) > minZero) {
+        return null;
+      }
+    }
+  }
+
+  for (i = 0; i < markSize - 2; ++i) {
+    bits[i] = [];
+
+    for (j = 0; j < markSize - 2; ++j) {
+      square = {
+        x: (j + 1) * width,
+        y: (i + 1) * width,
+        width: width,
+        height: width
+      };
+
+      bits[i][j] = CV.countNonZero(imageSrc, square) > minZero ? 1 : 0;
+    }
+  }
+
+  rotations[0] = bits;
+
+  var foundMin = null;
+  var rot = 0;
+  for (i = 0; i < 4; i++) {
+    var found = this.dictionary.find(rotations[i]);
+    if (found && (foundMin === null || found.distance < foundMin.distance)) {
+      foundMin = found;
+      rot = i;
+      if (foundMin.distance === 0)
+        break;
+    }
+    rotations[i + 1] = this.rotate(rotations[i]);
+  }
+
+  if (foundMin)
+    return new AR.Marker(foundMin.id, this.rotate2(candidate, 4 - rot), foundMin.distance);
+
+  return null;
+};
+
+AR.Detector.prototype.rotate = function (src) {
+  var dst = [],
+    len = src.length,
+    i, j;
+
+  for (i = 0; i < len; ++i) {
+    dst[i] = [];
+    for (j = 0; j < src[i].length; ++j) {
+      dst[i][j] = src[src[i].length - j - 1][i];
+    }
+  }
+
+  return dst;
+};
+
+AR.Detector.prototype.rotate2 = function (src, rotation) {
+  var dst = [],
+    len = src.length,
+    i;
+
+  for (i = 0; i < len; ++i) {
+    dst[i] = src[(rotation + i) % len];
+  }
+
+  return dst;
+};
+
+return { AR: AR, CV: CV };
+}
+var QCAR = qcVendorFn();
+/* ---------- Kiểm tra nhanh: thẻ giơ tay ---------- */
+// Mỗi em một thẻ mã vuông, số thẻ = STT trong danh sách lớp. Em xoay cạnh có chữ mình chọn lên trên rồi giơ thẻ.
+var qcDet = null;
+const qcDetector = () => qcDet || (qcDet = new QCAR.AR.Detector({ dictionaryName: 'ARUCO_MIP_25h7', maxHammingDistance: 3 }));
+const QC_MAX = 100, QC_L = ['A', 'B', 'C', 'D'];
+function qcCards(lop) {
+  const R = cfg.classes[lop] || [];
+  const nums = R.map(r => parseInt(String(r.stt ?? '').trim(), 10));
+  const viaStt = R.length > 0 && nums.every(n => Number.isInteger(n) && n >= 1 && n <= QC_MAX) && new Set(nums).size === nums.length;
+  const list = R.map((st, i) => ({ no: viaStt ? nums[i] : i + 1, st })).filter(c => c.no <= QC_MAX);
+  return { list, byNo: new Map(list.map(c => [c.no, c])), viaStt, over: R.length - list.length };
+}
+const qcShort = t => String(t || '').trim().split(/\s+/).pop() || '';
+function qcSess(lop) { cfg.qc ||= {}; return (cfg.qc[lop] ||= []); }
+var qcV = { sid: '', qi: -1 }, qcNew = { key: '', ghi: '' }, qcShowKey = false;
+function qcViewSess(lop) { const S = qcSess(lop); return S.find(s => s.id === qcV.sid) || S[S.length - 1] || null; }
+function qcToday(lop) { const S = qcSess(lop), s = S[S.length - 1]; return s && s.ngay === todayISO() ? s : null; }
+function qcStartQ(lop) {
+  const S = qcSess(lop); let s = qcToday(lop);
+  if (!s) { s = { id: 'q' + Date.now().toString(36), ngay: todayISO(), qs: [] }; S.push(s); }
+  s.qs.push({ key: qcNew.key, ghi: qcNew.ghi.trim(), ans: {}, at: Date.now() });
+  qcV = { sid: s.id, qi: s.qs.length - 1 }; qcNew = { key: '', ghi: '' }; saveCfg();
+  return { s, qi: s.qs.length - 1 };
+}
+function qcStat(q, C) {
+  const cnt = { A: 0, B: 0, C: 0, D: 0 }; let n = 0;
+  for (const [no, L] of Object.entries(q.ans || {})) if (C.byNo.has(+no) && cnt[L] != null) { cnt[L]++; n++; }
+  const ok = q.key ? cnt[q.key] : null;
+  return { cnt, n, ok, pct: q.key && n ? Math.round(ok / n * 100) : null };
+}
+// Góc cạnh trên của mã (góc 0 → 1) trong ảnh: 0° là A, -90° là B, 180° là C, 90° là D
+function qcLetter(c) {
+  const a = Math.atan2(c[1].y - c[0].y, c[1].x - c[0].x) * 180 / Math.PI;
+  return a > -45 && a <= 45 ? 'A' : a > 45 && a <= 135 ? 'D' : a <= -45 && a > -135 ? 'B' : 'C';
+}
+
+/* — vẽ thẻ để in — */
+function qcDrawCard(g, x0, y0, W, H, card) {
+  g.save(); g.translate(x0, y0);
+  const s = Math.round(H * 0.68), cx = W / 2, cy = H / 2, L0 = Math.round(cx - s / 2), T0 = Math.round(cy - s / 2);
+  const code = qcDetector().dictionary.codeList[card.no - 1], X = k => Math.round(L0 + s * k / 7), Y = k => Math.round(T0 + s * k / 7);
+  g.fillStyle = '#000'; g.fillRect(L0, T0, s, s); g.fillStyle = '#fff';
+  for (let i = 0; i < 25; i++) if (code[i] === '1') { const c = 1 + i % 5, r = 1 + Math.floor(i / 5); g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r)); }
+  const d = s / 2 + (H - s) / 4 + H * 0.01, txt = (t, a, px, py) => { g.save(); g.translate(px, py); g.rotate(a); g.fillText(t, 0, 0); g.restore(); };
+  g.fillStyle = '#1d2433'; g.font = `700 ${Math.round(H * 0.075)}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  txt('A', 0, cx, cy - d); txt('B', Math.PI / 2, cx + d, cy); txt('C', Math.PI, cx, cy + d); txt('D', -Math.PI / 2, cx - d, cy);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = `700 ${Math.round(H * 0.085)}px Arial, sans-serif`; g.fillText(String(card.no), W * 0.045, H * 0.13);
+  if (card.lop) { g.font = `400 ${Math.round(H * 0.032)}px Arial, sans-serif`; g.fillStyle = '#5b6170'; g.fillText('Lớp ' + card.lop, W * 0.045, H * 0.185); }
+  if (card.ten) { g.font = `600 ${Math.round(H * 0.036)}px Arial, sans-serif`; g.fillStyle = '#1d2433'; g.fillText(card.ten, W * 0.045, H * 0.93, W * 0.36); }
+  g.textAlign = 'right'; g.font = `400 ${Math.round(H * 0.026)}px Arial, sans-serif`; g.fillStyle = '#7a808c';
+  g.fillText('Xoay chữ em chọn lên trên,', W * 0.955, H * 0.085); g.fillText('giơ thẻ cao, không che mã', W * 0.955, H * 0.085 + H * 0.036);
+  g.restore();
+}
+async function qcPrint(kind) {
+  const lop = qcLop(), C = qcCards(lop), big = cfg.qcSize === 'a4';
+  const maxN = Math.min(QC_MAX, Math.max(40, ...Object.values(cfg.classes).map(r => (r || []).length)));
+  const cards = kind === 'lop' ? C.list.map(c => ({ no: c.no, ten: c.st.ten, lop })) : Array.from({ length: maxN }, (_, i) => ({ no: i + 1 }));
+  if (!cards.length) { toast('Lớp chưa có danh sách học sinh'); return; }
+  toast(`Đang tạo ${cards.length} thẻ…`);
+  try {
+    if (!window.jspdf) await loadScript(JSPDF_SRC);
+    const dpi = 160, mm = dpi / 25.4, pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: big ? 'landscape' : 'portrait', compress: true });
+    const per = big ? 1 : 2, PW = big ? 297 : 210, PH = big ? 210 : 297, pw = Math.round(PW * mm), ph = Math.round(PH * mm);
+    for (let p = 0; p * per < cards.length; p++) {
+      const c = whiteCanvas(pw, ph), g = c.getContext('2d');
+      if (big) qcDrawCard(g, 0, 0, pw, ph, cards[p]);
+      else {
+        qcDrawCard(g, 0, 0, pw, ph / 2, cards[2 * p]);
+        if (cards[2 * p + 1]) qcDrawCard(g, 0, ph / 2, pw, ph / 2, cards[2 * p + 1]);
+        g.strokeStyle = '#9aa0aa'; g.lineWidth = 2; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(0, ph / 2); g.lineTo(pw, ph / 2); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#9aa0aa'; g.font = `${Math.round(10 * dpi / 72)}px Arial, sans-serif`; g.textAlign = 'right'; g.fillText('✂ cắt ở đây', pw - 30, ph / 2 - 10);
+      }
+      if (p) pdf.addPage('a4', big ? 'landscape' : 'portrait');
+      pdf.addImage(c, 'PNG', 0, 0, PW, PH, undefined, 'FAST');
+      if (p % 4 === 3) await new Promise(r => setTimeout(r, 0));
+    }
+    const tag = kind === 'lop' ? 'lop-' + lop.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').replace(/[^A-Za-z0-9]+/g, '') : `so-1-${maxN}`;
+    await saveFile(`the-gio-tay-${tag}.pdf`, pdf.output('blob'), `Đã lưu ${cards.length} thẻ${big ? ', mỗi trang A4 một thẻ' : ', A4 cắt đôi thành 2 thẻ'}`);
+  } catch (e) { toast(e.message || 'Không tạo được thẻ'); }
+}
+
+/* — bảng kết quả — */
+const qcLop = () => cfg.curClass || '';
+function qcBarsHtml(q, st, reveal) {
+  const top = Math.max(1, ...QC_L.map(L => st.cnt[L]));
+  return `<div class="qc-bars">${QC_L.map(L => { const n = st.cnt[L], ok = reveal && q.key === L;
+    return `<div class="qc-bar${ok ? ' ok' : ''}"><span class="L">${L}</span><span class="T"><i style="width:${n / top * 100}%"></i></span><span class="N"><b>${n}</b> · ${st.n ? Math.round(n / st.n * 100) : 0}%</span></div>`; }).join('')}</div>`;
+}
+function qcMini(q, st, total) {
+  if (!total) return '';
+  const seg = (w, c) => w ? `<i style="width:${w / total * 100}%;background:${c}"></i>` : '';
+  return `<span class="qc-mini" aria-hidden="true">${q.key ? seg(st.ok, 'var(--ok)') + seg(st.n - st.ok, 'var(--bad)') : seg(st.n, 'var(--accent)')}</span>`;
+}
+function renderQc() {
+  const box = $('#qcBody'); if (!box) return;
+  const names = gbClassNames(), lop = qcLop();
+  let h = `<label class="field qc-lop"><span>Lớp</span><select id="qcLop"><option value="">— Chọn lớp —</option>${names.map(n => `<option value="${esc(n)}"${n === lop ? ' selected' : ''}>Lớp ${esc(n)} · ${(cfg.classes[n] || []).length} em</option>`).join('')}</select></label>`;
+  $('#qcSum').textContent = lop ? `Lớp ${lop} · thẻ giơ tay, quét cả lớp` : 'Thẻ giơ tay, quét cả lớp';
+  if (!lop) { box.innerHTML = h + `<p class="empty">Chọn lớp để bắt đầu.</p>`; return; }
+  const C = qcCards(lop), total = C.list.length;
+  if (!total) { box.innerHTML = h + `<div class="qc-help">Lớp ${esc(lop)} chưa có danh sách học sinh. Thẻ được đánh số theo STT trong danh sách.<div class="btnrow" style="margin-top:10px"><button class="btn" type="button" data-pane="cls">Nhập danh sách lớp</button></div></div>`; return; }
+  const today = qcToday(lop), nextN = (today ? today.qs.length : 0) + 1;
+  h += `<div class="qc-new">
+    <div class="qc-nh"><b>Câu ${nextN}</b><small>Đáp án đúng chọn trước hoặc sau khi quét đều được</small></div>
+    <div class="qc-keyseg" role="group" aria-label="Đáp án đúng câu ${nextN}">${QC_L.map(L => `<button type="button" class="qc-k" data-qck="${L}" aria-pressed="${qcNew.key === L}">${L}</button>`).join('')}<button type="button" class="qc-k none" data-qck="" aria-pressed="${!qcNew.key}">Chưa chọn</button></div>
+    <label class="field"><span>Nội dung câu hỏi (không bắt buộc)</span><input type="text" id="qcGhi" value="${esc(qcNew.ghi)}" placeholder="VD: Đạo hàm của sin x" autocomplete="off"></label>
+    <div class="btnrow"><button class="btn primary qc-go" type="button" data-qc="scan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Quét cả lớp</button><button class="btn" type="button" data-qc="photo">Chụp ảnh lớp</button></div>
+  </div>`;
+  const s = qcViewSess(lop);
+  if (s && s.qs.length) {
+    const qi = Math.min(Math.max(0, qcV.sid === s.id && qcV.qi >= 0 ? qcV.qi : s.qs.length - 1), s.qs.length - 1);
+    h += `<div class="sec-h"><span class="num">${s.qs.length}</span><div><b>${s.ngay === todayISO() ? 'Hôm nay' : 'Buổi ' + fmtDY(s.ngay)}</b><small>${s.qs.length} câu · bấm một câu để xem ai chọn gì</small></div></div>`;
+    h += `<div class="qc-qs">${s.qs.map((q, i) => { const st = qcStat(q, C);
+      return `<button type="button" class="qc-q" data-qcq="${i}" aria-current="${i === qi}"><span class="qc-no">${i + 1}</span><span class="qc-qt"><b>Câu ${i + 1}${q.ghi ? ' · ' + esc(q.ghi) : ''}</b><small>${st.n}/${total} em${q.key ? ` · đáp án ${q.key}` : ' · chưa có đáp án'}</small>${qcMini(q, st, total)}</span><span class="qc-pct">${st.pct != null ? st.pct + '%' : '–'}</span></button>`; }).join('')}</div>`;
+    const q = s.qs[qi], st = qcStat(q, C), miss = C.list.filter(c => !q.ans[c.no]);
+    const grp = L => C.list.filter(c => q.ans[c.no] === L);
+    const order = q.key ? [q.key, ...QC_L.filter(L => L !== q.key)] : QC_L;
+    h += `<div class="qc-det" id="qcDet">
+      <div class="qc-dh"><b>Câu ${qi + 1}</b><small>${new Date(q.at || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${st.n}/${total} em giơ thẻ${st.pct != null ? ` · ${st.ok} em đúng (${st.pct}%)` : ''}</small></div>
+      <div><div class="qc-lbl">Đáp án đúng</div><div class="qc-keyseg" role="group" aria-label="Đáp án đúng câu ${qi + 1}">${QC_L.map(L => `<button type="button" class="qc-k" data-qcdk="${L}" aria-pressed="${q.key === L}">${L}</button>`).join('')}<button type="button" class="qc-k none" data-qcdk="" aria-pressed="${!q.key}">Không chấm</button></div></div>
+      ${qcBarsHtml(q, st, true)}
+      <div class="qc-names">${order.filter(L => st.cnt[L]).map(L => `<div><h5>${L}${q.key ? (L === q.key ? ' · đúng' : ' · sai') : ''} · ${st.cnt[L]} em</h5><div class="nm">${grp(L).map(c => `<span class="${q.key ? (L === q.key ? 'y' : 'n') : ''}">${c.no}. ${esc(c.st.ten)}</span>`).join('')}</div></div>`).join('')}
+        ${miss.length ? `<div><h5>Chưa giơ thẻ · ${miss.length} em</h5><div class="nm">${miss.map(c => `<span class="m">${c.no}. ${esc(c.st.ten)}</span>`).join('')}</div></div>` : ''}</div>
+      <div class="btnrow"><button class="btn" type="button" data-qc="more">Quét tiếp câu này</button><button class="btn" type="button" data-qc="show">Chiếu kết quả</button><button class="btn link danger" type="button" data-qc="delq">Xóa câu</button></div>
+    </div>`;
+    const G = s.qs.filter(x => x.key);
+    if (G.length) {
+      const rows = C.list.map(c => { let y = 0, a = 0; G.forEach(x => { if (x.ans[c.no]) { a++; if (x.ans[c.no] === x.key) y++; } }); return { c, y, a }; });
+      const help = rows.filter(r => r.a >= 2 && r.y / r.a < 0.5);
+      h += `<div class="sec-h"><span class="num">Σ</span><div><b>Cả buổi</b><small>${G.length} câu có đáp án · mỗi ô là một câu</small></div></div>`;
+      if (help.length) h += `<div class="qc-help"><b>Cần hỗ trợ (đúng dưới một nửa):</b> ${help.map(r => `${r.c.no}. ${esc(r.c.st.ten)} (${r.y}/${r.a})`).join(', ')}</div>`;
+      h += `<div class="qc-st">${rows.map(r => `<div class="qc-sr"><span>${r.c.no}. ${esc(r.c.st.ten)}</span><span class="m">${s.qs.map(x => { const v = x.ans[r.c.no]; return v ? `<i class="${x.key ? (v === x.key ? 'y' : 'n') : ''}">${v}</i>` : '<i>–</i>'; }).join('')}<b>${r.y}/${G.length}</b></span></div>`).join('')}</div>`;
+    }
+  }
+  const S = qcSess(lop);
+  if (S.length > 1 || (S.length === 1 && s && S[0].id !== s.id)) h += `<div class="sec-h"><span class="num">≡</span><div><b>Các buổi trước</b><small>Lưu trên máy này</small></div></div><div class="qc-past">${S.slice().reverse().map(x => { const g = x.qs.filter(q => q.key), sum = g.reduce((a, q) => { const t = qcStat(q, C); return [a[0] + (t.ok || 0), a[1] + t.n]; }, [0, 0]);
+    return `<div class="qc-pr${s && x.id === s.id ? ' cur' : ''}"><button type="button" class="btn link" data-qcs="${x.id}">${x.ngay === todayISO() ? 'Hôm nay' : fmtDY(x.ngay)} · ${x.qs.length} câu${sum[1] ? ` · ${Math.round(sum[0] / sum[1] * 100)}% đúng` : ''}</button><button type="button" class="btn link danger" data-qcsdel="${x.id}">Xóa</button></div>`; }).join('')}</div>`;
+  h += `<div class="sec-h"><span class="num">▣</span><div><b>Thẻ giơ tay</b><small>In một lần, dùng cả năm</small></div></div>
+    <div class="qc-cards">
+      <p>Số thẻ là STT của em trong danh sách lớp${C.viaStt ? '' : ' (danh sách chưa có STT đủ, app đánh số theo thứ tự dòng)'}. Thẻ số 12 dùng cho em STT 12 ở mọi lớp, nên thầy có thể in một bộ thẻ chung không ghi tên.${C.over ? ` <b>Lớp có hơn ${QC_MAX} em, ${C.over} em cuối chưa có thẻ.</b>` : ''}</p>
+      <div class="eng-row"><span class="lbl">Cỡ thẻ</span><div class="seg" role="radiogroup" aria-label="Cỡ thẻ"><button type="button" role="radio" data-qcsize="a5" aria-checked="${cfg.qcSize !== 'a4'}">A5 · A4 cắt đôi</button><button type="button" role="radio" data-qcsize="a4" aria-checked="${cfg.qcSize === 'a4'}">A4 · phòng rộng</button></div></div>
+      <div class="btnrow"><button class="btn" type="button" data-qc="print-lop">In thẻ lớp ${esc(lop)} có tên (${total})</button><button class="btn" type="button" data-qc="print-chung">In bộ thẻ chung không tên</button></div>
+    </div>`;
+  box.innerHTML = h;
+}
+$('#qcBody').addEventListener('click', e => {
+  const k = e.target.closest('[data-qck]'); if (k) { qcNew.key = k.dataset.qck; renderQc(); return; }
+  const lop = qcLop(), s = lop && qcViewSess(lop);
+  const qb = e.target.closest('[data-qcq]'); if (qb && s) { qcV = { sid: s.id, qi: +qb.dataset.qcq }; renderQc(); $('#qcDet')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  const dk = e.target.closest('[data-qcdk]'); if (dk && s) { const q = s.qs[qcCurQi(s)]; if (q) { q.key = dk.dataset.qcdk; saveCfg(); renderQc(); } return; }
+  const ss = e.target.closest('[data-qcs]'); if (ss) { qcV = { sid: ss.dataset.qcs, qi: -1 }; renderQc(); return; }
+  const sd = e.target.closest('[data-qcsdel]'); if (sd) { const S = qcSess(lop), i = S.findIndex(x => x.id === sd.dataset.qcsdel); if (i < 0) return; const [old] = S.splice(i, 1); saveCfg(); renderQc(); toast(`Đã xóa buổi ${old.ngay === todayISO() ? 'hôm nay' : fmtDY(old.ngay)}`, { label: 'Hoàn tác', fn: () => { S.splice(i, 0, old); saveCfg(); renderQc(); } }); return; }
+  const sz = e.target.closest('[data-qcsize]'); if (sz) { cfg.qcSize = sz.dataset.qcsize; saveCfg(); renderQc(); return; }
+  const b = e.target.closest('[data-qc]'); if (!b) return; const act = b.dataset.qc;
+  if (act === 'scan' || act === 'photo') { const { s: s2, qi } = qcStartQ(lop); renderQc(); if (act === 'scan') qcOpenScan(lop, s2.id, qi); else qcPhotoPick(lop, s2.id, qi); return; }
+  if (!s) { if (act === 'print-lop') qcPrint('lop'); if (act === 'print-chung') qcPrint('chung'); return; }
+  const qi = qcCurQi(s);
+  if (act === 'more') qcOpenScan(lop, s.id, qi);
+  else if (act === 'show') qcShowOpen(lop, s.id, qi);
+  else if (act === 'delq') { const [old] = s.qs.splice(qi, 1); const si = qcSess(lop).indexOf(s); if (!s.qs.length) qcSess(lop).splice(si, 1); qcV.qi = -1; saveCfg(); renderQc(); toast(`Đã xóa câu ${qi + 1}`, { label: 'Hoàn tác', fn: () => { if (!s.qs.length && !qcSess(lop).includes(s)) qcSess(lop).splice(si, 0, s); s.qs.splice(qi, 0, old); qcV = { sid: s.id, qi }; saveCfg(); renderQc(); } }); }
+  else if (act === 'print-lop') qcPrint('lop');
+  else if (act === 'print-chung') qcPrint('chung');
+});
+function qcCurQi(s) { return Math.min(Math.max(0, qcV.sid === s.id && qcV.qi >= 0 ? qcV.qi : s.qs.length - 1), s.qs.length - 1); }
+$('#qcBody').addEventListener('input', e => { if (e.target.id === 'qcGhi') qcNew.ghi = e.target.value; });
+$('#qcBody').addEventListener('change', e => { if (e.target.id === 'qcLop') { cfg.curClass = e.target.value; if (cfg.classes[cfg.curClass]) cfg.rep.lop = cfg.curClass; qcV = { sid: '', qi: -1 }; saveCfg(); rematchAll(true); renderAll(); renderQc(); } });
+
+/* — quét bằng camera — */
+const qcS = { on: false };
+function qcSay(t, tone, ms) { const m = $('#qcMsg'); m.textContent = t; m.className = 'scan-msg' + (tone ? ' ' + tone : ''); clearTimeout(qcS.sayT); if (ms) qcS.sayT = setTimeout(() => m.classList.add('fade'), ms); }
+async function qcOpenScan(lop, sid, qi) {
+  const s = qcSess(lop).find(x => x.id === sid), q = s?.qs[qi]; if (!q) return;
+  if (!camLive()) { qcPhotoPick(lop, sid, qi); return; }
+  Object.assign(qcS, { on: true, lop, sid, qi, s, q, C: qcCards(lop), seen: new Map(), busy: false, k: 0, last: 0, torch: false, done: false, n0: Object.keys(q.ans).length });
+  $('#qcScan').hidden = false; syncLock(); qcHud(); qcSay('Đang mở camera…');
+  $('#qcQ').textContent = `Câu ${qi + 1}${q.key ? ' · đáp án ' + q.key : ''}`;
+  try {
+    qcS.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+  } catch (e) {
+    qcClose(true);
+    if (inClaude) { camBlocked = true; try { sessionStorage.setItem('cpa-cam-blocked', '1'); } catch (er) {} }
+    toast(e?.name === 'NotAllowedError' ? 'Chưa cho phép dùng camera. Thầy có thể chụp ảnh lớp thay thế.' : 'Không mở được camera. Thầy chụp ảnh lớp thay thế.', { label: 'Chụp ảnh', fn: () => qcPhotoPick(lop, sid, qi) });
+    return;
+  }
+  if (!qcS.on) { qcS.stream.getTracks().forEach(t => t.stop()); return; }
+  const v = $('#qcVid'); v.srcObject = qcS.stream; try { await v.play(); } catch (e) {}
+  qcS.track = qcS.stream.getVideoTracks()[0];
+  $('#qcTorch').style.visibility = qcS.track.getCapabilities?.().torch ? 'visible' : 'hidden';
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  qcSay('Lia chậm từng dãy bàn, giữ máy cách thẻ 1–4 m', '', 4500);
+  qcS.raf = requestAnimationFrame(qcTick);
+}
+function qcClose(silent) {
+  if (!qcS.on && $('#qcScan').hidden) return;
+  qcS.on = false; cancelAnimationFrame(qcS.raf); clearTimeout(qcS.saveT);
+  qcS.stream?.getTracks().forEach(t => t.stop()); qcS.stream = null; qcS.track = null;
+  $('#qcVid').srcObject = null; $('#qcScan').hidden = true; syncLock();
+  try { if (!running) wakeLock?.release(); } catch (e) {}
+  saveCfg(); renderQc(); renderTiles();
+  if (!silent && qcS.q) { const st = qcStat(qcS.q, qcS.C); toast(`Câu ${qcS.qi + 1}: ${st.n}/${qcS.C.list.length} em${st.pct != null ? ` · ${st.pct}% đúng` : ''}`); }
+}
+function qcTick(t) {
+  if (!qcS.on) return; qcS.raf = requestAnimationFrame(qcTick);
+  const v = $('#qcVid');
+  if (v.readyState >= 2 && v.videoWidth && !qcS.busy && t - qcS.last > 120) { qcS.last = t; try { qcFrame(v); } catch (e) { qcS.busy = false; } }
+  qcDraw();
+}
+function qcDetectOn(src, w, h, need) {
+  const x = qcGrab(src, w, h), out = [];
+  for (const m of qcDetector().detect(x.getImageData(0, 0, w, h))) { const no = m.id + 1; if (need.byNo.has(no)) out.push({ no, L: qcLetter(m.corners), c: m.corners }); }
+  return out;
+}
+function qcGrab(src, w, h) {
+  const c = qcS.cv || (qcS.cv = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h); return x;
+}
+// Nhận mã ở luồng riêng cho camera không giật; máy nào không cho thì nhận ngay ở luồng chính
+var qcW = null, qcWok = null;
+function qcWorker() {
+  if (qcWok === false) return null; if (qcW) return qcW;
+  try {
+    const src = 'var QCAR=(' + qcVendorFn.toString() + ')();var D=new QCAR.AR.Detector({dictionaryName:"ARUCO_MIP_25h7",maxHammingDistance:3});'
+      + 'onmessage=function(e){var d=e.data,ms=D.detect({width:d.w,height:d.h,data:new Uint8ClampedArray(d.buf)});postMessage({k:d.k,ms:ms.map(function(m){return{id:m.id,c:m.corners}})})};';
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    qcW = new Worker(url);
+    qcW.onerror = () => { qcWok = false; try { qcW.terminate(); } catch (e) {} qcW = null; qcS.busy = false; };
+    qcW.onmessage = e => { qcWok = true; clearTimeout(qcS.wdT); if (e.data.k !== qcS.k) return; qcS.busy = false; if (!qcS.on) return;
+      qcApply(e.data.ms.map(m => ({ no: m.id + 1, L: qcLetter(m.c), c: m.c })).filter(m => qcS.C.byNo.has(m.no))); };
+  } catch (e) { qcWok = false; qcW = null; }
+  return qcW;
+}
+function qcFrame(v) {
+  const w = v.videoWidth, h = v.videoHeight, W = qcWorker();
+  if (W) {
+    const d = qcGrab(v, w, h).getImageData(0, 0, w, h); qcS.k = (qcS.k || 0) + 1; qcS.busy = true;
+    clearTimeout(qcS.wdT); qcS.wdT = setTimeout(() => { if (qcWok !== true) { qcWok = false; try { W.terminate(); } catch (e) {} qcW = null; } qcS.busy = false; }, qcWok ? 4000 : 2500);
+    W.postMessage({ k: qcS.k, w, h, buf: d.data.buffer }, [d.data.buffer]); return;
+  }
+  qcApply(qcDetectOn(v, w, h, qcS.C));
+}
+function qcApply(list) {
+  const now = performance.now(); let changed = false;
+  for (const m of list) {
+    const tr = qcS.seen.get(m.no) || { L: '', n: 0 };
+    tr.n = tr.L === m.L && now - (tr.t || 0) < 3000 ? tr.n + 1 : 1; tr.L = m.L; tr.t = now; tr.c = m.c; qcS.seen.set(m.no, tr);
+    if (tr.n >= 2 && qcS.q.ans[m.no] !== m.L) { const nw = !qcS.q.ans[m.no]; qcS.q.ans[m.no] = m.L; changed = true; if (nw) try { navigator.vibrate?.(12); } catch (e) {} }
+  }
+  if (changed) { qcHud(); clearTimeout(qcS.saveT); qcS.saveT = setTimeout(saveCfg, 1200); }
+}
+function qcDraw() {
+  const cv = $('#qcOv'), v = $('#qcVid'), dpr = Math.min(2, devicePixelRatio || 1), cw = cv.clientWidth, ch = cv.clientHeight;
+  if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
+  const vw = v.videoWidth || 1, vh = v.videoHeight || 1, sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2, now = performance.now();
+  g.font = '700 14px ' + getComputedStyle(document.body).fontFamily; g.lineJoin = 'round';
+  for (const [no, tr] of qcS.seen) {
+    if (now - tr.t > 700) continue;
+    const P = tr.c.map(p => [ox + p.x * sc, oy + p.y * sc]), got = qcS.q.ans[no] === tr.L;
+    const col = !got ? '#ffd54a' : qcS.q.key ? (tr.L === qcS.q.key ? '#5fd796' : '#ff7a6b') : '#5fd796';
+    g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke();
+    const st = qcS.C.byNo.get(no)?.st, lab = `${no} ${qcShort(st?.ten)} · ${tr.L}`;
+    const w = g.measureText(lab).width + 12, tx = Math.max(4, Math.min(cw - w - 4, Math.min(...P.map(p => p[0])))), ty = Math.max(26, Math.min(...P.map(p => p[1])) - 6);
+    g.fillStyle = 'rgb(0 0 0/.72)'; g.fillRect(tx, ty - 20, w, 22); g.fillStyle = col; g.fillText(lab, tx + 6, ty - 4);
+  }
+}
+function qcHud() {
+  if (!qcS.q) return;
+  const st = qcStat(qcS.q, qcS.C), tot = qcS.C.list.length, miss = qcS.C.list.filter(c => !qcS.q.ans[c.no]);
+  $('#qcCnt').textContent = `${st.n}/${tot} em`;
+  $('#qcLb').innerHTML = QC_L.map(L => `<span><small>${L}</small>${st.cnt[L]}</span>`).join('');
+  $('#qcMiss').textContent = miss.length ? `Chưa có: ${miss.slice(0, 14).map(c => `${c.no} ${qcShort(c.st.ten)}`).join(', ')}${miss.length > 14 ? ` và ${miss.length - 14} em nữa` : ''}` : 'Đã nhận đủ cả lớp';
+  if (!miss.length && !qcS.done && qcS.on) { qcS.done = true; qcSay('Đã nhận đủ cả lớp. Bấm Xong để xem kết quả', 'ok'); }
+}
+$('#qcDone').addEventListener('click', () => qcClose());
+$('#qcTorch').addEventListener('click', async () => { if (!qcS.track) return; qcS.torch = !qcS.torch; try { await qcS.track.applyConstraints({ advanced: [{ torch: qcS.torch }] }); } catch (e) { qcS.torch = false; } $('#qcTorch').setAttribute('aria-pressed', qcS.torch); });
+
+/* — chụp ảnh lớp (khi không mở được camera liên tục) — */
+var qcPhotoTo = null;
+function qcPhotoPick(lop, sid, qi) { qcPhotoTo = { lop, sid, qi }; $('#qcPhotoIn').value = ''; $('#qcPhotoIn').click(); }
+$('#qcPhotoIn').addEventListener('change', async e => {
+  const files = [...e.target.files], to = qcPhotoTo; if (!files.length || !to) return;
+  const s = qcSess(to.lop).find(x => x.id === to.sid), q = s?.qs[to.qi]; if (!q) return;
+  const C = qcCards(to.lop); let got = 0;
+  toast('Đang đọc thẻ trong ảnh…');
+  for (const f of files) {
+    try {
+      const url = URL.createObjectURL(f), im = new Image(); await new Promise((r, j) => { im.onload = r; im.onerror = j; im.src = url; });
+      const k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+      await new Promise(r => setTimeout(r, 30));
+      for (const m of qcDetectOn(im, w, h, C)) { if (!q.ans[m.no]) got++; q.ans[m.no] = m.L; }
+      URL.revokeObjectURL(url);
+    } catch (er) {}
+  }
+  qcV = { sid: to.sid, qi: to.qi }; saveCfg(); renderQc(); renderTiles();
+  const st = qcStat(q, C);
+  toast(got ? `Ảnh có ${got} thẻ mới · câu ${to.qi + 1}: ${st.n}/${C.list.length} em` : 'Không thấy thẻ nào trong ảnh. Thầy chụp gần hơn hoặc nhờ các em giơ thẻ cao, không che mã', st.n < C.list.length ? { label: 'Chụp thêm', fn: () => qcPhotoPick(to.lop, to.sid, to.qi) } : undefined);
+});
+
+/* — chiếu kết quả lên bảng — */
+var qcShowAt = null;
+function qcShowOpen(lop, sid, qi) { qcShowAt = { lop, sid, qi }; qcShowKey = false; $('#qcShow').hidden = false; syncLock(); qcShowRender(); $('#qcShowX').focus({ preventScroll: true }); }
+function qcShowRender() {
+  const a = qcShowAt; if (!a) return; const s = qcSess(a.lop).find(x => x.id === a.sid), q = s?.qs[a.qi]; if (!q) return;
+  const C = qcCards(a.lop), st = qcStat(q, C);
+  $('#qcShowT').textContent = `Câu ${a.qi + 1}${q.ghi ? ': ' + q.ghi : ''}`;
+  $('#qcShowN').textContent = `${st.n}/${C.list.length} em đã trả lời${qcShowKey && st.pct != null ? ` · ${st.pct}% đúng` : ''}`;
+  $('#qcShowB').innerHTML = qcBarsHtml(q, st, qcShowKey);
+  const kb = $('#qcShowKey'); kb.hidden = !q.key; kb.textContent = qcShowKey ? 'Ẩn đáp án' : 'Hiện đáp án đúng';
+}
+function qcShowClose() { $('#qcShow').hidden = true; qcShowAt = null; syncLock(); }
+$('#qcShowKey').addEventListener('click', () => { qcShowKey = !qcShowKey; qcShowRender(); });
+$('#qcShowX').addEventListener('click', qcShowClose);
 
 /* — icon của từng mục đặt lên đầu bảng — */
 document.querySelectorAll('.tiles [data-pane]').forEach(t => {
