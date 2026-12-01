@@ -733,6 +733,14 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .crow .mt{grid-column:1/-1;font-size:13px;color:var(--muted)}
 .crow .dist{grid-column:1/-1;min-width:0}
 .nxqt textarea{min-height:190px;font:400 15.5px/1.6 var(--f-body);letter-spacing:0}
+.nx-to{display:grid;gap:8px;padding:12px;border-radius:10px;background:var(--sunken)}
+.nx-to .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.nx-to .who b{font-weight:700}
+.nx-to .sent{color:var(--ok);font-weight:600;font-size:13px}
+.nx-to .erm{color:var(--bad);font-size:13px}
+.nx-to pre{margin:0;white-space:pre-wrap;font:14px/1.55 var(--f-body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:260px;overflow:auto}
+.nx-to .row{display:flex;gap:8px;align-items:flex-end}
+.nx-to .row .field{flex:1}
 .nxqt .meta{font-size:12.5px;color:var(--muted)}
 @media (max-width:400px){.chead .grid2,.cmp-two{grid-template-columns:1fr}}
 </style>
@@ -2091,7 +2099,7 @@ function renderProg() {
   if (cur) {
     const av = gbAvg(cur.v, T), ca = (() => { const a = rows.map(r => gbAvg(r.v, T)).filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; })();
     h += `<section class="card"><h4>Tiến bộ từng em <span>TB môn ${f1(av)}${ca != null ? ` · TB lớp ${f1(ca)}` : ''}</span></h4>
-      <label class="field"><span>Học sinh</span><select id="gSel">${rows.map(r => `<option value="${esc(r.k)}"${r.k === gSel ? ' selected' : ''}>${esc(r.st.stt ? r.st.stt + '. ' : '')}${esc(r.st.ten)}</option>`).join('')}</select></label>
+      <label class="field"><span>Học sinh</span><select id="gSel">${rows.map(r => `<option value="${esc(r.k)}"${r.k === gSel ? ' selected' : ''}>${esc(r.st.stt ? r.st.stt + '. ' : '')}${esc(r.st.ten)}${((cfg.nxSent || {})[lop] || {})[r.k] ? ' · đã gửi nhận xét' : ''}</option>`).join('')}</select></label>
       ${lineChart([{ name: cur.st.ten || 'Học sinh', v: cur.v, c: 'ch1' }, { name: 'TB lớp', v: cls, c: 'chref', ref: true }], labels, W)}
       <details class="howto"><summary>Xem dạng bảng</summary><div class="ros"><div class="ros-wrap"><table><thead><tr><th>Bài</th><th>Loại</th><th>Ngày</th><th>Điểm em</th><th>TB lớp</th></tr></thead><tbody>${T.map((t, j) => `<tr><td>${esc(t.ten)}</td><td>${KIEU[kieuOf(t)].s}</td><td class="mono">${fmtD(t.ngay)}</td><td class="mono">${cur.v[j] == null ? '—' : fmt(cur.v[j])}</td><td class="mono">${f1(cls[j])}</td></tr>`).join('')}</tbody></table></div></div></details></section>`;
   }
@@ -2099,6 +2107,7 @@ function renderProg() {
   h += `<section class="card"><h4>Học sinh cần quan tâm <span>${watch.length} em</span></h4>${watch.length ? `<div class="watch">${watch.map(w => `<button class="wrow${w.r.k === gSel ? ' on' : ''}" type="button" data-gstu="${esc(w.r.k)}"><b>${esc(w.r.st.ten)}</b><small${w.sev >= 2 ? ' class="bad-t"' : ''}>${esc(w.why.join(' · '))}</small></button>`).join('')}</div>` : '<p class="hint">Chưa có em nào cần lưu ý: không em nào dưới 5 điểm hoặc giảm mạnh ở bài gần nhất.</p>'}</section>`;
   if (up.length) h += `<section class="card"><h4>Tiến bộ nổi bật <span>tăng từ 1,5 điểm so với bài trước</span></h4><div class="watch">${up.map(u => `<button class="wrow${u.r.k === gSel ? ' on' : ''}" type="button" data-gstu="${esc(u.r.k)}"><b>${esc(u.r.st.ten)}</b><small>tăng ${fmt(u.gain)} điểm</small></button>`).join('')}</div></section>`;
   box.innerHTML = h;
+  if (nxPrev) nxFillPrev();
 }
 
 /* — Excel, sao lưu — */
@@ -7101,7 +7110,9 @@ function nxqtCard(lop, cur, T, cls) {
   return `<section class="card nxqt"><h4>Nhận xét quá trình <span>${esc(cur.st.ten)}</span></h4>
     <textarea id="nxqtTa" data-k="${esc(cur.k)}" aria-label="Nhận xét quá trình">${esc(N.t)}</textarea>
     <p class="meta">${N.hand ? `Thầy đã sửa tay${N.at ? ' · ' + fmtDY(new Date(N.at).toISOString().slice(0, 10)) : ''}. Bấm Viết lại để app soạn lại từ điểm.` : `App soạn từ ${cur.v.filter(x => x != null).length} bài trong sổ${NX_LAST[cur.k] ? ` · câu khích lệ nhóm <b>${NX_CAT[NX_LAST[cur.k].cat]}</b>, câu ${NX_LAST[cur.k].i + 1}/50, không trùng với bạn nào trong lớp` : ''}. Thầy sửa trực tiếp trong ô, app tự lưu.`}</p>
-    <div class="btnrow"><button class="btn" type="button" data-nx="copy">Chép nhận xét</button><button class="btn" type="button" data-nx="regen">Viết lại</button><button class="btn" type="button" data-nx="all">Chép nhận xét cả lớp</button><button class="btn" type="button" data-nx="xlsx">Xuất nhận xét cả lớp (Excel)</button></div></section>`;
+    <div class="btnrow"><button class="btn" type="button" data-nx="copy">Chép nhận xét</button><button class="btn" type="button" data-nx="regen">Viết lại</button></div>
+    ${nxToHtml(lop, cur)}
+    <div class="btnrow"><button class="btn" type="button" data-nx="all">Chép nhận xét cả lớp</button><button class="btn" type="button" data-nx="xlsx">Xuất nhận xét cả lớp (Excel)</button></div></section>`;
 }
 function nxqtAll(lop) {
   const T = gbTests(lop), S = gbStudents(lop, T), ixs = T.map(gbIndex), cls = T.map(t => { const a = gbStat(t).avg; return a == null ? null : r2(a); });
@@ -7162,8 +7173,78 @@ $('#stepClass').addEventListener('click', async e => {
   }
 });
 
+
+/* — Gửi nhận xét quá trình riêng cho một em — */
+var nxMailBusy = false, nxMailErr = {}, nxPrev = false;
+function rosOf(lop, st) {
+  const R = cfg.classes[lop] || [], s = normSbd(st.sbd), n = normName(st.ten);
+  return (s && R.find(r => normSbd(r.sbd) === s)) || (n && R.find(r => normName(r.ten) === n)) || null;
+}
+function nxMailDraft(lop, cur, T, text) {
+  const ten = cur.st.ten || '', goi = lastName(ten) || 'em', M = mailCfg();
+  const L = [`Chào em ${goi},`, '', `Thầy gửi em nhận xét quá trình học môn ${clsInfo(lop).mon || 'Toán'} lớp ${lop}${clsInfo(lop).nam ? ', năm học ' + clsInfo(lop).nam : ''}.`, '', String(text || '').trim()];
+  if (M.nxScores !== false) {
+    const rows = T.map((t, j) => cur.v[j] == null ? null : `- ${t.ten} (${KIEU[kieuOf(t)].s}, ${fmtD(t.ngay)}): ${fmt(cur.v[j])}`).filter(Boolean);
+    if (rows.length) { L.push('', 'Điểm các bài trong sổ:', ...rows); const av = gbAvg(cur.v, T); if (av != null) L.push(`Trung bình môn: ${f1(av)}`); }
+  }
+  L.push('', 'Có chỗ nào chưa rõ, em hỏi thầy trên lớp hoặc trả lời thư này nhé.', '', mailSign());
+  return { subject: `Nhận xét quá trình môn ${clsInfo(lop).mon || 'Toán'} · ${ten} · lớp ${lop}`, body: L.join('\n') };
+}
+function nxToHtml(lop, cur) {
+  const r = rosOf(lop, cur.st), to = (r?.email || '').trim(), sent = ((cfg.nxSent || {})[lop] || {})[cur.k], direct = gasOK() && !inClaude, err = nxMailErr[cur.k];
+  const who = `<div class="who">Gửi riêng cho <b>${esc(cur.st.ten)}</b>${to ? ` · <span>${esc(to)}</span>` : ''}${sent ? `<span class="sent">· ${sent.gmail ? 'đã mở Gmail' : 'đã gửi'} ${new Date(sent.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span>` : ''}</div>`;
+  if (!to) return `<div class="nx-to">${who}<p class="hint" style="margin:0">Em này chưa có Gmail trong danh sách lớp. Nhập Gmail của em hoặc phụ huynh để gửi.</p>
+    <div class="row"><label class="field"><span>Gmail</span><input type="text" id="nxEmail" inputmode="email" placeholder="ten.hocsinh@gmail.com" autocomplete="off"></label><button class="btn" type="button" data-nx="email">Lưu Gmail</button></div></div>`;
+  return `<div class="nx-to">${who}
+    <label class="check"><input type="checkbox" id="nxScores"${mailCfg().nxScores !== false ? ' checked' : ''}> Kèm điểm từng bài và trung bình môn</label>
+    ${nxPrev ? `<pre id="nxPrevBox"></pre>` : ''}
+    <div class="btnrow">${direct ? `<button class="btn primary" type="button" data-nx="send"${nxMailBusy ? ' disabled' : ''}>${nxMailBusy ? 'Đang gửi…' : sent ? 'Gửi lại cho ' + esc(lastName(cur.st.ten) || 'em') : 'Gửi nhận xét cho ' + esc(lastName(cur.st.ten) || 'em')}</button>`
+      : `<button class="btn primary" type="button" data-nx="gmail">Mở Gmail để gửi cho ${esc(lastName(cur.st.ten) || 'em')}</button>`}
+      <button class="btn" type="button" data-nx="prev" aria-expanded="${nxPrev}">${nxPrev ? 'Ẩn thư' : 'Xem trước thư'}</button></div>
+    ${err ? `<p class="erm">${esc(err)}</p>` : ''}
+    ${direct ? '' : `<p class="hint" style="margin:0">${inClaude ? 'Trong Claude app mở Gmail soạn sẵn thư, thầy bấm Gửi.' : 'Chưa nối Google Sheet nên app mở Gmail soạn sẵn thư, thầy bấm Gửi. Nối Apps Script trong Cài đặt để gửi thẳng từ app.'}</p>`}</div>`;
+}
+function nxCurCtx() {
+  const lop = cfg.curClass, ta = $('#nxqtTa'); if (!lop || !ta) return null;
+  const T = gbTests(lop), ixs = T.map(gbIndex), st = gbStudents(lop, T).find(x => stKey(x) === ta.dataset.k); if (!st) return null;
+  return { lop, T, ta, cur: { st, k: ta.dataset.k, v: T.map((t, j) => gbGet(ixs[j], st)?.d ?? null) } };
+}
+function nxFillPrev() { const c = nxCurCtx(), box = $('#nxPrevBox'); if (!c || !box) return; const m = nxMailDraft(c.lop, c.cur, c.T, c.ta.value); box.textContent = `Tiêu đề: ${m.subject}\n\n${m.body}`; }
+async function nxSend() {
+  const c = nxCurCtx(); if (!c || nxMailBusy) return;
+  const to = (rosOf(c.lop, c.cur.st)?.email || '').trim(); if (!to) return;
+  const m = nxMailDraft(c.lop, c.cur, c.T, c.ta.value);
+  nxMailBusy = true; delete nxMailErr[c.cur.k]; renderClass(true);
+  try {
+    await gasCall('sendMail', { to, subject: m.subject, body: m.body, name: mailSign() });
+    cfg.nxSent ||= {}; (cfg.nxSent[c.lop] ||= {})[c.cur.k] = { at: Date.now(), to }; saveCfg();
+    toast(`Đã gửi nhận xét cho ${c.cur.st.ten}`);
+  } catch (e) {
+    const t = e.message || 'Không gửi được';
+    nxMailErr[c.cur.k] = /Lệnh không hợp lệ|sendMail/.test(t) ? 'Mã Apps Script là bản cũ, chưa có lệnh gửi thư. Mở Cài đặt, bấm Sao chép code, dán đè rồi triển khai Phiên bản mới.'
+      : /permission|quyền|authorization/i.test(t) ? 'Apps Script chưa được cấp quyền gửi thư: mở Apps Script, chọn hàm capQuyenGuiMail, bấm Chạy và cho phép.' : t;
+  } finally { nxMailBusy = false; renderClass(true); }
+}
+$('#stepClass').addEventListener('click', e => {
+  const b = e.target.closest('[data-nx]'); if (!b) return;
+  const a = b.dataset.nx;
+  if (a === 'send') nxSend();
+  else if (a === 'gmail') { const c = nxCurCtx(); if (!c) return; const to = (rosOf(c.lop, c.cur.st)?.email || '').trim(), m = nxMailDraft(c.lop, c.cur, c.T, c.ta.value);
+    window.open(gmailUrl(to, m.subject, m.body), '_blank', 'noopener'); cfg.nxSent ||= {}; (cfg.nxSent[c.lop] ||= {})[c.cur.k] = { at: Date.now(), to, gmail: true }; saveCfg(); setTimeout(() => renderClass(true), 300); }
+  else if (a === 'prev') { nxPrev = !nxPrev; renderClass(true); nxFillPrev(); }
+  else if (a === 'email') {
+    const c = nxCurCtx(), v = $('#nxEmail')?.value.trim() || '', em = pickEmails(v); if (!c) return;
+    if (!em) { toast('Gmail chưa đúng, ví dụ: an.nguyen@gmail.com'); $('#nxEmail')?.focus(); return; }
+    let r = rosOf(c.lop, c.cur.st); const R = cfg.classes[c.lop] || (cfg.classes[c.lop] = []);
+    if (!r) { r = { stt: String(R.length + 1), sbd: c.cur.st.sbd || String(R.length + 1), ten: c.cur.st.ten }; R.push(r); }
+    r.email = em; rosChanged(c.lop); renderClass(true); toast(`Đã lưu Gmail cho ${c.cur.st.ten}`);
+  }
+});
+$('#stepClass').addEventListener('change', e => { if (e.target.id === 'nxScores') { mailCfg().nxScores = e.target.checked; saveCfg(); nxFillPrev(); } });
+$('#stepClass').addEventListener('input', e => { if (e.target.id === 'nxqtTa') nxFillPrev(); });
+
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1730';
+var APP_VER = '2026.12.01-1735';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
