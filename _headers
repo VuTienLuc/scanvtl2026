@@ -4,3 +4,8 @@
 /index.html
   Cache-Control: no-cache
   Permissions-Policy: camera=(self)
+/version.json
+  Cache-Control: no-store
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json

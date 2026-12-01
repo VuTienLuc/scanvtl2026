@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2443c4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chấm Phiếu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -556,13 +565,52 @@ a.btn{text-decoration:none;color:var(--ink)}
 a.btn.primary-soft{color:var(--accent-ink)}
 .ros small.em{display:block;color:var(--muted);font-size:12px;white-space:normal;word-break:break-all}
 .bad-t{color:var(--bad)}
+
+/* — màu icon từng mục — */
+:root{--tn-gold:#8a6100;--tn-gold-s:#fbf0cf;--tn-teal:#0b6f78;--tn-teal-s:#d9f0f1;--tn-slate:#46506a;--tn-slate-s:#e5e8ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tn-gold:#e7c262;--tn-gold-s:#332a10;--tn-teal:#5cc6cf;--tn-teal-s:#11302f;--tn-slate:#b3bccd;--tn-slate-s:#232a37}}
+:root[data-theme="dark"]{--tn-gold:#e7c262;--tn-gold-s:#332a10;--tn-teal:#5cc6cf;--tn-teal-s:#11302f;--tn-slate:#b3bccd;--tn-slate-s:#232a37}
+.t-ico[data-tone=gold]{background:var(--tn-gold-s);color:var(--tn-gold)}
+.t-ico[data-tone=teal]{background:var(--tn-teal-s);color:var(--tn-teal)}
+.t-ico[data-tone=slate]{background:var(--tn-slate-s);color:var(--tn-slate)}
+.t-ico[data-tone=orange]{background:var(--omr-soft);color:var(--omr)}
+.t-ico[data-tone=green]{background:var(--ok-soft);color:var(--ok)}
+.t-ico[data-tone=red]{background:var(--bad-soft);color:var(--bad)}
+.panel-head>.t-ico{flex:none;width:36px;height:36px;border-radius:10px}
+.panel-head>.t-ico svg{width:20px;height:20px}
+@media (max-width:440px){.panel-head:has(>.chip)>.t-ico{display:none}}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.top>.chip{grid-column:1/-1;justify-self:start}
+.set-btn{position:relative;margin-left:0;display:grid;place-items:center;color:var(--ink)}
+.set-btn[data-upd]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--omr);border:2px solid var(--surface)}
+/* — Cài đặt — */
+.set-sec{display:grid;gap:10px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.set-sec:last-child{border-bottom:0}
+.set-sec h4{margin:0;display:flex;align-items:center;gap:10px;font:700 16px/1.3 var(--f-display)}
+.set-sec h4 .t-ico{width:32px;height:32px;border-radius:9px}
+.set-sec h4 .t-ico svg{width:18px;height:18px}
+.set-sec h4 .chip{margin-left:auto}
+.set-sec p{margin:0}
+.set-steps{margin:0;padding-left:22px;display:grid;gap:7px;font-size:14.5px;line-height:1.5}
+.set-steps b{font-weight:700}
+.set-steps a{color:var(--accent);font-weight:600}
+.code-box{border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--sunken)}
+.code-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted)}
+.code-head span{margin-right:auto;font-family:var(--f-mono)}
+.code-head .btn{min-height:38px;padding:0 12px;font-size:13.5px}
+.code-pre{margin:0;max-height:240px;overflow:auto;padding:10px 12px;font:12px/1.55 var(--f-mono);white-space:pre;color:var(--ink);tab-size:2;-webkit-overflow-scrolling:touch}
+.code-pre mark{background:var(--tn-gold-s);color:var(--tn-gold);border-radius:3px;padding:0 2px}
+.kshow{-webkit-text-security:none!important}
+.upd-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14.5px}
+.upd-line b{font-family:var(--f-mono)}
 </style>
 
 <header class="wrap top">
   <div class="brand">
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="var(--surface)" stroke="var(--line-strong)"/><circle cx="12" cy="20" r="5" fill="none" stroke="var(--omr)" stroke-width="1.6"/><circle cx="20" cy="20" r="5" fill="var(--ink)"/><circle cx="28" cy="20" r="5" fill="none" stroke="var(--omr)" stroke-width="1.6"/><path d="M8 31h24" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2443c4"/><rect x="9" y="13" width="46" height="38" rx="5" fill="#fbfaf5"/><circle cx="20" cy="27" r="5" fill="none" stroke="#2443c4" stroke-width="2.4"/><circle cx="32" cy="27" r="5" fill="#141c2f"/><circle cx="44" cy="27" r="5" fill="none" stroke="#2443c4" stroke-width="2.4"/><path d="M17 41.5l4.2 4 8-8.5" fill="none" stroke="#d0603f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 42h12" stroke="#b5bbb0" stroke-width="2.6" stroke-linecap="round"/></svg>
     <div><h1>Chấm Phiếu AI</h1><p>Máy hoặc AI đọc phiếu, chấm theo đáp án của thầy</p></div>
   </div>
+  <button class="icon-btn set-btn" type="button" id="setBtn" data-pane="set" aria-label="Cài đặt" title="Cài đặt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <span id="engineChip" class="chip">Đang kết nối AI…</span>
 </header>
 
@@ -587,15 +635,16 @@ a.btn.primary-soft{color:var(--accent-ink)}
   <button class="rescard" type="button" id="resCard" data-pane="res"></button>
 
   <nav class="tiles" aria-label="Các mục">
-    <button class="tile" type="button" id="tKey" data-pane="key"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="t-txt"><b>Đáp án</b><small id="tKeyS"></small></span></button>
-    <button class="tile" type="button" id="tCls" data-pane="cls"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="t-txt"><b>Quản lý lớp</b><small id="tClsS"></small></span></button>
-    <button class="tile" type="button" id="tSh" data-pane="sheets"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="t-txt"><b>Phiếu bài làm</b><small id="tShS"></small></span></button>
+    <button class="tile" type="button" id="tKey" data-pane="key"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="t-txt"><b>Đáp án</b><small id="tKeyS"></small></span></button>
+    <button class="tile" type="button" id="tCls" data-pane="cls"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="t-txt"><b>Quản lý lớp</b><small id="tClsS"></small></span></button>
+    <button class="tile" type="button" id="tSh" data-pane="sheets"><span class="t-ico" data-tone="orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="t-txt"><b>Phiếu bài làm</b><small id="tShS"></small></span></button>
     <button class="tile" type="button" id="tAi" data-pane="ai"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9.5 9.5h5v5h-5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><span class="t-txt"><b>AI đọc phiếu</b><small id="tAiS"></small></span></button>
-    <button class="tile" type="button" id="tGs" data-pane="gs"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="t-txt"><b>Google Sheet</b><small id="tGsS"></small></span></button>
-    <button class="tile" type="button" id="tSync" data-pane="sync"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="t-txt"><b>Đồng bộ nhiều máy</b><small id="tSyncS"></small></span></button>
-    <button class="tile tile-van" type="button" id="tVan" data-pane="van" data-mon="van"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="t-txt"><b>Chấm tự luận Văn</b><small id="tVanS"></small></span></button>
-    <button class="tile tile-van" type="button" id="tToan" data-pane="van" data-mon="toan"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M7.5 3.5v7M4 17h7M14 4l6 6M20 4l-6 6M14 15h6M14 19h6"/></svg></span><span class="t-txt"><b>Chấm tự luận Toán</b><small id="tToanS"></small></span></button>
-    <button class="tile" type="button" id="tSum" data-sum="1"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="t-txt"><b>Tổng hợp &amp; xuất</b><small id="tSumS"></small></span></button>
+    <button class="tile" type="button" id="tGs" data-pane="gs"><span class="t-ico" data-tone="green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="t-txt"><b>Google Sheet</b><small id="tGsS"></small></span></button>
+    <button class="tile" type="button" id="tSync" data-pane="sync"><span class="t-ico" data-tone="slate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="t-txt"><b>Đồng bộ nhiều máy</b><small id="tSyncS"></small></span></button>
+    <button class="tile tile-van" type="button" id="tVan" data-pane="van" data-mon="van"><span class="t-ico" data-tone="red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="t-txt"><b>Chấm tự luận Văn</b><small id="tVanS"></small></span></button>
+    <button class="tile tile-van" type="button" id="tToan" data-pane="van" data-mon="toan"><span class="t-ico" data-tone="red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M7.5 3.5v7M4 17h7M14 4l6 6M20 4l-6 6M14 15h6M14 19h6"/></svg></span><span class="t-txt"><b>Chấm tự luận Toán</b><small id="tToanS"></small></span></button>
+    <button class="tile" type="button" id="tSum" data-sum="1"><span class="t-ico" data-tone="slate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="t-txt"><b>Tổng hợp &amp; xuất</b><small id="tSumS"></small></span></button>
+    <button class="tile" type="button" id="tSet" data-pane="set"><span class="t-ico" data-tone="slate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="t-txt"><b>Cài đặt</b><small id="tSetS"></small></span></button>
   </nav>
 </main>
 
@@ -791,6 +840,71 @@ a.btn.primary-soft{color:var(--accent-ink)}
             <button class="btn" id="gasCopy" type="button">Sao chép mã Apps Script</button>
           </details>
         </div>
+    </div>
+  </div>
+</section>
+<section class="pane" id="paneSet" data-pane-id="set" role="dialog" aria-modal="true" aria-labelledby="h_set">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="grow"><h3 id="h_set">Cài đặt</h3><p class="ph-sub">API key, Google Sheet, cập nhật app</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body">
+      <p class="note warn" id="setClaudeNote" hidden>Trang đang mở trong Claude: AI dùng lượt Claude của thầy nên không cần key. Gemini, Google Sheet và tự cập nhật chạy trên bản web của thầy.</p>
+      <div class="set-sec">
+        <h4><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg></span>API key Gemini<span class="chip" id="sKeyChip">Chưa có key</span></h4>
+        <p class="hint">Dán key vào ô dưới, mỗi dòng một key. Có từ 2 key trở lên thì app chia lượt, chấm nhanh hơn. Key chỉ lưu trên máy này.</p>
+        <textarea id="sKeys" class="secret" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="AIza…" aria-label="Gemini API key"></textarea>
+        <div class="btnrow">
+          <button class="btn" type="button" id="sKeyPaste">Dán key</button>
+          <button class="btn" type="button" id="sKeyShow" aria-pressed="false">Hiện key</button>
+          <button class="btn primary-soft" type="button" id="sKeyTest">Kiểm tra key</button>
+        </div>
+        <div class="gtest" id="sTestOut" aria-live="polite" hidden></div>
+        <details class="howto"><summary>Lấy key miễn phí (1 phút)</summary>
+          <ol>
+            <li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, đăng nhập Gmail.</li>
+            <li>Bấm <b>Create API key</b>, chọn dự án bất kỳ (hoặc tạo mới).</li>
+            <li>Bấm biểu tượng sao chép cạnh key (bắt đầu bằng <code>AIza</code>), quay lại đây bấm <b>Dán key</b>.</li>
+            <li>Muốn chấm nhanh hơn: tạo thêm key ở dự án khác hoặc Gmail khác, dán mỗi key một dòng.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="set-sec">
+        <h4><span class="t-ico" data-tone="green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>Google Sheet<span class="chip" id="sGasChip">Chưa kết nối</span></h4>
+        <label class="field"><span>Mật khẩu kết nối (app tự điền vào code)</span><input type="password" id="sGasTok" autocomplete="off" placeholder="VD: toan10a3"></label>
+        <ol class="set-steps">
+          <li>Mở <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> để tạo Google Sheet mới, đặt tên ví dụ <b>Sổ điểm Toán</b>.</li>
+          <li>Trong Sheet: <b>Tiện ích mở rộng → Apps Script</b>, xóa hết code mẫu.</li>
+          <li>Bấm <b>Sao chép code</b> bên dưới, dán vào, bấm biểu tượng <b>Lưu</b>.</li>
+          <li><b>Triển khai → Tùy chọn triển khai mới</b> → bánh răng chọn <b>Ứng dụng web</b>. Thực thi: <b>Tôi</b>; Người có quyền truy cập: <b>Bất kỳ ai</b> → Triển khai.</li>
+          <li>Google hỏi quyền: chọn tài khoản → <b>Nâng cao</b> → <b>Đi tới … (không an toàn)</b> → <b>Cho phép</b>. Script chạy trong tài khoản của thầy.</li>
+          <li>Sao chép <b>URL ứng dụng web</b> (đuôi <code>/exec</code>), dán vào ô dưới rồi bấm <b>Kiểm tra kết nối</b>.</li>
+        </ol>
+        <div class="code-box">
+          <div class="code-head"><span id="gasInfo">Code.gs</span>
+            <button class="btn" type="button" id="sGasCopy">Sao chép code</button>
+            <button class="btn" type="button" id="sGasDl">Tải Code.gs</button></div>
+          <pre class="code-pre" id="gasPre" tabindex="0" aria-label="Mã Apps Script"></pre>
+        </div>
+        <label class="field"><span>URL ứng dụng web Apps Script</span><input type="text" id="sGasUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" inputmode="url"></label>
+        <div class="btnrow">
+          <button class="btn primary-soft" type="button" id="sGasTest">Kiểm tra kết nối</button>
+          <button class="btn" type="button" data-pane="gs">Tải / lưu danh sách lớp</button>
+        </div>
+        <p class="hint" id="sGasStatus" aria-live="polite"></p>
+        <p class="hint">Khi app báo có code mới: dán lại code, rồi <b>Triển khai → Quản lý các bản triển khai</b> → bút chì → Phiên bản <b>Mới</b> → Triển khai. URL giữ nguyên, không phải dán lại.</p>
+      </div>
+      <div class="set-sec">
+        <h4><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v5l3 2"/></svg></span>Cập nhật app</h4>
+        <p class="upd-line">Phiên bản <b id="verNow">—</b><span class="hint" id="updState"></span></p>
+        <label class="check"><input type="checkbox" id="autoUpd"> Tự cập nhật khi có bản mới. App chỉ tải lại lúc chưa có phiếu nào trong phiên chấm, phiếu đang chấm không bị mất.</label>
+        <div class="btnrow">
+          <button class="btn" type="button" id="updCheck">Kiểm tra bản mới</button>
+          <button class="btn" type="button" id="installBtn" hidden>Cài app lên màn hình chính</button>
+        </div>
+        <p class="hint" id="installHint"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -2237,10 +2351,10 @@ async function readGemini(sh, signal) {
   return tolerantJSON(t);
 }
 async function testGemini() {
-  const out = $('#gTestOut'), btn = $('#gTest');
-  const show = (cls, html) => { out.hidden = false; out.className = 'gtest ' + cls; out.innerHTML = html; };
+  const outs = [$('#gTestOut'), $('#sTestOut')], btns = [$('#gTest'), $('#sKeyTest')], btn = { set disabled(v) { btns.forEach(b => { b.disabled = v; }); } };
+  const show = (cls, html) => outs.forEach(out => { out.hidden = false; out.className = 'gtest ' + cls; out.innerHTML = html; });
   if (!cfg.gKeys.length) { show('bad', 'Chưa nhập API key.'); return; }
-  if (inClaude) { show('warn', 'Đang mở trong Claude nên không gọi được Gemini. Thầy kiểm tra trên bản HTML đưa lên Vercel.'); return; }
+  if (inClaude) { show('warn', 'Đang mở trong Claude nên không gọi được Gemini. Thầy kiểm tra trên bản web của app.'); return; }
   btn.disabled = true;
   const rows = cfg.gKeys.map((k, i) => ({ k, name: `Key ${i + 1} ${maskKey(k)}`, cls: '', text: 'đang chờ…' }));
   const paint = () => show(rows.some(r => r.cls === 'k-ok') ? (rows.every(r => r.cls === 'k-ok') ? 'ok' : 'warn') : rows.some(r => r.cls === '') ? '' : 'bad',
@@ -2559,7 +2673,7 @@ function updateBar() {
   if (engineProbe) { setBar('Đang kết nối AI…', ''); run.disabled = true; run.textContent = 'Chấm'; return; }
   if (!engineReady()) {
     run.disabled = true; run.textContent = 'Chấm';
-    setBar('Chưa có AI để đọc phiếu', engine() === 'gemini' ? (inClaude ? 'Trong Claude chỉ dùng được Claude' : 'Nhập Gemini API key ở bước 2') : '');
+    setBar('Chưa có AI để đọc phiếu', engine() === 'gemini' ? (inClaude ? 'Trong Claude chỉ dùng được Claude' : 'Mở Cài đặt (bánh răng góc trên) để nhập API key') : '');
     return;
   }
   if (!sheets.length) { run.disabled = true; run.textContent = 'Chấm'; setBar('Tải phiếu lên để bắt đầu', 'PDF nhiều trang hoặc ảnh chụp'); return; }
@@ -2587,6 +2701,7 @@ function renderEngine() {
   $('#splitChk').checked = cfg.split;
   $('#gemBox').hidden = e !== 'gemini';
   const ta = $('#gKeys'); if (document.activeElement !== ta) ta.value = cfg.gKeys.join('\n');
+  renderSetKey();
   $('#gAuto').checked = cfg.gAuto !== false;
   const gm = $('#gModel'); gm.disabled = cfg.gAuto !== false;
   if (document.activeElement !== gm) {
@@ -2594,7 +2709,7 @@ function renderEngine() {
     gm.value = cfg.gAuto !== false ? (chosen.join(', ') || 'Tự chọn khi chấm') : cfg.gModel;
   }
   $('#gNoThink').checked = cfg.gNoThink !== false;
-  $('#tierRow').hidden = e === 'gemini'; $('#gTest').disabled = !cfg.gKeys.length;
+  $('#tierRow').hidden = e === 'gemini'; $('#gTest').disabled = $('#sKeyTest').disabled = !cfg.gKeys.length;
   const chip = $('#engineChip'); const note = $('#engNote');
   renderReader();
   if (omrOn()) { chip.className = 'chip ok'; chip.textContent = cfg.reader === 'auto' ? 'Tự nhận phiếu · máy + AI' : 'Máy chấm · không cần AI'; }
@@ -3295,7 +3410,7 @@ function renderSummary() {
       <button class="exp" type="button" data-exp="pdfzip"><b>PDF từng em (.zip)</b><span>Mỗi em một file, tên theo SBD và họ tên, để gửi riêng qua Zalo</span></button>
       ${gasOK() ? `<button class="exp" type="button" data-exp="gsheet"><b>Lưu điểm lên Google Sheet</b><span>Ghi cột "${esc(baiTitle())}" vào sổ điểm lớp ${esc(lopName() || 'chưa đặt tên')} và tạo sheet chi tiết</span></button>`
         : mcpCap ? `<button class="exp" type="button" data-exp="gdrive"><b>Lưu lên Google Drive</b><span>Tạo một Google Sheet bảng điểm mới trong Drive của thầy</span></button>`
-        : `<button class="exp muted-card" type="button" data-exp="gsetup"><b>Lưu điểm lên Google Sheet</b><span>Chưa kết nối. Bấm để mở phần Kết nối Google Sheet ở bước 2</span></button>`}
+        : `<button class="exp muted-card" type="button" data-exp="gsetup"><b>Lưu điểm lên Google Sheet</b><span>Chưa kết nối. Bấm để mở Cài đặt, có sẵn code Apps Script</span></button>`}
     </div>
     <p class="hint" id="expStatus" aria-live="polite"></p></section>
   ${gbCardHtml('tn')}
@@ -3365,7 +3480,7 @@ async function doExport(kind) {
   document.querySelectorAll('[data-exp]').forEach(b => { b.disabled = true; });
   try {
     if (kind === 'xlsx') { say('Đang tạo file Excel…'); await exportXlsx(); }
-    else if (kind === 'gsetup') { closeSummary(); openPane('gs'); }
+    else if (kind === 'gsetup') { closeSummary(); openPane('set'); }
     else if (kind === 'gsheet') {
       say('Đang ghi lên Google Sheet…');
       const r = await saveScoresGas();
@@ -4208,6 +4323,7 @@ async function gasCall(action, payload) {
 function renderGas() {
   setTimeout(renderTiles, 0);
   $('#gasUrl').value = cfg.gas.url || ''; $('#gasTok').value = cfg.gas.token || '';
+  renderSetGas();
   $('#gsClaudeNote').hidden = !inClaude;
   ['gasTest', 'gasLoad', 'gasSaveRos'].forEach(id => { $('#' + id).disabled = !gasOK(); });
   const st = $('#gsState');
@@ -4485,7 +4601,7 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
   const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#ovVan').hidden || !!openPaneId;
@@ -4498,6 +4614,7 @@ function openPane(id) {
   const el = $(PANES[id]); el.classList.add('open'); openPaneId = id; syncLock();
   if (id === 'cls') renderClass(true);
   if (id === 'mail') renderMail();
+  if (id === 'set') renderSet();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
@@ -4596,7 +4713,7 @@ $('#rosPasteGo').addEventListener('click', () => {
   if (list.length) { $('#rosPasteTa').value = ''; $('#rosPasteBox').hidden = true; $('#rosPasteToggle').setAttribute('aria-expanded', 'false'); }
 });
 $('#gasUrl').addEventListener('input', e => { cfg.gas.url = e.target.value.trim(); saveCfg(); renderGas(); });
-$('#gasTok').addEventListener('input', e => { cfg.gas.token = e.target.value; saveCfg(); });
+$('#gasTok').addEventListener('input', e => { cfg.gas.token = e.target.value; saveCfg(); renderSetGas(); });
 $('#gasTest').addEventListener('click', e => gasBtn(e.currentTarget, async () => {
   gasSay('Đang kiểm tra…'); const j = await gasCall('ping');
   gasSay(`Đã kết nối "${j.name}" · ${j.classes.length ? 'có lớp ' + j.classes.join(', ') : 'chưa có lớp nào'}.`);
@@ -4616,7 +4733,7 @@ $('#gasSaveRos').addEventListener('click', e => gasBtn(e.currentTarget, async ()
   gasSay('Đang lưu…'); const j = await gasCall('saveRoster', { lop: cfg.curClass, students: roster() });
   gasSay(`Đã lưu lớp ${cfg.curClass} vào sheet "${j.sheet}": thêm ${j.added}, cập nhật ${j.updated} em.`); toast('Đã lưu danh sách lên Google Sheet');
 }));
-$('#gasCopy').addEventListener('click', () => copyText($('#gasCode').textContent, 'Đã sao chép mã Apps Script'));
+$('#gasCopy').addEventListener('click', () => copyText(gasCodeText(), 'Đã sao chép mã Apps Script'));
 
 $('#impBtn').addEventListener('click', () => $('#xlsxIn').click());
 $('#xlsxIn').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) importExcel(f).finally(() => { e.target.value = ''; }); });
@@ -4761,6 +4878,10 @@ $('#gAuto').addEventListener('change', e => {
 $('#gModel').addEventListener('input', e => { cfg.gModel = e.target.value; saveCfg(); renderEngine(); updateBar(); });
 $('#gNoThink').addEventListener('change', e => { cfg.gNoThink = e.target.checked; saveCfg(); renderEngine(); updateBar(); });
 $('#gTest').addEventListener('click', testGemini);
+$('#sTestOut').addEventListener('click', e => {
+  const b = e.target.closest('[data-gmodel]'); if (!b) return;
+  cfg.gModel = b.dataset.gmodel; cfg.gAuto = false; saveCfg(); renderEngine(); updateBar(); testGemini();
+});
 $('#gTestOut').addEventListener('click', e => {
   const b = e.target.closest('[data-gmodel]'); if (!b) return;
   cfg.gModel = b.dataset.gmodel; cfg.gAuto = false; saveCfg(); renderEngine(); updateBar(); testGemini();
@@ -6033,7 +6154,7 @@ async function mailSend(sh) {
   try { r = await gasCall('sendMail', pay); }
   catch (e) {
     const m = e.message || '';
-    if (/Lệnh không hợp lệ|sendMail/.test(m)) throw new Error('Mã Apps Script đang là bản cũ, chưa có lệnh gửi thư. Mở Google Sheet ở bước 2, chép mã mới, dán đè, chạy hàm capQuyenGuiMail một lần rồi triển khai phiên bản mới');
+    if (/Lệnh không hợp lệ|sendMail/.test(m)) throw new Error('Mã Apps Script đang là bản cũ, chưa có lệnh gửi thư. Mở Cài đặt, bấm Sao chép code, dán đè vào Apps Script, chạy hàm capQuyenGuiMail một lần rồi triển khai phiên bản mới');
     if (/permission|quyền|authorization/i.test(m)) throw new Error('Apps Script chưa được cấp quyền gửi thư: mở Apps Script, chọn hàm capQuyenGuiMail, bấm Chạy và cho phép, rồi triển khai phiên bản mới');
     throw e;
   }
@@ -6093,7 +6214,7 @@ function renderMail() {
   const a = document.activeElement; if (a && a.closest && a.closest('#mailBody') && /INPUT|TEXTAREA/.test(a.tagName)) return;
   $('#mailBody').innerHTML = h;
 }
-async function copyText(t) {
+async function copyPlain(t) {
   try { await navigator.clipboard.writeText(t); return true; }
   catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok; }
 }
@@ -6118,7 +6239,7 @@ $('#mailBody').addEventListener('click', async e => {
     sh.mail = Object.assign(sh.mail || {}, { v: (sh.mail?.v || 0) + 1, edited: false, body: '' }); renderMailRow(sh);
     $(`#mr_${sh.id} details`)?.setAttribute('open', ''); return;
   }
-  if (b.dataset.mcopy) { const m = mailDraft(sh); toast(await copyText(`${m.subject}\n\n${m.body}`) ? 'Đã chép thư, dán vào Gmail hoặc Zalo' : 'Không chép được'); return; }
+  if (b.dataset.mcopy) { const m = mailDraft(sh); toast(await copyPlain(`${m.subject}\n\n${m.body}`) ? 'Đã chép thư, dán vào Gmail hoặc Zalo' : 'Không chép được'); return; }
   if (b.dataset.msend) {
     b.disabled = true; b.textContent = 'Đang gửi…';
     try { const r = await mailSend(sh); toast(`Đã gửi cho ${sh.data.ho_ten || emailOf(sh)}${r.remain != null ? ` · còn ${r.remain} lượt hôm nay` : ''}`); }
@@ -6131,6 +6252,153 @@ function confirmNew(sh) {   // thư đã sửa tay: bấm lần 2 trong 4 giây 
   sh._mnewAsk = Date.now(); toast('Thư này thầy đã sửa tay. Bấm Đổi lời nhắn lần nữa để thay bằng lời nhắn mới.'); return false;
 }
 
+
+/* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
+var APP_VER = '2026.12.01-1230';
+var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
+function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
+function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
+var sKeyVis = false, gasLinked = '';
+function renderSetKey() {
+  const ta = $('#sKeys'); if (!ta) return;
+  if (document.activeElement !== ta) ta.value = cfg.gKeys.join('\n');
+  ta.classList.toggle('kshow', sKeyVis);
+  $('#sKeyShow').textContent = sKeyVis ? 'Ẩn key' : 'Hiện key'; $('#sKeyShow').setAttribute('aria-pressed', String(sKeyVis));
+  const n = cfg.gKeys.length, good = cfg.gKeys.filter(k => cfg.gKeyModel[k]).length;
+  const c = $('#sKeyChip');
+  c.className = 'chip' + (n ? ' ok' : ' warn');
+  c.textContent = inClaude ? 'Không cần trong Claude' : !n ? 'Chưa có key' : good ? `${good}/${n} key đã kiểm tra` : `${n} key`;
+  $('#sKeyTest').disabled = !n;
+  if (UPD) renderUpd();
+}
+function renderSetGas() {
+  const u = $('#sGasUrl'); if (!u) return;
+  if (document.activeElement !== u) u.value = cfg.gas.url || '';
+  const t = $('#sGasTok'); if (document.activeElement !== t) t.value = cfg.gas.token || '';
+  const code = $('#gasCode').textContent, lines = code.split('\n').length;
+  $('#gasInfo').textContent = `Code.gs · ${lines} dòng${GAS_VER ? ' · bản ' + GAS_VER : ''}`;
+  const pw = (cfg.gas.token || '').trim();
+  const shown = code.replace(/^const MAT_KHAU = '[^'\n]*';/m, '\u0000');
+  const [a, b] = shown.split('\u0000');
+  $('#gasPre').innerHTML = b === undefined ? esc(code)
+    : esc(a) + `<mark>const MAT_KHAU = '${pw ? '•'.repeat(Math.min(12, pw.length)) : ''}';</mark>` + esc(b);
+  $('#sGasTest').disabled = !gasOK();
+  const c = $('#sGasChip');
+  c.className = 'chip' + (gasLinked ? ' ok' : '');
+  c.textContent = inClaude ? 'Chỉ chạy trên bản web' : gasLinked ? 'Đã kết nối' : gasOK() ? 'Đã nhập URL' : 'Chưa kết nối';
+  if (UPD) renderUpd();
+}
+function renderSet() {
+  $('#setClaudeNote').hidden = !inClaude;
+  renderSetKey(); renderSetGas(); renderUpd(); renderInstall();
+}
+$('#sKeys').addEventListener('input', e => {
+  cfg.gKeys = parseKeys(e.target.value);
+  Object.keys(cfg.gKeyModel).forEach(k => { if (!cfg.gKeys.includes(k)) delete cfg.gKeyModel[k]; });
+  if (cfg.gKeys.length && !claudeOK()) cfg.engine = 'gemini';
+  saveCfg(); renderEngine(); updateBar();
+});
+$('#sKeys').addEventListener('blur', e => { e.target.value = cfg.gKeys.join('\n'); });
+$('#sKeyShow').addEventListener('click', () => { sKeyVis = !sKeyVis; renderSetKey(); });
+$('#sKeyPaste').addEventListener('click', async () => {
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch (e) {}
+  if (!t || !/AIza/.test(t)) { $('#sKeys').focus(); toast(t ? 'Bộ nhớ tạm không có key Gemini (key bắt đầu bằng AIza).' : 'Trình duyệt không cho đọc bộ nhớ tạm. Thầy chạm giữ vào ô key rồi chọn Dán.'); return; }
+  const add = parseKeys(t).filter(k => !cfg.gKeys.includes(k));
+  if (!add.length) { toast('Key này đã có trong danh sách.'); return; }
+  cfg.gKeys = [...cfg.gKeys, ...add]; if (!claudeOK()) cfg.engine = 'gemini';
+  saveCfg(); renderEngine(); updateBar();
+  toast(`Đã thêm ${add.length} key, đang kiểm tra…`); testGemini();
+});
+$('#sKeyTest').addEventListener('click', testGemini);
+$('#sGasUrl').addEventListener('input', e => { cfg.gas.url = e.target.value.trim(); gasLinked = ''; saveCfg(); renderGas(); });
+$('#sGasTok').addEventListener('input', e => { cfg.gas.token = e.target.value; gasLinked = ''; saveCfg(); renderGas(); });
+$('#sGasCopy').addEventListener('click', () => copyText(gasCodeText(), (cfg.gas.token || '').trim() ? 'Đã sao chép code, mật khẩu đã điền sẵn' : 'Đã sao chép code Apps Script'));
+$('#sGasDl').addEventListener('click', () => saveFile('Code.gs', new Blob([gasCodeText()], { type: 'text/plain;charset=utf-8' }), 'Đã tải Code.gs'));
+$('#sGasTest').addEventListener('click', async e => {
+  const btn = e.currentTarget, say = t => { $('#sGasStatus').textContent = t; };
+  if (btn.disabled) return; btn.disabled = true; say('Đang kiểm tra…');
+  try {
+    const j = await gasCall('ping');
+    gasLinked = j.name || 'Google Sheet';
+    const old = GAS_VER && (+j.ver || 0) < GAS_VER;
+    say(`Đã kết nối "${j.name}"${j.classes?.length ? ' · có lớp ' + j.classes.join(', ') : ''}.${old ? ` Code trên Sheet là bản ${j.ver || 'cũ'}, app đang dùng bản ${GAS_VER}: thầy dán lại code mới và triển khai Phiên bản mới (xem dòng cuối).` : ''}`);
+    $('#gsState').textContent = 'Đã kết nối'; toast(old ? 'Đã kết nối, nhưng nên cập nhật code Apps Script' : 'Đã kết nối Google Sheet');
+  } catch (err) {
+    const m = err.message || 'Lỗi kết nối';
+    say(/mật khẩu|token|password/i.test(m) ? 'Sai mật khẩu: mật khẩu ở đây phải giống dòng MAT_KHAU trong Apps Script.' : m);
+  } finally { btn.disabled = !gasOK(); renderSetGas(); }
+});
+
+/* — tự cập nhật — */
+var UPD = { latest: '', at: 0, busy: false, err: '', told: false };
+var updOn = () => !inClaude && /^https?:$/.test(location.protocol) && !APP_VER.startsWith('__');
+var updSafe = () => !running && !vanRun && !sheets.length && !essays.length && $('#scan').hidden && !openPaneId
+  && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+function updFresh() { try { sessionStorage.setItem('cpa-upd-from', APP_VER); sessionStorage.setItem('cpa-upd-to', UPD.latest); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', UPD.latest || Date.now()); location.replace(u.toString()); }
+function renderUpd() {
+  $('#verNow').textContent = APP_VER.startsWith('__') ? (inClaude ? 'trong Claude' : 'bản thử') : APP_VER;
+  $('#autoUpd').checked = cfg.autoUpd !== false; $('#autoUpd').disabled = !updOn();
+  $('#updCheck').disabled = !updOn() || UPD.busy;
+  const newer = UPD.latest && UPD.latest !== APP_VER;
+  $('#updState').textContent = !updOn() ? (inClaude ? '· bản trong Claude cập nhật khi em đăng lại' : '· mở bằng link web để tự cập nhật')
+    : UPD.busy ? '· đang kiểm tra…' : UPD.err ? '· ' + UPD.err : newer ? `· có bản mới ${UPD.latest}` : UPD.at ? '· đang là bản mới nhất' : '';
+  $('#setBtn').toggleAttribute('data-upd', !!newer);
+  const ts = $('#tSetS'); if (ts) ts.textContent = newer ? `Có bản mới ${UPD.latest}` : cfg.gKeys.length || gasOK() ? `${cfg.gKeys.length ? cfg.gKeys.length + ' key' : 'Chưa có key'} · ${gasOK() ? 'có Google Sheet' : 'chưa nối Sheet'}` : 'API key, Google Sheet, cập nhật';
+  const t = $('#tSet'); if (t) t.dataset.state = newer ? 'warn' : (cfg.gKeys.length || inClaude ? 'ok' : '');
+}
+async function checkUpdate(manual) {
+  if (!updOn()) { if (manual) toast('Chỉ bản mở bằng link web mới tự cập nhật được.'); renderUpd(); return; }
+  if (UPD.busy) return; UPD.busy = true; renderUpd();
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); UPD.latest = String(j.v || ''); UPD.err = ''; UPD.at = Date.now();
+  } catch (e) { UPD.err = manual ? 'không kiểm tra được, thầy xem lại mạng' : ''; }
+  UPD.busy = false; renderUpd();
+  if (!UPD.latest || UPD.latest === APP_VER) { if (manual && !UPD.err) toast('Thầy đang dùng bản mới nhất.'); return; }
+  if (manual) {
+    if (sheets.length || essays.length) toast('Có bản mới. Tải lại sẽ xoá phiếu đang có trong phiên này, thầy xuất kết quả trước.', { label: 'Vẫn cập nhật', fn: updFresh });
+    else updFresh();
+    return;
+  }
+  let tried = ''; try { tried = sessionStorage.getItem('cpa-upd-to') || ''; } catch (e) {}
+  if (cfg.autoUpd !== false && updSafe() && tried !== UPD.latest) { updFresh(); return; }
+  if (!UPD.told) { UPD.told = true; toast(`Có bản app mới ${UPD.latest}. Chấm xong thầy mở Cài đặt để cập nhật.`, { label: 'Cài đặt', fn: () => openPane('set') }); }
+}
+$('#autoUpd').addEventListener('change', e => { cfg.autoUpd = e.target.checked; saveCfg(); if (e.target.checked) checkUpdate(false); });
+$('#updCheck').addEventListener('click', () => checkUpdate(true));
+if (updOn()) {
+  try {
+    const from = sessionStorage.getItem('cpa-upd-from');
+    if (from && from !== APP_VER) { sessionStorage.removeItem('cpa-upd-from'); setTimeout(() => toast(`Đã cập nhật lên bản ${APP_VER}`), 600); }
+  } catch (e) {}
+  if (new URL(location.href).searchParams.has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.toString()); }
+  setTimeout(() => checkUpdate(false), 2500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - UPD.at > 60000) checkUpdate(false); });
+  setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(false); }, 20 * 60000);
+}
+
+/* — cài lên màn hình chính — */
+var installEvt = null;
+var standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; renderInstall(); toast('Đã cài app lên màn hình chính'); });
+function renderInstall() {
+  const b = $('#installBtn'), h = $('#installHint');
+  b.hidden = !installEvt;
+  h.textContent = inClaude || !updOn() ? '' : standalone() ? 'App đang chạy từ biểu tượng trên màn hình chính.'
+    : installEvt ? '' : /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Cài lên màn hình chính: mở bằng Safari, bấm nút Chia sẻ → Thêm vào MH chính.'
+    : 'Cài lên màn hình chính: menu ⋮ của Chrome → Thêm vào màn hình chính.';
+}
+$('#installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; renderInstall(); });
+
+/* — icon của từng mục đặt lên đầu bảng — */
+document.querySelectorAll('.tiles [data-pane]').forEach(t => {
+  const head = $(PANES[t.dataset.pane] || '#none')?.querySelector('.panel-head'), ico = t.querySelector('.t-ico');
+  if (head && ico && !head.querySelector(':scope>.t-ico')) head.prepend(ico.cloneNode(true));
+});
+
 /* ---------- Khởi động ---------- */
 $('#camHint').textContent = camHintText();
 function ensureMonDe() {
@@ -6138,9 +6406,8 @@ function ensureMonDe() {
   if (!vDe()) cfg.van[curKey()] = monDes()[0].id;
 }
 { const m0 = cfg.van.mon; for (const m of ['toan', 'van']) { cfg.van.mon = m; ensureMonDe(); } cfg.van.mon = m0 === 'toan' ? 'toan' : 'van'; }
-renderFmt(); renderKeys(); setKeyOpen(cfg.keyOpen !== false); setClsOpen(cfg.clsOpen !== false); renderGas(); renderEngine(); renderAll(); renderVan();
+renderFmt(); renderKeys(); setKeyOpen(cfg.keyOpen !== false); setClsOpen(cfg.clsOpen !== false); renderGas(); renderEngine(); renderAll(); renderVan(); renderSet();
 })();
 </script>
-
 </body>
 </html>
