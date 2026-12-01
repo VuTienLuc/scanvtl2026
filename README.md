@@ -15,8 +15,8 @@
 | `Code.gs` | Mã Apps Script dán vào Google Sheet (lưu điểm, đồng bộ nhiều máy, gửi Gmail) |
 | `phieu/` | Phiếu trả lời và giấy làm bài để in |
 
-## Triển khai Cloudflare Pages
+## Triển khai Cloudflare
 
-Workers & Pages → Create → Pages → Connect to Git → chọn repo này.
-Framework preset: None · Build command: để trống · Build output directory: `/`.
-Mỗi lần đẩy code mới lên nhánh `main`, Cloudflare tự triển khai lại.
+Workers & Pages → Create → Import a repository → chọn repo này.
+Build command: để trống · Deploy command: `npx wrangler deploy` · Path: `/`.
+Cấu hình nằm trong `wrangler.jsonc` (trang tĩnh). Mỗi lần đẩy code mới lên nhánh `main`, Cloudflare tự triển khai lại.
