@@ -647,6 +647,25 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .lop-pick.dis{opacity:.55;cursor:not-allowed}
 .lop-pick small{font-weight:500;font-size:12px}
 .bai-dup .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+/* — Câu sai đề — */
+.void{border-top:1px dashed var(--line-strong);padding-top:8px}
+.void>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;color:var(--ink);list-style:none}
+.void>summary::-webkit-details-marker{display:none}
+.void>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.void[open]>summary::before{transform:rotate(90deg)}
+.void>summary .cnt{margin-left:auto;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--warn-soft);color:var(--warn)}
+.void-body{display:grid;gap:12px;padding:4px 0 6px}
+.void-body h5{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.vgrid{display:flex;flex-wrap:wrap;gap:6px}
+.vq{min-width:52px;min-height:44px;padding:0 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:600 14px/1.1 var(--f-ui);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.vq small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.vq[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.vq[aria-pressed="true"] small{color:#fff}
+.vq:disabled{opacity:.4}
+.v2row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v2row .vq.lab{min-width:70px}
+.void .hint{margin:0}
 </style>
 
 <header class="wrap top">
@@ -1752,7 +1771,8 @@ function gbSrc(ctx) {
   if (ctx === 'tn') {
     const L = graded(), mx = maxScore() || 10, codes = [...new Set(L.map(x => x.g.k.code))];
     const hs = gbDedupe(L.map(({ s, g }) => ({ sbd: String(s.data.sbd || ''), ten: String(s.data.ho_ten || ''), stt: String(s.match && s.match.how !== 'none' ? s.match.stt || '' : ''),
-      d: r2(g.total / mx * 10), goc: r2(g.total), nx: String(s.data.nx || '').slice(0, 400) })));
+      d: r2(g.total / mx * 10), goc: r2(g.total), nx: String(s.data.nx || '').slice(0, 400),
+      bl: { md: String(s.data.ma_de || ''), p1: (s.data.p1 || []).slice(0, cfg.n1), p2: (s.data.p2 || []).slice(0, cfg.n2), p3: (s.data.p3 || []).slice(0, cfg.n3) } })));
     const qs = codes.length === 1 ? qStats(codes[0]).items.map(x => ({ lab: x.lab, p: Math.round(x.pct * 100) })) : [];
     return { loai: 'tn', max: r2(mx), hs, qs };
   }
@@ -1822,6 +1842,7 @@ async function gbSave(ctx) {
   const t = old ? JSON.parse(JSON.stringify(old)) : { id: gbNewId(), lop, created: Date.now() };
   const keep = old ? (old.hs || []).filter(h => h.sua) : [];
   Object.assign(t, { lop, ten, kieu: KIEU[d.kieu] ? d.kieu : 'tx', ngay: d.ngay || todayISO(), loai: src.loai, max: src.max, qs: src.qs, hs: src.hs });
+  if (src.loai === 'tn') t.bai = cfg.curBai || '';
   if (keep.length) { const ix = gbIndex(t); keep.forEach(k => { const h = gbGet(ix, k); if (h) { h.d = k.d; h.sua = true; } else t.hs.push(k); }); }
   d.lop = lop;
   const ok = await gbPut(t);
@@ -2615,6 +2636,7 @@ function renderKeys() {
     ${cfg.n1 ? `<label class="field"><span>Phần I · ${cfg.n1} chữ cái A/B/C/D <b class="v" data-v="p1"></b></span><textarea id="k${i}p1" data-k="p1" rows="2" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="VD: ABCDDCBAACBD">${esc(k.p1)}</textarea></label>` : ''}
     ${cfg.n2 ? `<label class="field"><span>Phần II · mỗi câu 4 ký tự Đ/S, cách nhau dấu cách (gõ D thay Đ được) <b class="v" data-v="p2"></b></span><textarea id="k${i}p2" data-k="p2" rows="2" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="VD: ĐSĐS SSĐĐ ĐĐSS SĐSĐ">${esc(k.p2)}</textarea></label>` : ''}
     ${cfg.n3 ? `<label class="field"><span>Phần III · ${cfg.n3} đáp số, cách nhau dấu cách hoặc ; <b class="v" data-v="p3"></b></span><textarea id="k${i}p3" data-k="p3" rows="1" spellcheck="false" autocomplete="off" placeholder="VD: 2,5 -3 12 0,75">${esc(k.p3)}</textarea></label>` : ''}
+    ${voidHtml(k, i)}
   </div>`).join('');
   L.querySelectorAll('.keycard').forEach(updValid);
 }
@@ -4461,6 +4483,7 @@ let keyVer = 0, keyToastT = null;
 function keyChanged() {
   keyVer++;
   renderAll();
+  gbRegradeSoon();
   clearTimeout(keyToastT);
   keyToastT = setTimeout(() => {
     const n = graded().length; if (!n) return;
@@ -6527,7 +6550,7 @@ function baiPush() {
   const S = baiSame(b); if (!S.length) return;
   const old = S.map(x => ({ x, v: Object.fromEntries(BAI_F.map(f => [f, JSON.parse(JSON.stringify(x[f]))])) }));
   S.forEach(x => BAI_F.forEach(f => { x[f] = JSON.parse(JSON.stringify(b[f])); }));
-  saveCfg(); renderBai(true);
+  saveCfg(); renderBai(true); gbRegradeSoon(S.map(x => x.id));
   toast(`Đã chép đáp án sang lớp ${S.map(x => x.lop || '?').join(', ')}`, { label: 'Hoàn tác', fn: () => { old.forEach(({ x, v }) => Object.assign(x, v)); saveCfg(); renderBai(true); } });
 }
 $('#baiCur').addEventListener('click', e => { if (e.target.closest('#bcPush')) baiPush(); });
@@ -6573,8 +6596,108 @@ if (!(cfg.bais || []).length && !cfg.keys.some(k => k.sample)) {
   cfg.bais = [b]; cfg.curBai = b.id; cfg.rep.bai = ten; saveCfg();
 }
 
+
+/* ---------- Câu sai đề: cho điểm mọi em ở câu / ý đó ---------- */
+function p1Tok(k) { return parseP1(k.p1); }
+function p1Str(T) { return T.map(t => t.length > 1 && t !== '*' ? `[${t}]` : t).join(''); }
+function voidCount(k) {
+  return parseP1(k.p1).filter(t => t === '*').length + parseP2(k.p2).flat().filter(t => t === '*').length + parseP3(k.p3).filter(t => t === '*').length;
+}
+function voidHtml(k, i) {
+  if (!(cfg.n1 + cfg.n2 + cfg.n3)) return '';
+  const T1 = parseP1(k.p1), T2 = parseP2(k.p2), T3 = parseP3(k.p3), n = voidCount(k), vo = k.vo || {};
+  const btn = (part, q, j, cur, lab) => {
+    const on = cur === '*', has = cur !== undefined && cur !== '';
+    const was = on ? vo[`${part}.${q}${j == null ? '' : '.' + j}`] : cur;
+    return `<button type="button" class="vq" data-vk="${i}" data-vp="${part}" data-vq="${q}"${j == null ? '' : ` data-vj="${j}"`} aria-pressed="${on}"${has ? '' : ' disabled'} aria-label="${lab}${on ? ', đang cho điểm mọi em' : ''}">${lab}<small>${on ? 'mọi em' : esc(keyLabel(was) || '—')}</small></button>`;
+  };
+  let h = '';
+  if (cfg.n1) h += `<div><h5>Phần I · chạm câu sai đề</h5><div class="vgrid">${Array.from({ length: cfg.n1 }, (_, q) => btn('p1', q, null, T1[q], `Câu ${q + 1}`)).join('')}</div></div>`;
+  if (cfg.n2) h += `<div><h5>Phần II · chạm từng ý, hoặc chạm "Câu" để cho điểm cả 4 ý</h5><div style="display:grid;gap:6px">${Array.from({ length: cfg.n2 }, (_, q) => {
+    const row = T2[q] || [], all = row.length === 4 && row.every(x => x === '*');
+    return `<div class="v2row"><button type="button" class="vq lab" data-vk="${i}" data-vp="p2all" data-vq="${q}" aria-pressed="${all}"${row.length === 4 ? '' : ' disabled'}>Câu ${q + 1}<small>${all ? 'cả câu' : '4 ý'}</small></button>${[0, 1, 2, 3].map(j => btn('p2', q, j, row[j], 'abcd'[j] + ')')).join('')}</div>`;
+  }).join('')}</div></div>`;
+  if (cfg.n3) h += `<div><h5>Phần III · chạm câu sai đề</h5><div class="vgrid">${Array.from({ length: cfg.n3 }, (_, q) => btn('p3', q, null, T3[q], `Câu ${q + 1}`)).join('')}</div></div>`;
+  return `<details class="void"${n || voidOpen?.has(i) ? ' open' : ''} data-vi="${i}"><summary>Câu sai đề${n ? `<span class="cnt">${n} chỗ cho điểm mọi em</span>` : ''}</summary>
+    <div class="void-body">${h}<p class="hint">Câu được chọn tính đúng cho mọi em, kể cả em bỏ trống. Chạm lại để trả về đáp án cũ. Mỗi mã đề đánh số câu riêng, thầy chọn ở từng mã đề.</p></div></details>`;
+}
+var voidOpen = new Set();
+function voidToggle(b) {
+  const i = +b.dataset.vk, k = cfg.keys[i]; if (!k) return;
+  const part = b.dataset.vp, q = +b.dataset.vq, j = b.dataset.vj == null ? null : +b.dataset.vj;
+  k.vo = k.vo || {};
+  const flip = (cur, key) => {
+    if (cur === '*') { const back = k.vo[key]; delete k.vo[key]; return back || '*'; }
+    k.vo[key] = cur; return '*';
+  };
+  let msg = '';
+  if (part === 'p1') { const T = parseP1(k.p1); if (T[q] === undefined) return; T[q] = flip(T[q], `p1.${q}`); k.p1 = p1Str(T); msg = `Câu ${q + 1} phần I`; }
+  else if (part === 'p3') { const T = parseP3(k.p3); if (T[q] === undefined) return; T[q] = flip(T[q], `p3.${q}`); k.p3 = T.join(' '); msg = `Câu ${q + 1} phần III`; }
+  else {
+    const R = parseP2(k.p2); const row = R[q]; if (!row || row.length !== 4) return;
+    if (part === 'p2') { row[j] = flip(row[j], `p2.${q}.${j}`); msg = `Ý ${'abcd'[j]} câu ${q + 1} phần II`; }
+    else { const all = row.every(x => x === '*'); for (let jj = 0; jj < 4; jj++) { if (all) row[jj] = flip('*', `p2.${q}.${jj}`); else if (row[jj] !== '*') row[jj] = flip(row[jj], `p2.${q}.${jj}`); } msg = `Câu ${q + 1} phần II`; }
+    k.p2 = R.map(r => r.join('')).join(' ');
+  }
+  if (k.sample) k.sample = false;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  voidOpen.add(i);
+  saveCfg(); renderKeys(); keyChanged();
+  const nb = $(`#keyList [data-vk="${i}"][data-vp="${part}"][data-vq="${q}"]${j == null ? '' : `[data-vj="${j}"]`}`); nb?.focus({ preventScroll: true });
+  toast(`${msg} mã đề ${k.code || ''}: ${on ? 'cho điểm mọi em' : 'trả về đáp án cũ'}`);
+}
+$('#keyList').addEventListener('click', e => { const b = e.target.closest('.vq'); if (b && !b.disabled) voidToggle(b); });
+$('#keyList').addEventListener('toggle', e => { const d = e.target.closest?.('.void'); if (!d) return; const i = +d.dataset.vi; if (d.open) voidOpen.add(i); else voidOpen.delete(i); }, true);
+
+/* ---------- Tính lại điểm đã lưu trong sổ khi sửa đáp án ---------- */
+var gbRegT = 0;
+function gbRegradeSoon(ids) {
+  clearTimeout(gbRegT);
+  const want = ids || (cfg.curBai ? [cfg.curBai] : []);
+  if (!want.length) return;
+  gbRegT = setTimeout(() => gbRegrade(want), 1200);
+}
+function withBai(b, fn) {
+  const keep = {}; BAI_F.forEach(f => { keep[f] = cfg[f]; if (b[f] !== undefined) cfg[f] = b[f]; });
+  try { return fn(); } finally { BAI_F.forEach(f => { cfg[f] = keep[f]; }); }
+}
+async function gbRegrade(ids) {
+  if (!GB.ready) return;
+  baiSync();
+  const out = [];
+  for (const id of ids) {
+    const b = (cfg.bais || []).find(x => x.id === id); if (!b) continue;
+    for (const t of [...GB.tests.values()].filter(t => t.loai === 'tn' && t.bai === id)) {
+      let ch = 0, skip = 0;
+      const nt = JSON.parse(JSON.stringify(t));
+      withBai(b, () => {
+        const mx = maxScore() || 10, R = [];
+        nt.hs.forEach(h => {
+          if (!h.bl) return;
+          const g = grade({ ma_de: h.bl.md, p1: h.bl.p1 || [], p2: h.bl.p2 || [], p3: h.bl.p3 || [] }); if (!g) return;
+          R.push({ h, g });
+          if (h.sua) { skip++; return; }
+          const d = r2(g.total / mx * 10), goc = r2(g.total);
+          if (d !== h.d || goc !== h.goc) { h.d = d; h.goc = goc; ch++; }
+        });
+        nt.max = r2(mx);
+        const codes = [...new Set(R.map(x => x.g.k.code))];
+        if (codes.length === 1 && R.length) {
+          const N = R.length, qs = [], push = (lab, f) => qs.push({ lab, p: Math.round(R.filter(f).length / N * 100) });
+          for (let i = 0; i < cfg.n1; i++) push(`I.${i + 1}`, x => x.g.r1[i]);
+          for (let i = 0; i < cfg.n2; i++) for (let j = 0; j < 4; j++) push(`II.${i + 1}${'abcd'[j]}`, x => x.g.rr2[i].row[j]);
+          for (let i = 0; i < cfg.n3; i++) push(`III.${i + 1}`, x => x.g.r3[i]);
+          nt.qs = qs;
+        }
+      });
+      if (ch || JSON.stringify(nt.qs) !== JSON.stringify(t.qs) || nt.max !== t.max) { await gbPut(nt); if (ch) out.push(`lớp ${t.lop} (${ch} em${skip ? `, giữ ${skip} điểm sửa tay` : ''})`); }
+    }
+  }
+  if (out.length) toast(`Đã tính lại điểm trong sổ: ${out.join(' · ')}`, { label: 'Mở sổ điểm', fn: () => gbGoto(cfg.curClass || (baiCur() && baiCur().lop), 'so') });
+}
+
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1403';
+var APP_VER = '2026.12.01-1419';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
