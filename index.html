@@ -545,7 +545,8 @@ select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line-s
 
 /* Máy chấm OMR */
 .rdr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 15px var(--f-display)}
-.rdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rdr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:480px){.rdr{grid-template-columns:repeat(2,minmax(0,1fr))}.rdr button{grid-template-columns:auto 1fr;column-gap:8px;align-items:center;min-height:52px}.rdr button svg{grid-row:span 2;margin:0}}
 .rdr svg{color:var(--muted);margin-bottom:2px}
 .rdr button[aria-checked="true"] svg{color:var(--accent)}
 .rdr button{display:grid;gap:2px;align-content:start;text-align:left;padding:10px;min-height:56px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink)}
@@ -777,9 +778,10 @@ html:not(.tips) .sec-h small{display:none}
   <section class="hero" aria-label="Thêm phiếu">
     <div class="rdr-h" id="rdrH">Loại phiếu chấm</div>
     <div class="rdr" role="radiogroup" aria-labelledby="rdrH" id="readerSeg">
-      <button type="button" role="radio" data-reader="omr" aria-checked="false"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="1" width="28" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="24" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="16" width="3" height="3" fill="currentColor"/><rect x="24" y="16" width="3" height="3" fill="currentColor"/><circle cx="13" cy="9" r="1.6" fill="currentColor"/><circle cx="17" cy="9" r="1.6" fill="none" stroke="currentColor"/><circle cx="21" cy="9" r="1.6" fill="none" stroke="currentColor"/><circle cx="13" cy="14" r="1.6" fill="none" stroke="currentColor"/><circle cx="17" cy="14" r="1.6" fill="currentColor"/><circle cx="21" cy="14" r="1.6" fill="none" stroke="currentColor"/></svg><b>Phiếu ngang</b><small>Máy chấm, không cần AI</small></button>
-      <button type="button" role="radio" data-reader="ai" aria-checked="true"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><rect x="1" y="1" width="20" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="16" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="24" width="3" height="3" fill="currentColor"/><rect x="16" y="24" width="3" height="3" fill="currentColor"/><path d="M5 10h12M5 14h12M5 19h4M11 19h6" stroke="currentColor" stroke-width="1.4"/></svg><b>Phiếu dọc A5</b><small>AI đọc cả chữ viết tay</small></button>
-      <button type="button" role="radio" data-reader="auto" aria-checked="false"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="1" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="20" y="1" width="13" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 23h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m23 20.5 3 2.5-3 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>Cả hai loại</b><small>Tự nhận từng phiếu</small></button>
+      <button type="button" role="radio" data-reader="omr" aria-checked="false"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="1" width="28" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="24" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="16" width="3" height="3" fill="currentColor"/><rect x="24" y="16" width="3" height="3" fill="currentColor"/><circle cx="13" cy="9" r="1.6" fill="currentColor"/><circle cx="17" cy="9" r="1.6" fill="none" stroke="currentColor"/><circle cx="21" cy="9" r="1.6" fill="none" stroke="currentColor"/><circle cx="13" cy="14" r="1.6" fill="none" stroke="currentColor"/><circle cx="17" cy="14" r="1.6" fill="currentColor"/><circle cx="21" cy="14" r="1.6" fill="none" stroke="currentColor"/></svg><b>Phiếu ngang</b><small>Máy chấm</small></button>
+      <button type="button" role="radio" data-reader="omrd" aria-checked="false"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><rect x="1" y="1" width="20" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="16" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="24" width="3" height="3" fill="currentColor"/><rect x="16" y="24" width="3" height="3" fill="currentColor"/><circle cx="8" cy="11" r="1.6" fill="currentColor"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor"/><circle cx="8" cy="16" r="1.6" fill="none" stroke="currentColor"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></svg><b>Phiếu dọc</b><small>Máy chấm</small></button>
+      <button type="button" role="radio" data-reader="ai" aria-checked="true"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><rect x="1" y="1" width="20" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="16" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="24" width="3" height="3" fill="currentColor"/><rect x="16" y="24" width="3" height="3" fill="currentColor"/><path d="M5 10h12M5 14h12M5 19h4M11 19h6" stroke="currentColor" stroke-width="1.4"/></svg><b>Phiếu AI</b><small>Đọc cả chữ viết tay</small></button>
+      <button type="button" role="radio" data-reader="auto" aria-checked="false"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="1" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="20" y="1" width="13" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 23h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m23 20.5 3 2.5-3 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>Tự nhận</b><small>Máy trước, AI sau</small></button>
     </div>
     <div class="hero-btns">
       <button class="btn primary cam-btn" id="camBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Quét bằng camera</button>
@@ -788,7 +790,7 @@ html:not(.tips) .sec-h small{display:none}
     <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileIn" accept="application/pdf,image/*" multiple hidden>
     <p class="hint tip" id="camHint"></p>
-    <div class="omr-bar" id="omrBar"><p class="hint tip" id="omrHint"></p><button class="btn link" type="button" id="omrPrint">In phiếu ngang (PDF)</button><button class="btn link" type="button" id="aiPrint">In phiếu dọc A5 (PDF)</button></div>
+    <div class="omr-bar" id="omrBar"><p class="hint tip" id="omrHint"></p><button class="btn link" type="button" id="omrPrint">In phiếu ngang (PDF)</button><button class="btn link" type="button" id="omrdPrint">In phiếu dọc (A4 cắt đôi)</button><button class="btn link" type="button" id="aiPrint">In phiếu AI (PDF)</button></div>
   </section>
 
   <button class="rescard" type="button" id="resCard" data-pane="res"></button>
@@ -1636,7 +1638,7 @@ function migrateCfg() {
   cfg.gKey = ''; if (typeof cfg.gKeyModel !== 'object' || !cfg.gKeyModel) cfg.gKeyModel = {};
   if (cfg.gAuto === undefined) cfg.gAuto = true;
   if (!cfg.clsTs || typeof cfg.clsTs !== 'object') cfg.clsTs = {};
-  if (!['omr', 'ai', 'auto'].includes(cfg.reader)) cfg.reader = 'ai';
+  if (!['omr', 'omrd', 'ai', 'auto'].includes(cfg.reader)) cfg.reader = 'ai';
 }
 migrateCfg();
 function saveCfg() { baiSync(); try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} }
@@ -2873,7 +2875,7 @@ function updateBar() {
   if (loading) { run.disabled = true; return; }
   if (omrOn()) {
     const bad = sheets.filter(s => s.status === 'wait' || s.status === 'error').length, auto = cfg.reader === 'auto';
-    if (!sheets.length) { run.disabled = true; run.textContent = 'Chấm'; setBar(auto ? 'Quét hoặc tải phiếu để bắt đầu' : 'Quét hoặc tải phiếu ngang để bắt đầu', auto ? 'Phiếu ngang máy chấm ngay, phiếu khác chuyển AI đọc' : 'Máy chấm ngay khi quét, không cần AI'); return; }
+    if (!sheets.length) { run.disabled = true; run.textContent = 'Chấm'; setBar(auto ? 'Quét hoặc tải phiếu để bắt đầu' : `Quét hoặc tải phiếu ${cfg.reader === 'omrd' ? 'dọc' : 'ngang'} để bắt đầu`, auto ? 'Phiếu ngang máy chấm ngay, phiếu khác chuyển AI đọc' : 'Máy chấm ngay khi quét, không cần AI'); return; }
     if (bad) { run.disabled = false; run.textContent = auto ? `Chấm ${bad} phiếu` : `Máy đọc lại ${bad} phiếu`; setBar(`${bad} phiếu chưa chấm xong`, auto ? (engineReady() ? 'Phiếu ngang máy đọc, phiếu khác AI đọc' : 'Phiếu khác mẫu cần AI: mở ô AI đọc phiếu để kết nối') : 'Chụp lại cho rõ 4 ô vuông góc, hoặc mở phiếu để nhờ AI đọc'); return; }
   }
   if (engineProbe) { setBar('Đang kết nối AI…', ''); run.disabled = true; run.textContent = 'Chấm'; return; }
@@ -2891,10 +2893,11 @@ function updateBar() {
 function renderReader() {
   const r = cfg.reader;
   $('#readerSeg').querySelectorAll('[data-reader]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.reader === r)));
-  $('#omrHint').textContent = r === 'omr' ? 'Máy đọc ô tô ngay trên điện thoại, có điểm khi vừa quét. Phiếu ngang 20 câu · 6 câu Đúng/Sai · 6 câu trả lời ngắn, tô số cho SBD, mã đề và đáp số.'
-    : r === 'auto' ? `Phiếu ngang: máy chấm ngay. Phiếu dọc A5 hoặc mẫu khác: tự chuyển cho AI đọc${engineReady() || engineProbe ? '' : ' (AI chưa sẵn sàng, mở ô AI đọc phiếu để kết nối)'}.`
+  $('#omrHint').textContent = r === 'omr' ? 'Máy đọc ô tô ngay trên điện thoại, có điểm khi vừa quét. Phiếu ngang 20 câu · 6 câu Đúng/Sai · 6 câu trả lời ngắn.'
+    : r === 'omrd' ? 'Phiếu dọc A5 cho máy chấm, cùng 20 · 6 · 6 câu. In trên A4 ngang rồi cắt đôi được 2 phiếu.'
+    : r === 'auto' ? `Máy thử phiếu ngang rồi phiếu dọc. Mẫu khác chuyển cho AI đọc${engineReady() || engineProbe ? '' : ' (AI chưa sẵn sàng)'}.`
     : 'AI đọc phiếu dọc A5 (12 · 4 · 6 câu, SBD, mã đề và đáp số viết tay) và hầu hết mẫu phiếu khác. Cần Claude hoặc key Gemini.';
-  $('#omrPrint').hidden = r === 'ai'; $('#aiPrint').hidden = r === 'omr';
+  $('#omrPrint').hidden = !(r === 'omr' || r === 'auto'); $('#omrdPrint').hidden = !(r === 'omrd' || r === 'auto'); $('#aiPrint').hidden = r !== 'ai';
 }
 function renderEngine() {
   setTimeout(renderTiles, 0);
@@ -3992,7 +3995,7 @@ function scanBeep(f, ms) {
 }
 async function scanOmr(full, r) {
   const n = scan.n + 1, name = `Quét ${String(n).padStart(2, '0')}`;
-  let res; try { res = omrRead(full); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh' }; }
+  let res; try { res = omrReadAny(full); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh' }; }
   scan.shotQuad = r?.quad || null; scan.armed = false;
   if (!res.ok && cfg.reader === 'auto' && res.kind === 'mismatch') return false;   // phiếu dọc: để AI đọc
   if (!res.ok) {
@@ -4019,7 +4022,7 @@ async function openScanner(target) {
   if (!camLive()) { (scan.target === 'van' ? $('#vanCamIn') : $('#camIn')).click(); return; }
   const el = $('#scan'); el.hidden = false; syncLock();
   $('#scanAuto').checked = cfg.scanAuto; $('#scanGrade').checked = cfg.scanGrade;
-  $('#scanGrade').closest('label').hidden = scan.target !== 'van' && cfg.reader === 'omr';
+  $('#scanGrade').closest('label').hidden = scan.target !== 'van' && omrOnly();
   Object.assign(scan, { light: null, autoLand: true, res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false });
   $('#scanLast').style.visibility = 'hidden'; scanHud(); scanSay('Đang mở camera…');
   try { scan.audio = scan.audio || new (window.AudioContext || window.webkitAudioContext)(); scan.audio.resume?.(); } catch (e) { scan.audio = null; }
@@ -4076,12 +4079,14 @@ function scanGeom() {
 function scanLand() {
   if (scan.target === 'van') return false;
   if (cfg.reader === 'omr') return true;
+  if (cfg.reader === 'omrd') return false;
   if (cfg.reader === 'auto') return scan.autoLand !== false;
   return false;
 }
 function scanGuideText(port) {
   if (scan.target === 'van') return 'Trang bài làm · đặt dọc trong khung';
   if (cfg.reader === 'omr') return 'Phiếu ngang · đặt ngang, khớp 4 góc vào khung';
+  if (cfg.reader === 'omrd') return 'Phiếu dọc · khớp 4 góc vào khung';
   if (cfg.reader === 'auto') return port ? 'Phiếu dọc · khớp 4 góc vào khung' : 'Phiếu ngang · khớp 4 góc vào khung';
   return 'Phiếu dọc A5 · khớp 4 góc vào khung';
 }
@@ -4139,7 +4144,7 @@ function drawOverlay(r, q) {
     // gợi ý 4 ô vuông đen ở góc phiếu
     if (scan.target !== 'van') {
       const long = Math.max(F.w, F.h), sq = Math.max(9, Math.min(16, long * 0.024));
-      const ix = (G.land ? OMR_T.C[0][0] / OMR_T.W : OMR_T.C[0][1] / OMR_T.H) * F.w, iy = (G.land ? OMR_T.C[0][1] / OMR_T.H : OMR_T.C[0][0] / OMR_T.W) * F.h;
+      const TT = G.land ? OMR_T : OMR_TD, ix = TT.C[0][0] / TT.W * F.w, iy = TT.C[0][1] / TT.H * F.h;
       x.fillStyle = 'rgba(255,255,255,.6)';
       [[F.x + ix, F.y + iy], [F.x + F.w - ix, F.y + iy], [F.x + F.w - ix, F.y + F.h - iy], [F.x + ix, F.y + F.h - iy]].forEach(([px, py]) => x.fillRect(px - sq / 2, py - sq / 2, sq, sq));
     }
@@ -4250,18 +4255,53 @@ const OMR_T = (() => {
   P3_X0.forEach((x0, k) => add('p3', k, 11.25, [0, 1, 2, 3].flatMap(c => P3_Y.map((y, o) => ({ x: x0 + c * P3_DX, y, g: k * 4 + c, o })))));
   return { W, H, C, BAR: [160, 37, 86, 19], blocks, ID_Y, SBD_X, MD_X, P1_X, P1_Y, P2_X, P2_Y, P3_X0, P3_DX, P3_Y, N: { p1: 20, p2: 6, p3: 6 } };
 })();
+// Phiếu dọc A5 máy chấm: cùng 20 · 6 · 6 câu, khổ dọc 909 × 1290
+const OMR_TD = (() => {
+  const W = 909, H = 1290, C = [[46, 49], [863, 49], [863, 1241], [46, 1241]];
+  const ID_Y = [162.8, 187.7, 211.9, 236.3, 261.2, 285.5, 310.4, 334.8, 359.7, 383.9];
+  const SBD_X = [545, 571.7, 597.7, 624.3, 650.3, 677], MD_X = [729.3, 755.5, 782.1];
+  const P1_X = [[132, 160.2, 188.4, 216.6], [310, 338.2, 366.4, 394.6]];
+  const P1_Y = Array.from({ length: 10 }, (_, i) => +(484 + i * 26.3).toFixed(1));
+  const P2_X = [[520, 549.5], [640, 669.5], [760, 789.5]], P2_Y = [[508, 533.3, 558.5, 583.5], [668, 693.3, 718.5, 743.5]];
+  const P3_X0 = [112, 239, 366, 493, 620, 747], P3_DX = 27.03;
+  const P3_Y = Array.from({ length: 11 }, (_, o) => +(905 + o * 25.23).toFixed(1));
+  const blocks = [];
+  const add = (kind, k, r, cells) => blocks.push({ kind, k, r, cells });
+  add('sbd', 0, 10.6, SBD_X.flatMap((x, g) => ID_Y.map((y, o) => ({ x, y, g, o }))));
+  add('md', 0, 10.6, MD_X.flatMap((x, g) => ID_Y.map((y, o) => ({ x, y, g, o }))));
+  P1_X.forEach((xs, b) => add('p1', b, 11.85, P1_Y.flatMap((y, q) => xs.map((x, o) => ({ x, y, g: b * 10 + q, o })))));
+  for (let k = 0; k < 6; k++) add('p2', k, 11.25, P2_Y[k < 3 ? 0 : 1].flatMap((y, j) => P2_X[k % 3].map((x, o) => ({ x, y, g: k * 4 + j, o }))));
+  P3_X0.forEach((x0, k) => add('p3', k, 11.25, [0, 1, 2, 3].flatMap(c => P3_Y.map((y, o) => ({ x: x0 + c * P3_DX, y, g: k * 4 + c, o })))));
+  return { id: 'doc', name: 'phiếu dọc 20 · 6 · 6 câu', W, H, C, BAR: [118, 40, 86, 19], blocks, ID_Y, SBD_X, MD_X, P1_X, P1_Y, P2_X, P2_Y, P3_X0, P3_DX, P3_Y, N: { p1: 20, p2: 6, p3: 6 } };
+})();
+OMR_T.id = 'ngang'; OMR_T.name = 'phiếu ngang 20 · 6 · 6 câu';
+// Đọc theo loại phiếu đang chọn; "tự nhận" thử phiếu ngang rồi phiếu dọc, không khớp mẫu nào thì để AI đọc
+function omrReadAny(src) {
+  // Vạch đen ở mép trên cho biết đúng mẫu: đọc nhầm mẫu thì vạch rơi vào chỗ trắng.
+  // Chọn phiếu ngang mà quét phiếu dọc (hoặc ngược lại) máy tự đổi mẫu; "Tự nhận" không thấy vạch thì để AI đọc.
+  const first = cfg.reader === 'omrd' ? OMR_TD : OMR_T, second = first === OMR_T ? OMR_TD : OMR_T;
+  const a = omrRead(src, first);
+  if (a.ok && !a.noBar) return a;
+  if (!a.ok && a.kind !== 'mismatch') return a;
+  const b = omrRead(src, second);
+  if (b.ok && !b.noBar) return b;
+  if (cfg.reader === 'auto') return { ok: false, kind: 'mismatch', err: 'Không khớp phiếu ngang hay phiếu dọc của máy chấm', canvas: (a.canvas || b.canvas) };
+  return a.ok ? a : b.ok ? b : a;
+}
+const omrTpl = () => cfg.reader === 'omrd' ? OMR_TD : OMR_T;
 const OMR_RING = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]);
 const OMR_DISK = (() => { const P = []; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 5) P.push([x / 2.4, y / 2.4]); return P; })();  // 21 điểm trong bán kính ≈ 0,93·(r·0,58)
 
-const omrOn = () => cfg.reader === 'omr' || cfg.reader === 'auto';
-function omrRead(src) {
+const omrOn = () => cfg.reader === 'omr' || cfg.reader === 'omrd' || cfg.reader === 'auto';
+const omrOnly = () => cfg.reader === 'omr' || cfg.reader === 'omrd';
+function omrRead(src, T = OMR_T) {
   const t0 = performance.now(), sw = src.width, sh = src.height;
   const det = detectQuad(src, sw, sh, 1000);
   if (!det) return { ok: false, kind: 'nocorner', err: 'Không thấy đủ 4 ô vuông đen ở góc phiếu' };
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   let q = det.quad;                                                   // [trên trái, trên phải, dưới phải, dưới trái] theo ảnh
-  if (D(q[0], q[3]) > D(q[0], q[1])) q = [q[3], q[0], q[1], q[2]];   // phiếu nằm dọc trong ảnh → xoay về ngang
-  const T = OMR_T, S = OMR_S, CW = Math.round(T.W * S), CH = Math.round(T.H * S);
+  if (T.W > T.H ? D(q[0], q[3]) > D(q[0], q[1]) : D(q[0], q[1]) > D(q[0], q[3])) q = [q[3], q[0], q[1], q[2]];   // xoay cho cạnh dài trùng cạnh dài của mẫu
+  const S = OMR_S, CW = Math.round(T.W * S), CH = Math.round(T.H * S);
   const sd = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
   const srcGray = (u, v) => {
     if (u < 0 || v < 0 || u >= sw - 1 || v >= sh - 1) return 255;
@@ -4315,7 +4355,7 @@ function omrRead(src) {
     return { blk, dx: fx, dy: fy, white, inner, ring: ringDark };
   });
   const good = fits.filter(f => f.ring > 0.14);
-  if (good.length < fits.length * 0.6) return { ok: false, kind: 'mismatch', err: 'Đây không phải phiếu ngang 20 · 6 · 6 câu. Phiếu dọc A5 thì chọn loại phiếu “Phiếu dọc A5” hoặc “Cả hai loại”', canvas: out };
+  if (good.length < fits.length * 0.6) return { ok: false, kind: 'mismatch', err: `Đây không phải ${T.name}. Thầy kiểm tra lại loại phiếu đã chọn, hoặc chọn “Tự nhận”`, canvas: out };
   const mdx = good.map(f => f.dx).sort((x, y) => x - y)[good.length >> 1], mdy = good.map(f => f.dy).sort((x, y) => x - y)[good.length >> 1];
   fits.forEach(f => {   // khối khớp kém: lấy độ lệch chung, đo lại
     if (f.ring > 0.14) return;
@@ -4356,7 +4396,7 @@ function omrRead(src) {
     let s = ''; for (let c = 0; c < 4; c++) { const r = pick(`p3:${k * 4 + c}`, `III.${k + 1}`); s += r.o === 0 ? (c === 0 ? '-' : ',') : r.o > 0 ? String(r.o - 1) : r.o === -2 ? '?' : ''; }
     p3.push(s);
   }
-  return { ok: true, canvas: out, sbd, md, p1, p2, p3, marks, stat, unsure: [...new Set(unsure)], dual, T: Tf, noBar, ms: Math.round(performance.now() - t0),
+  return { ok: true, tpl: T.id, canvas: out, sbd, md, p1, p2, p3, marks, stat, unsure: [...new Set(unsure)], dual, T: Tf, noBar, ms: Math.round(performance.now() - t0),
     fit: fits.map(f => ({ k: f.blk.kind + f.blk.k, dx: f.dx, dy: f.dy, ring: +f.ring.toFixed(3) })) };
 }
 function omrAnnotate(res) {
@@ -4385,7 +4425,7 @@ function omrNote(d, unsure) {   // chỉ nhắc những câu thuộc đề đang
 }
 const omrSig = d => [normSbd(d.sbd), d.ma_de, d.p1.join(''), d.p2.map(r => r.join('')).join(''), d.p3.join('|')].join('/');
 async function omrAdd(c, name, keepTo) {
-  let res; try { res = omrRead(c); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh: ' + (e.message || '') }; }
+  let res; try { res = omrReadAny(c); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh: ' + (e.message || '') }; }
   if (!res.ok) {
     if (cfg.reader === 'auto') {   // phiếu dọc / mẫu khác: để AI đọc
       await addCanvas(flatten(c), name);
@@ -4418,7 +4458,7 @@ async function omrRunAll(ids) {
     if (!sh.full) continue;
     if (cfg.reader === 'auto' && sh.viaAi) { toAi.push(sh.id); continue; }
     sh.status = 'busy'; renderSheets();
-    let res; try { res = omrRead(await blobCanvas(sh.full)); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh' }; }
+    let res; try { res = omrReadAny(await blobCanvas(sh.full)); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh' }; }
     if (res.ok) { await omrApply(sh, res); ok++; }
     else if (cfg.reader === 'auto') { sh.status = 'wait'; sh.err = ''; sh.viaAi = true; toAi.push(sh.id); }
     else { sh.status = 'error'; sh.err = res.err; sh.omrFail = true; bad++; }
@@ -4479,6 +4519,69 @@ function omrDrawSheet(g, k, title) {
   });
   txt('Phiếu chấm bằng camera: giữ phiếu phẳng, đủ sáng, thấy rõ 4 ô vuông đen ở góc.', 86, 826, F('', 12.5));
   g.restore();
+}
+function omrDrawSheetD(g, k, title) {
+  const T = OMR_TD;
+  g.save(); g.scale(k, k);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, T.W, T.H);
+  g.fillStyle = '#000';
+  T.C.forEach(([x, y]) => g.fillRect(x - 18.5, y - 18.5, 37, 37));
+  g.fillRect(...T.BAR);
+  const txt = (s, x, y, font, al) => { g.font = font; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+  const F = (w, px) => `${w} ${px}px Arial, Helvetica, sans-serif`;
+  txt('PHIẾU TRẢ LỜI TRẮC NGHIỆM', 86, 128, F('bold', 25));
+  txt(title || '', 86, 160, F('bold', 15.5));
+  const dots = (x1, x2, y) => { g.save(); g.strokeStyle = '#333'; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); g.restore(); };
+  txt('Họ và tên:', 86, 205, F('', 16.5)); dots(178, 470, 207);
+  txt('Lớp:', 86, 245, F('', 16.5)); dots(135, 252, 247);
+  txt('Ngày:', 268, 245, F('', 16.5)); dots(330, 470, 247);
+  g.lineWidth = 1.5; g.strokeStyle = '#000';
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.stroke(); };
+  rr(86, 270, 384, 110, 9);
+  ['• Tô kín ô tròn bằng bút chì đen hoặc bút mực đen.', '• Không viết vào 4 ô vuông đen ở góc phiếu.', '• Phần III: viết đáp án vào ô, rồi tô số bên dưới.'].forEach((t, i) => txt(t, 100, 300 + i * 30, F('', 14)));
+  const boxes = (x, y, n, w, h) => { g.lineWidth = 1.6; for (let i = 0; i < n; i++) g.strokeRect(x + i * w, y, w, h); };
+  const bub = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.lineWidth = 1.5; g.stroke(); };
+  txt('SỐ BÁO DANH', 611, 98, F('bold', 13.5), 'center'); boxes(532, 109, 6, 26.5, 34);
+  txt('MÃ ĐỀ', 755, 98, F('bold', 13.5), 'center'); boxes(716, 109, 3, 26.7, 34);
+  T.ID_Y.forEach((y, d) => { txt(String(d), T.SBD_X[0] - 22, y + 4.5, F('', 11.5), 'center'); txt(String(d), T.MD_X[0] - 21, y + 4.5, F('', 11.5), 'center'); T.SBD_X.forEach(x => bub(x, y, 10.6)); T.MD_X.forEach(x => bub(x, y, 10.6)); });
+  txt('I. TRẮC NGHIỆM (20 câu, chọn 1)', 86, 430, F('bold', 14.5));
+  T.P1_X.forEach((xs, b) => {
+    xs.forEach((x, i) => txt('ABCD'[i], x, 460, F('bold', 12.5), 'center'));
+    T.P1_Y.forEach((y, q) => { txt(String(b * 10 + q + 1), xs[0] - 17, y + 5, F('bold', 14.5), 'right'); xs.forEach(x => bub(x, y, 11.85)); });
+  });
+  txt('II. ĐÚNG – SAI (6 câu)', 470, 430, F('bold', 14.5));
+  for (let kk = 0; kk < 6; kk++) {
+    const xs = T.P2_X[kk % 3], ys = T.P2_Y[kk < 3 ? 0 : 1];
+    txt(`Câu ${kk + 1}`, xs[0] - 39, ys[0] - 45, F('bold', 14.5));
+    txt('Đ', xs[0], ys[0] - 22, F('bold', 12.5), 'center'); txt('S', xs[1], ys[0] - 22, F('bold', 12.5), 'center');
+    ys.forEach((y, j) => { txt('abcd'[j] + ')', xs[0] - 25, y + 5, F('', 13), 'center'); xs.forEach(x => bub(x, y, 11.25)); });
+  }
+  const y0 = T.P3_Y[0];
+  txt('III. TRẢ LỜI NGẮN (6 câu, tối đa 4 ký tự: viết vào ô rồi tô từng cột)', 86, 800, F('bold', 14.5));
+  T.P3_X0.forEach((x0, kk) => {
+    txt(`Câu ${kk + 1}`, x0 + 1, y0 - 70, F('bold', 14.5));
+    boxes(x0 - 13.4, y0 - 63.2, 4, 27.25, 31);
+    g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - 5, y0 - 17.2); g.lineTo(x0 + 5, y0 - 17.2); g.stroke();
+    for (let c = 1; c < 4; c++) { const x = x0 + c * T.P3_DX; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 1, y0 - 19.2); g.lineTo(x - 1.5, y0 - 11.2); g.stroke(); }
+    T.P3_Y.forEach((y, o) => { if (o) txt(String(o - 1), x0 - 24, y + 4.5, F('', 11.5), 'center'); for (let c = 0; c < 4; c++) bub(x0 + c * T.P3_DX, y, 11.25); });
+  });
+  txt('Phiếu chấm bằng camera: giữ phiếu phẳng, đủ sáng, thấy rõ 4 ô vuông đen ở góc.', 86, 1200, F('', 12.5));
+  g.restore();
+}
+async function omrPrintPdfD() {   // A4 ngang, 2 phiếu A5 dọc, cắt đôi theo đường giữa
+  try {
+    if (!window.jspdf) await loadScript(JSPDF_SRC);
+    const dpi = 220, pw = Math.round(297 / 25.4 * dpi), ph = Math.round(210 / 25.4 * dpi);
+    const k = Math.min(pw / 2 / OMR_TD.W, ph / OMR_TD.H), sw = OMR_TD.W * k, sh = OMR_TD.H * k;
+    const c = whiteCanvas(pw, ph), g = c.getContext('2d');
+    const title = `${baiTitle()}${cfg.rep.lop ? ' · Lớp ' + cfg.rep.lop : ''}`;
+    [0, 1].forEach(i => { g.save(); g.translate(i * pw / 2 + (pw / 2 - sw) / 2, (ph - sh) / 2); omrDrawSheetD(g, k, title); g.restore(); });
+    g.strokeStyle = '#9aa0aa'; g.lineWidth = 2; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(pw / 2, 0); g.lineTo(pw / 2, ph); g.stroke(); g.setLineDash([]);
+    g.save(); g.translate(pw / 2 - 8, 60); g.rotate(-Math.PI / 2); g.fillStyle = '#9aa0aa'; g.font = `${Math.round(11 * dpi / 72)}px Arial, sans-serif`; g.textAlign = 'right'; g.fillText('✂ cắt ở đây', 0, 0); g.restore();
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true });
+    pdf.addImage(c, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+    await saveFile('phieu-doc-A5-20-6-6.pdf', pdf.output('blob'), 'Đã lưu phiếu dọc để in: A4 ngang, cắt đôi thành 2 phiếu A5');
+  } catch (e) { toast(e.message || 'Không tạo được phiếu'); }
 }
 async function omrPrintPdf() {
   try {
@@ -4946,9 +5049,9 @@ function renderTiles() {
   set('Cls', cfg.curClass ? `Lớp ${cfg.curClass} · ${R.length ? R.length + ' em' : 'chưa có DS'} · ${nTe} bài` : nCl ? `${nCl} lớp · chưa chọn lớp` : 'Danh sách, sổ điểm, tiến bộ', R.length ? 'ok' : '');
   const n = sheets.length, done = sheets.filter(x => x.status === 'done').length, err = sheets.filter(x => x.status === 'error').length;
   set('Sh', n ? `${n} phiếu · đã chấm ${done}${err ? ` · ${err} lỗi` : ''}` : 'Chưa có phiếu', n ? (done === n ? 'ok' : 'warn') : '');
-  set('Ai', cfg.reader === 'omr' ? 'Đang dùng máy chấm · AI để dự phòng' : cfg.reader === 'auto' && engineReady() ? 'Đọc phiếu dọc và mẫu khác' : engineProbe ? 'Đang kết nối…' : engineReady()
+  set('Ai', omrOnly() ? 'Đang dùng máy chấm · AI để dự phòng' : cfg.reader === 'auto' && engineReady() ? 'Đọc phiếu dọc và mẫu khác' : engineProbe ? 'Đang kết nối…' : engineReady()
     ? (engine() === 'claude' ? `Claude · ${cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn'}` : `Gemini · ${cfg.gKeys.length} key${cfg.gNoThink !== false ? ' · tắt suy nghĩ' : ''}`)
-    : (engine() === 'gemini' ? 'Chưa nhập key Gemini' : 'Chưa sẵn sàng'), cfg.reader === 'omr' || engineReady() ? 'ok' : 'warn');
+    : (engine() === 'gemini' ? 'Chưa nhập key Gemini' : 'Chưa sẵn sàng'), omrOnly() || engineReady() ? 'ok' : 'warn');
   set('Gs', inClaude ? (mcpCap ? 'Lưu bảng điểm qua Google Drive' : 'Dùng trên bản Vercel') : gasOK() ? 'Đã nhập URL kết nối' : 'Chưa kết nối', inClaude ? (mcpCap ? 'ok' : '') : gasOK() ? 'ok' : '');
   const G = graded();
   set('Sync', SY.on ? `${SY.code} · ${syncDevCount()} máy${SY.err ? ' · lỗi' : ''}` : 'Chưa bật · nhiều máy cùng chấm', SY.on ? (SY.err ? 'warn' : 'ok') : '');
@@ -5122,9 +5225,10 @@ $('#camBtn').addEventListener('click', openScanner);
 $('#readerSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-reader]'); if (!b || cfg.reader === b.dataset.reader) return;
   cfg.reader = b.dataset.reader; saveCfg(); renderEngine(); renderFmt(); renderAll();
-  toast(cfg.reader === 'omr' ? 'Đã chọn phiếu ngang: máy chấm, quét là có điểm' : cfg.reader === 'auto' ? 'Đã chọn cả hai loại: phiếu ngang máy chấm, phiếu dọc AI đọc' : 'Đã chọn phiếu dọc A5: AI đọc phiếu');
+  toast({ omr: 'Đã chọn phiếu ngang: máy chấm, quét là có điểm', omrd: 'Đã chọn phiếu dọc: máy chấm, quét là có điểm', auto: 'Tự nhận: máy đọc phiếu ngang và phiếu dọc, mẫu khác chuyển AI', ai: 'Đã chọn phiếu AI: AI đọc phiếu' }[cfg.reader]);
 });
 $('#omrPrint').addEventListener('click', omrPrintPdf);
+$('#omrdPrint').addEventListener('click', omrPrintPdfD);
 $('#aiPrint').addEventListener('click', () => {
   const bin = atob($('#pdfPhieuDoc').textContent.trim()), u8 = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -7298,7 +7402,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 applyTheme();
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1759';
+var APP_VER = '2026.12.01-1818';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
