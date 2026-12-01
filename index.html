@@ -96,7 +96,7 @@ main{display:grid;gap:14px}
 .fmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .field{display:grid;gap:5px;min-width:0}
 .field>span{font-size:13px;font-weight:500;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-input[type=text],input[type=number],input[type=password],input[type=date],textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--ink)}
+input[type=text],input[type=search],input[type=number],input[type=password],input[type=date],textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--ink)}
 textarea{resize:vertical;font-family:var(--f-mono);font-size:15px;letter-spacing:.06em;line-height:1.45}
 input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
 .hint{margin:0;font-size:13px;color:var(--muted)}
@@ -678,6 +678,63 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .v2row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .v2row .vq.lab{min-width:70px}
 .void .hint{margin:0}
+
+/* — Thông tin lớp, kiểm tra danh sách, so sánh, nhận xét quá trình — */
+.gtabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.chead{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line-strong);border-left:4px solid var(--tn-teal);border-radius:10px;background:var(--surface)}
+.chead-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chead-top>div{flex:1;min-width:160px}
+.chead-top b{font:700 18px/1.25 var(--f-display)}
+.chead-top small{color:var(--muted);font-size:13px}
+.chead-top .btn{margin-left:auto;min-height:40px;padding:0 12px;font-size:13.5px}
+.chead .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chead .note-t{font-size:13.5px;color:var(--ink);white-space:pre-wrap}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.arm{background:var(--bad);color:#fff}
+.chk{display:grid;gap:6px;padding:12px 14px;border-radius:10px;background:var(--sunken)}
+.chk h5{margin:0;font-size:14px;font-weight:700}
+.chk ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+.chk li .btn{min-height:36px;padding:0 10px;font-size:13px;margin-left:6px}
+.chk .okline{font-size:14px;color:var(--ok)}
+.gfind{display:grid;gap:8px}
+.gfind-res{display:grid;gap:6px}
+.cmp-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.cmp-t th,.cmp-t td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cmp-t th:first-child,.cmp-t td:first-child{text-align:left;white-space:normal;min-width:120px}
+.cmp-t th{font-size:12px;color:var(--muted);font-weight:600}
+.cmp-t tr.cur td{background:var(--accent-soft)}
+.cmp-t .up{color:var(--ok);font-weight:700}
+.cmp-t .dn{color:var(--bad);font-weight:700}
+.dist{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;min-width:120px;background:var(--surface)}
+.dist i{display:block;height:100%}
+.dist i:nth-child(1){background:var(--bad)}
+.dist i:nth-child(2){background:color-mix(in srgb,var(--bad) 45%,var(--surface))}
+.dist i:nth-child(3){background:var(--line-strong)}
+.dist i:nth-child(4){background:color-mix(in srgb,var(--ok) 50%,var(--surface))}
+.dist i:nth-child(5){background:var(--ok)}
+.dist-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.dist-leg span{display:inline-flex;align-items:center;gap:5px}
+.dist-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.cmp-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cmp-sum div{padding:10px;border-radius:10px;background:var(--sunken);text-align:center}
+.cmp-sum b{display:block;font:700 20px var(--f-display)}
+.cmp-sum small{font-size:12.5px;color:var(--muted)}
+.cmp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cmp-list{display:grid;gap:4px;font-size:14px}
+.cmp-list div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.crow:last-of-type{border-bottom:0}
+.crow.cur{background:var(--accent-soft);margin:0 -8px;padding:10px 8px;border-radius:8px}
+.crow .nm b{font-weight:700;font-size:15px}
+.crow .nm small{display:block;color:var(--muted);font-size:12.5px}
+.crow .av{text-align:right;font:700 20px/1.1 var(--f-display)}
+.crow .av small{display:block;font:600 12.5px var(--f-body)}
+.crow .av .up{color:var(--ok)}.crow .av .dn{color:var(--bad)}
+.crow .mt{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.crow .dist{grid-column:1/-1;min-width:0}
+.nxqt textarea{min-height:190px;font:400 15.5px/1.6 var(--f-body);letter-spacing:0}
+.nxqt .meta{font-size:12.5px;color:var(--muted)}
+@media (max-width:400px){.chead .grid2,.cmp-two{grid-template-columns:1fr}}
 </style>
 
 <header class="wrap top">
@@ -804,11 +861,13 @@ a.btn.primary-soft{color:var(--accent-ink)}
         <button class="btn primary-soft" id="clsNewOk" type="button">Tạo lớp</button>
       </div>
       <div id="clsCards" class="gdyn"></div>
+      <div id="clsHead" class="gdyn" hidden></div>
       <div class="seg gtabs" role="tablist" id="gTabs" aria-label="Quản lý lớp" hidden>
         <button type="button" role="tab" data-gtab="hs">Học sinh</button>
-        <button type="button" role="tab" data-gtab="bai">Bài kiểm tra</button>
+        <button type="button" role="tab" data-gtab="bai">Bài KT</button>
         <button type="button" role="tab" data-gtab="so">Sổ điểm</button>
         <button type="button" role="tab" data-gtab="tb">Tiến bộ</button>
+        <button type="button" role="tab" data-gtab="ss">So sánh</button>
       </div>
       <div id="gt_hs" class="stack" hidden>
       <div class="import" id="rosActions" hidden>
@@ -829,6 +888,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
       <div id="gt_bai" class="stack gdyn" hidden></div>
       <div id="gt_so" class="stack gdyn" hidden></div>
       <div id="gt_tb" class="stack gdyn" hidden></div>
+      <div id="gt_ss" class="stack gdyn" hidden></div>
       <p class="hint" id="gbStore"></p>
       <input type="file" id="gbIn" accept=".json,application/json" hidden>
       <datalist id="gbLops"></datalist>
@@ -1718,7 +1778,7 @@ function gbClassIn(d) {
   const lt = cfg.clsTs[d.lop] || 0, ts = +d.ts || 0; if (ts <= lt) return false;
   cfg.clsTs[d.lop] = ts;
   if (d.del) { if (cfg.classes[d.lop]) { delete cfg.classes[d.lop]; if (cfg.curClass === d.lop) cfg.curClass = ''; } }
-  else cfg.classes[d.lop] = Array.isArray(d.ds) ? d.ds : [];
+  else { cfg.classes[d.lop] = Array.isArray(d.ds) ? d.ds : []; if (d.info) (cfg.clsInfo ||= {})[d.lop] = d.info; if (d.nx) (cfg.nxqt ||= {})[d.lop] = d.nx; }
   saveCfg(); return true;
 }
 function gbClassOut(lop) {
@@ -1726,7 +1786,7 @@ function gbClassOut(lop) {
   cfg.clsTs[lop] = Math.max(Date.now(), (cfg.clsTs[lop] || 0) + 1); saveCfg();
   if (GB.mode !== 'db' || !GB.col) return;
   const ds = cfg.classes[lop], ts = cfg.clsTs[lop];
-  GB.col.doc('L-' + clsId(lop)).set(JSON.parse(JSON.stringify({ lop, ds: ds || [], del: !ds, ts }))).then(() => GB.rts.set(lop, ts)).catch(gbFail);
+  GB.col.doc('L-' + clsId(lop)).set(JSON.parse(JSON.stringify({ lop, ds: ds || [], del: !ds, ts, info: (cfg.clsInfo || {})[lop] || {}, nx: (cfg.nxqt || {})[lop] || {} }))).then(() => GB.rts.set(lop, ts)).catch(gbFail);
 }
 function gbClassesOut() { Object.keys(cfg.classes).forEach(lop => { const r = GB.rts.get(lop); if (r === undefined || (cfg.clsTs[lop] || 0) > r) gbClassOut(lop); }); }
 function gbPut(t) {
@@ -1884,27 +1944,28 @@ function renderClass(force) {
   $('#clsSummary').textContent = lop ? `Lớp ${lop} · ${R.length ? R.length + ' em' : 'chưa có danh sách'} · ${T.length} bài kiểm tra`
     : names.length ? `${names.length} lớp · chọn một lớp để xem học sinh, bài kiểm tra, sổ điểm, tiến bộ` : 'Tạo lớp, nhập danh sách để tự nhận học sinh theo SBD và theo dõi điểm nhiều bài';
   $('#stepClass').classList.toggle('done', R.length > 0);
-  $('#gTabs').hidden = !lop; $('#clsCards').hidden = !!lop; $('#rosActions').hidden = !lop;
+  $('#gTabs').hidden = !lop; $('#clsCards').hidden = !!lop; $('#rosActions').hidden = !lop; $('#clsHead').hidden = !lop;
   document.querySelectorAll('#gTabs [data-gtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.gtab === gTab)));
-  ['hs', 'bai', 'so', 'tb'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
+  ['hs', 'bai', 'so', 'tb', 'ss'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
   $('#gbStore').innerHTML = gbStoreNote();
   if (openPaneId !== 'cls' && !force) return;
   const a = document.activeElement;
   if (!force && a && a.closest && a.closest('#stepClass .gdyn') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // đang gõ, không vẽ lại
   if (!lop) { renderClsCards(names); return; }
-  ({ hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg })[gTab]();
+  renderClsHead();
+  ({ hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp })[gTab]();
 }
 function renderClsCards(names) {
-  $('#clsCards').innerHTML = names.length ? `<div class="clsgrid">${names.map(n => {
+  $('#clsCards').innerHTML = gFindHtml(names) + (names.length ? `<div class="clsgrid">${names.map(n => {
     const T = gbTests(n), st = T.length ? gbStat(T[T.length - 1]) : null;
     return `<button class="clscard" type="button" data-gcls="${esc(n)}"><b>Lớp ${esc(n)}</b><small>${(cfg.classes[n] || []).length} em · ${T.length} bài kiểm tra</small>${st && st.n ? `<small>Bài gần nhất: TB ${f1(st.avg)}</small>` : ''}</button>`;
-  }).join('')}</div>` : '<div class="empty">Chưa có lớp nào. Bấm <b>+ Lớp mới</b>, đặt tên lớp rồi nhập danh sách từ Excel. Hoặc chấm xong một bài, bấm <b>Lưu vào sổ điểm</b>: app tự tạo lớp từ các bài đã chấm.</div>';
+  }).join('')}</div>` : '<div class="empty">Chưa có lớp nào. Bấm <b>+ Lớp mới</b>, đặt tên lớp rồi nhập danh sách từ Excel. Hoặc chấm xong một bài, bấm <b>Lưu vào sổ điểm</b>: app tự tạo lớp từ các bài đã chấm.</div>');
 }
 function renderHs() {
   const lop = cfg.curClass, R = cfg.classes[lop] || [], T = gbTests(lop), ixs = T.map(gbIndex);
   const byS = new Map(); sheets.forEach(s => { if (s.status === 'done' && s.data && s.match && s.match.how !== 'none') byS.set(normSbd(s.data.sbd), s); });
   const anyDone = lop === cfg.curClass && sheets.some(s => s.status === 'done');
-  let h = '';
+  let h = rosChecks(lop);
   if (!R.length) h += '<div class="empty">Lớp chưa có học sinh. Nhập danh sách từ Excel, dán từ Excel, hoặc thêm từng em bên dưới.</div>';
   else {
     h += `<div class="ros"><div class="ros-wrap"><table><thead><tr><th>STT</th><th>SBD</th><th>Họ và tên</th>${anyDone ? '<th>Bài đang chấm</th>' : ''}${T.length ? '<th>TB môn</th>' : ''}<th><span class="sr">Sửa, xóa</span></th></tr></thead><tbody>${R.map((r, i) => {
@@ -2034,6 +2095,7 @@ function renderProg() {
       ${lineChart([{ name: cur.st.ten || 'Học sinh', v: cur.v, c: 'ch1' }, { name: 'TB lớp', v: cls, c: 'chref', ref: true }], labels, W)}
       <details class="howto"><summary>Xem dạng bảng</summary><div class="ros"><div class="ros-wrap"><table><thead><tr><th>Bài</th><th>Loại</th><th>Ngày</th><th>Điểm em</th><th>TB lớp</th></tr></thead><tbody>${T.map((t, j) => `<tr><td>${esc(t.ten)}</td><td>${KIEU[kieuOf(t)].s}</td><td class="mono">${fmtD(t.ngay)}</td><td class="mono">${cur.v[j] == null ? '—' : fmt(cur.v[j])}</td><td class="mono">${f1(cls[j])}</td></tr>`).join('')}</tbody></table></div></div></details></section>`;
   }
+  if (cur) h += nxqtCard(lop, cur, T, cls);
   h += `<section class="card"><h4>Học sinh cần quan tâm <span>${watch.length} em</span></h4>${watch.length ? `<div class="watch">${watch.map(w => `<button class="wrow${w.r.k === gSel ? ' on' : ''}" type="button" data-gstu="${esc(w.r.k)}"><b>${esc(w.r.st.ten)}</b><small${w.sev >= 2 ? ' class="bad-t"' : ''}>${esc(w.why.join(' · '))}</small></button>`).join('')}</div>` : '<p class="hint">Chưa có em nào cần lưu ý: không em nào dưới 5 điểm hoặc giảm mạnh ở bài gần nhất.</p>'}</section>`;
   if (up.length) h += `<section class="card"><h4>Tiến bộ nổi bật <span>tăng từ 1,5 điểm so với bài trước</span></h4><div class="watch">${up.map(u => `<button class="wrow${u.r.k === gSel ? ' on' : ''}" type="button" data-gstu="${esc(u.r.k)}"><b>${esc(u.r.st.ten)}</b><small>tăng ${fmt(u.gain)} điểm</small></button>`).join('')}</div></section>`;
   box.innerHTML = h;
@@ -4904,11 +4966,12 @@ const createClass = () => {
 };
 $('#clsNewOk').addEventListener('click', createClass);
 $('#clsNewName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); createClass(); } });
-$('#clsDel').addEventListener('click', () => {
+$('#clsDel').addEventListener('click', () => delClass());
+function delClass() {
   const lop = cfg.curClass; if (!lop) return; const old = cfg.classes[lop], tests = gbTests(lop);
   delete cfg.classes[lop]; cfg.curClass = ''; gbClassOut(lop); tests.forEach(t => gbDel(t.id)); saveCfg(); rematchAll(true); renderAll();
   toast(`Đã xóa lớp ${lop}${tests.length ? ` và ${tests.length} bài kiểm tra` : ''}`, { label: 'Hoàn tác', fn: () => { if (old) cfg.classes[lop] = old; cfg.curClass = lop; gbClassOut(lop); tests.forEach(t => gbPut(t)); saveCfg(); rematchAll(true); renderAll(); } });
-});
+}
 $('#rosImp').addEventListener('click', () => $('#rosIn').click());
 $('#rosIn').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) importRosterFile(f).finally(() => { e.target.value = ''; }); });
 $('#rosPasteToggle').addEventListener('click', e => {
@@ -6803,8 +6866,288 @@ async function gbRegrade(ids) {
   if (out.length) toast(`Đã tính lại điểm trong sổ: ${out.join(' · ')}`, { label: 'Mở sổ điểm', fn: () => gbGoto(cfg.curClass || (baiCur() && baiCur().lop), 'so') });
 }
 
+
+/* ---------- Lớp: thông tin, đổi tên, kiểm tra danh sách, tìm học sinh ---------- */
+var gInfoEdit = false, gDelArm = 0, gFind = '', gCmpA = '', gCmpB = '', gCmpG = '', gNxSeed = {};
+function clsInfo(lop) { return (cfg.clsInfo || {})[lop] || {}; }
+function guessNam() { const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1; return m >= 8 ? `${y}–${y + 1}` : `${y - 1}–${y}`; }
+function renderClsHead() {
+  const lop = cfg.curClass, box = $('#clsHead'); if (!lop) { box.innerHTML = ''; return; }
+  const I = clsInfo(lop), R = cfg.classes[lop] || [], T = gbTests(lop);
+  const meta = [I.nam, I.mon, `${R.length} em`, `${T.length} bài kiểm tra`].filter(Boolean).join(' · ');
+  if (!gInfoEdit) {
+    box.innerHTML = `<div class="chead"><div class="chead-top"><div><b>Lớp ${esc(lop)}</b><br><small>${esc(meta)}</small></div>
+      <button class="btn" type="button" data-ci="edit">Sửa thông tin lớp</button></div>${I.note ? `<div class="note-t">${esc(I.note)}</div>` : ''}</div>`;
+    return;
+  }
+  const armed = gDelArm > Date.now();
+  box.innerHTML = `<div class="chead"><div class="chead-top"><b>Sửa thông tin lớp</b></div>
+    <div class="grid2">
+      <label class="field"><span>Tên lớp</span><input type="text" id="ciTen" value="${esc(lop)}" autocomplete="off"></label>
+      <label class="field"><span>Năm học</span><input type="text" id="ciNam" value="${esc(I.nam || guessNam())}" placeholder="2026–2027" autocomplete="off"></label>
+    </div>
+    <div class="grid2">
+      <label class="field"><span>Môn</span><input type="text" id="ciMon" value="${esc(I.mon || 'Toán')}" autocomplete="off"></label>
+      <label class="field"><span>Sĩ số theo danh sách</span><input type="text" value="${R.length} em" disabled></label>
+    </div>
+    <label class="field"><span>Ghi chú (lịch học, phòng, việc cần nhớ…)</span><textarea id="ciNote" rows="2">${esc(I.note || '')}</textarea></label>
+    <div class="btnrow"><button class="btn primary" type="button" data-ci="save">Lưu</button><button class="btn" type="button" data-ci="x">Thôi</button>
+      <button class="btn danger${armed ? ' arm' : ''}" type="button" data-ci="del">${armed ? `Bấm lần nữa để xóa lớp${T.length ? ` và ${T.length} bài` : ''}` : 'Xóa lớp'}</button></div>
+    <p class="hint">Đổi tên lớp thì sổ điểm, bài kiểm tra và nhận xét của lớp đổi theo. Xóa lớp vẫn bấm Hoàn tác được ngay sau đó.</p></div>`;
+}
+async function renameClass(oldN, raw) {
+  const newN = cleanLop(String(raw || '').replace(/^lớp\s+/i, ''));
+  if (!newN || newN === oldN) return true;
+  if (gbClassNames().includes(newN)) { toast(`Đã có lớp ${newN}. Thầy chọn tên khác.`); return false; }
+  if (cfg.classes[oldN]) { cfg.classes[newN] = cfg.classes[oldN]; delete cfg.classes[oldN]; } else cfg.classes[newN] = [];
+  ['clsInfo', 'nxqt'].forEach(f => { if (cfg[f] && cfg[f][oldN]) { cfg[f][newN] = cfg[f][oldN]; delete cfg[f][oldN]; } });
+  (cfg.bais || []).forEach(b => { if (b.lop === oldN) b.lop = newN; });
+  if (cfg.curClass === oldN) cfg.curClass = newN;
+  if (cfg.rep.lop === oldN) cfg.rep.lop = newN;
+  delete gbDraft.tn;
+  saveCfg(); gbClassOut(newN); gbClassOut(oldN);
+  for (const t of gbTests(oldN)) { const nt = JSON.parse(JSON.stringify(t)); nt.lop = newN; await gbPut(nt); }
+  rematchAll(true); renderAll(); renderBai?.();
+  toast(`Đã đổi lớp ${oldN} thành ${newN}`);
+  return true;
+}
+// Kiểm tra danh sách: trùng SBD, thiếu SBD, trùng tên, thiếu Gmail, có điểm mà ngoài danh sách, thiếu điểm bài gần nhất
+function rosIssues(lop) {
+  const R = cfg.classes[lop] || [], T = gbTests(lop), out = [];
+  const bySbd = new Map(); R.forEach(r => { const k = normSbd(r.sbd); if (!k) return; (bySbd.get(k) || bySbd.set(k, []).get(k)).push(r); });
+  const dupS = [...bySbd.values()].filter(a => a.length > 1);
+  if (dupS.length) out.push({ k: 'dups', t: `Trùng SBD: ${dupS.map(a => `${esc(a[0].sbd)} (${a.map(r => esc(r.ten)).join(', ')})`).join('; ')}. Phiếu có SBD này sẽ không tự nhận đúng em.` });
+  const noS = R.filter(r => !normSbd(r.sbd)); if (noS.length) out.push({ k: 'nos', t: `${noS.length} em chưa có SBD: ${noS.slice(0, 5).map(r => esc(r.ten)).join(', ')}${noS.length > 5 ? '…' : ''}` });
+  const byN = new Map(); R.forEach(r => { const k = normName(r.ten); if (k) byN.set(k, (byN.get(k) || 0) + 1); });
+  const dupN = [...byN.entries()].filter(([, c]) => c > 1).map(([k]) => R.find(r => normName(r.ten) === k).ten);
+  if (dupN.length) out.push({ k: 'dupn', t: `Trùng họ tên: ${dupN.map(esc).join(', ')}. Hai em này cần SBD khác nhau để không lẫn điểm.` });
+  const em = R.filter(r => r.email).length;
+  if (em && em < R.length) out.push({ k: 'mail', t: `${R.length - em} em chưa có Gmail, sẽ không gửi điểm qua mail được: ${R.filter(r => !r.email).slice(0, 4).map(r => esc(r.ten)).join(', ')}${R.length - em > 4 ? '…' : ''}` });
+  const ex = gbStudents(lop, T).filter(x => x.extra && x.ten);
+  if (ex.length) out.push({ k: 'extra', t: `${ex.length} em có điểm trong sổ nhưng chưa có trong danh sách: ${ex.slice(0, 4).map(x => esc(x.ten)).join(', ')}${ex.length > 4 ? '…' : ''}`, fix: `Thêm ${ex.length} em vào danh sách` });
+  const last = T[T.length - 1];
+  if (last && R.length) {
+    const ix = gbIndex(last), miss = R.filter(r => gbGet(ix, r)?.d == null);
+    if (miss.length && miss.length < R.length) out.push({ k: 'miss', t: `${miss.length} em chưa có điểm bài gần nhất (${esc(last.ten)}): ${miss.slice(0, 5).map(r => esc(r.ten)).join(', ')}${miss.length > 5 ? '…' : ''}`, fix: 'Mở sổ điểm' });
+  }
+  return out;
+}
+function rosChecks(lop) {
+  const R = cfg.classes[lop] || []; if (!R.length) return '';
+  const I = rosIssues(lop);
+  if (!I.length) return `<div class="chk"><span class="okline">Danh sách ổn: không trùng SBD, không trùng tên${R.some(r => r.email) ? ', đủ Gmail' : ''}.</span></div>`;
+  return `<div class="chk"><h5>Kiểm tra danh sách · ${I.length} điều cần xem</h5><ul>${I.map(x => `<li>${x.t}${x.fix ? `<button class="btn" type="button" data-fix="${x.k}">${x.fix}</button>` : ''}</li>`).join('')}</ul></div>`;
+}
+function rosFix(k) {
+  const lop = cfg.curClass, R = cfg.classes[lop] || (cfg.classes[lop] = []);
+  if (k === 'extra') {
+    const ex = gbStudents(lop, gbTests(lop)).filter(x => x.extra && x.ten);
+    let n = R.reduce((m, r) => Math.max(m, +r.stt || 0), 0);
+    ex.forEach(x => R.push({ stt: String(++n), sbd: x.sbd || String(n), ten: x.ten }));
+    rosChanged(lop); renderClass(true); toast(`Đã thêm ${ex.length} em vào danh sách lớp ${lop}`);
+  } else if (k === 'miss') { gTab = 'so'; renderClass(true); }
+}
+function gFindHtml(names) {
+  if (!names.length) return '';
+  const q = normName(gFind), qs = normSbd(gFind);
+  let res = '';
+  if (gFind.trim().length >= 2) {
+    const hits = [];
+    names.forEach(lop => {
+      const T = gbTests(lop), ixs = T.map(gbIndex);
+      gbStudents(lop, T).forEach(st => {
+        if (!((q && normName(st.ten).includes(q)) || (qs && normSbd(st.sbd) === qs))) return;
+        const v = T.map((t, j) => gbGet(ixs[j], st)?.d ?? null);
+        hits.push({ lop, st, av: gbAvg(v, T), n: v.filter(x => x != null).length });
+      });
+    });
+    res = `<div class="gfind-res">${hits.slice(0, 20).map(h => `<button class="wrow" type="button" data-gfind="${esc(h.lop)}" data-k="${esc(stKey(h.st))}"><b>${esc(h.st.ten)} · lớp ${esc(h.lop)}</b><small>SBD ${esc(h.st.sbd || '—')} · ${h.n} bài có điểm${h.av != null ? ` · TB môn ${f1(h.av)}` : ''}</small></button>`).join('') || '<p class="hint">Không tìm thấy em nào.</p>'}${hits.length > 20 ? `<p class="hint">Còn ${hits.length - 20} em nữa, gõ thêm để lọc.</p>` : ''}</div>`;
+  }
+  return `<div class="gfind"><label class="field"><span>Tìm học sinh ở mọi lớp (họ tên hoặc SBD)</span><input type="search" id="gFindIn" value="${esc(gFind)}" placeholder="VD: Nguyễn An hoặc 100102" autocomplete="off"></label>${res}</div>`;
+}
+
+/* ---------- So sánh điểm các đợt ---------- */
+function median(a) { const b = a.slice().sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : null; }
+function tStat(t) {
+  const st = gbStat(t), ds = (t.hs || []).map(h => h.d).filter(v => v != null && isFinite(v));
+  return { ...st, med: median(ds), p8: ds.length ? ds.filter(v => v >= 8).length / ds.length : 0 };
+}
+function distBar(bins, n) {
+  if (!n) return '<span class="muted">—</span>';
+  return `<span class="dist" role="img" aria-label="${BINS.map((b, i) => `${b}: ${bins[i]} em`).join(', ')}">${bins.map((c, i) => c ? `<i style="flex:${c}" title="${BINS[i]}: ${c} em"></i>` : '').join('')}</span>`;
+}
+const distLeg = () => `<div class="dist-leg">${BINS.map((b, i) => `<span><i style="background:${['var(--bad)', 'color-mix(in srgb,var(--bad) 45%,var(--surface))', 'var(--line-strong)', 'color-mix(in srgb,var(--ok) 50%,var(--surface))', 'var(--ok)'][i]}"></i>${b}</span>`).join('')}</div>`;
+const r1 = v => Math.round(v * 10) / 10;
+const dlt = (v, dp) => { const q = dp === 1 ? r1(v ?? 0) : r2(v ?? 0); return v == null || Math.abs(q) < 0.05 ? '<span class="muted">0</span>' : q > 0 ? `<span class="up">▲ ${fmt(q)}</span>` : `<span class="dn">▼ ${fmt(-q)}</span>`; };
+function renderCmp() {
+  const lop = cfg.curClass, T = gbTests(lop), box = $('#gt_ss');
+  if (!T.length) { box.innerHTML = '<div class="empty">Lớp chưa có bài kiểm tra nào trong sổ để so sánh.</div>'; return; }
+  let h = '';
+  // 1. các đợt của lớp
+  let prev = null;
+  h += `<section class="card"><h4>Các đợt kiểm tra lớp ${esc(lop)} <span>${T.length} đợt · thang 10</span></h4>${T.map(t => {
+      const S = tStat(t), d = prev && S.avg != null && prev.avg != null ? r1(S.avg) - r1(prev.avg) : null; prev = S.n ? S : prev;
+      return `<div class="crow"><div class="nm"><b>${esc(t.ten)}</b><small>${KIEU[kieuOf(t)].n} · ${fmtDY(t.ngay)} · ${S.n} em</small></div>
+        <div class="av">${f1(S.avg)}<small>${d == null ? '<span class="muted">TB lớp</span>' : dlt(d, 1)}</small></div>
+        ${distBar(S.bins, S.n)}<div class="mt">${S.n ? `Trung vị ${fmt(r2(S.med))} · từ 5 điểm: ${Math.round(S.pass * 100)}% · từ 8 điểm: ${Math.round(S.p8 * 100)}% · cao nhất ${fmt(S.max)}, thấp nhất ${fmt(S.min)}` : 'Chưa có điểm'}</div></div>`;
+    }).join('')}${distLeg()}</section>`;
+  // 2. hai đợt
+  if (T.length >= 2) {
+    if (!T.some(t => t.id === gCmpA)) gCmpA = T[T.length - 2].id;
+    if (!T.some(t => t.id === gCmpB) || gCmpB === gCmpA) gCmpB = T[T.length - 1].id === gCmpA ? T[T.length - 2].id : T[T.length - 1].id;
+    const A = GB.tests.get(gCmpA), B = GB.tests.get(gCmpB), ia = gbIndex(A), ib = gbIndex(B);
+    const rows = gbStudents(lop, [A, B]).map(st => ({ st, a: gbGet(ia, st)?.d ?? null, b: gbGet(ib, st)?.d ?? null })).filter(r => r.a != null && r.b != null).map(r => ({ ...r, d: r2(r.b - r.a) }));
+    const up = rows.filter(r => r.d >= 0.5), dn = rows.filter(r => r.d <= -0.5), eq = rows.length - up.length - dn.length;
+    const opt = sel => T.map(t => `<option value="${esc(t.id)}"${t.id === sel ? ' selected' : ''}>${esc(t.ten)} · ${fmtD(t.ngay)}</option>`).join('');
+    const sa = tStat(A), sb = tStat(B);
+    const list = (L, cls) => L.length ? `<div class="cmp-list">${L.slice(0, 6).map(r => `<div><span>${esc(r.st.ten)}</span><span>${fmt(r.a)} → <b class="${cls}">${fmt(r.b)}</b></span></div>`).join('')}</div>` : '<p class="hint">Không có em nào.</p>';
+    h += `<section class="card"><h4>So sánh hai đợt <span>${rows.length} em có điểm cả hai đợt</span></h4>
+      <div class="cmp-two"><label class="field"><span>Đợt trước</span><select id="cmpA">${opt(gCmpA)}</select></label><label class="field"><span>Đợt sau</span><select id="cmpB">${opt(gCmpB)}</select></label></div>
+      <p>TB lớp: <b>${f1(sa.avg)}</b> → <b>${f1(sb.avg)}</b> ${sa.avg != null && sb.avg != null ? dlt(r1(sb.avg) - r1(sa.avg), 1) : ''} · tỉ lệ ≥ 5: ${Math.round(sa.pass * 100)}% → ${Math.round(sb.pass * 100)}%</p>
+      <div class="cmp-sum"><div><b style="color:var(--ok)">${up.length}</b><small>em tăng từ 0,5 điểm</small></div><div><b>${eq}</b><small>em giữ mức</small></div><div><b style="color:var(--bad)">${dn.length}</b><small>em giảm từ 0,5 điểm</small></div></div>
+      <div class="cmp-two"><div><h5 style="margin:4px 0 6px">Tăng nhiều nhất</h5>${list(up.sort((x, y) => y.d - x.d), 'up')}</div><div><h5 style="margin:4px 0 6px">Giảm nhiều nhất</h5>${list(dn.sort((x, y) => x.d - y.d), 'dn')}</div></div>
+      <details class="howto"><summary>Bảng từng em (${rows.length})</summary><div class="ros"><div class="ros-wrap"><table class="cmp-t"><thead><tr><th>Họ và tên</th><th>Đợt trước</th><th>Đợt sau</th><th>Thay đổi</th></tr></thead><tbody>${rows.sort((x, y) => y.d - x.d).map(r => `<tr><td>${esc(r.st.ten)}</td><td>${fmt(r.a)}</td><td>${fmt(r.b)}</td><td>${dlt(r.d)}</td></tr>`).join('')}</tbody></table></div></div></details></section>`;
+  }
+  // 3. các lớp cùng bài
+  const groups = new Map();
+  [...GB.tests.values()].forEach(t => { const k = normT(t.ten); if (!k) return; (groups.get(k) || groups.set(k, []).get(k)).push(t); });
+  const mine = T.filter(t => (groups.get(normT(t.ten)) || []).some(x => x.lop !== lop));
+  if (mine.length) {
+    if (!mine.some(t => normT(t.ten) === gCmpG)) gCmpG = normT(mine[mine.length - 1].ten);
+    const G = (groups.get(gCmpG) || []).slice().sort((a, b) => a.lop.localeCompare(b.lop, 'vi', { numeric: true }));
+    const best = Math.max(...G.map(t => gbStat(t).avg ?? -1));
+    h += `<section class="card"><h4>So sánh giữa các lớp cùng bài <span>${G.length} lớp</span></h4>
+      ${mine.length > 1 ? `<label class="field"><span>Bài</span><select id="cmpG">${[...new Set(mine.map(t => normT(t.ten)))].map(k => { const t = mine.find(x => normT(x.ten) === k); return `<option value="${esc(k)}"${k === gCmpG ? ' selected' : ''}>${esc(t.ten)}</option>`; }).join('')}</select></label>` : `<p class="hint">Bài <b>${esc(G[0]?.ten || '')}</b></p>`}
+      ${G.map(t => { const S = tStat(t);
+        return `<div class="crow${t.lop === lop ? ' cur' : ''}"><div class="nm"><b>Lớp ${esc(t.lop)}</b><small>${fmtDY(t.ngay)} · ${S.n} em${S.avg === best && G.length > 1 ? ' · cao nhất' : ''}${t.lop === lop ? ' · lớp đang xem' : ''}</small></div>
+          <div class="av">${f1(S.avg)}<small class="muted">TB</small></div>${distBar(S.bins, S.n)}
+          <div class="mt">${S.n ? `Trung vị ${fmt(r2(S.med))} · từ 5 điểm: ${Math.round(S.pass * 100)}% · từ 8 điểm: ${Math.round(S.p8 * 100)}%` : 'Chưa có điểm'}</div></div>`; }).join('')}${distLeg()}</section>`;
+  } else h += `<p class="hint">So sánh giữa các lớp hiện ra khi lớp khác có bài cùng tên (ví dụ bài nhân bản cho nhiều lớp ở mục Bài kiểm tra).</p>`;
+  box.innerHTML = h;
+}
+
+/* ---------- Nhận xét quá trình từng em ---------- */
+function hashS(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function nxPick(arr, seed) { return arr[seed % arr.length]; }
+function nxqtAuto(st, v, T, cls, seed) {
+  const pts = v.map((d, j) => ({ d, j })).filter(o => o.d != null);
+  const ten = String(st.ten || '').trim().split(/\s+/).pop() || 'Em';
+  if (!pts.length) return `${ten} chưa có điểm bài nào trong sổ.`;
+  const av = gbAvg(v, T), n = pts.length, first = pts[0], last = pts[n - 1], prev = pts[n - 2];
+  const mean = pts.reduce((s, o) => s + o.d, 0) / n, sd = Math.sqrt(pts.reduce((s, o) => s + (o.d - mean) ** 2, 0) / n);
+  let slope = 0; if (n >= 3) { const mx = pts.reduce((s, o, i) => s + i, 0) / n; let a = 0, b = 0; pts.forEach((o, i) => { a += (i - mx) * (o.d - mean); b += (i - mx) ** 2; }); slope = b ? a / b : 0; }
+  const gap = pts.filter(o => cls[o.j] != null).map(o => o.d - cls[o.j]), rel = gap.length ? gap.reduce((s, x) => s + x, 0) / gap.length : 0;
+  const hi = pts.reduce((m, o) => o.d > m.d ? o : m), lo = pts.reduce((m, o) => o.d < m.d ? o : m);
+  const S = [], r = k => (seed + k * 7) >>> 0, A = fmt(r2(av ?? mean));
+  // mức học
+  if ((av ?? mean) >= 8) S.push(nxPick([`${ten} học chắc, điểm trung bình môn đạt ${A}.`, `${ten} nắm bài tốt, trung bình môn ${A}.`, `Kết quả của ${ten} ở mức tốt, trung bình môn ${A}.`], r(1)));
+  else if ((av ?? mean) >= 6.5) S.push(nxPick([`${ten} nắm được phần lớn kiến thức, trung bình môn ${A}.`, `${ten} học khá, trung bình môn ${A}.`, `Kết quả của ${ten} ở mức khá, trung bình môn ${A}.`], r(1)));
+  else if ((av ?? mean) >= 5) S.push(nxPick([`${ten} đạt yêu cầu, trung bình môn ${A}.`, `Kết quả của ${ten} ở mức trung bình, trung bình môn ${A}.`, `${ten} theo kịp chương trình ở mức cơ bản, trung bình môn ${A}.`], r(1)));
+  else S.push(nxPick([`Kết quả của ${ten} chưa đạt, trung bình môn ${A}.`, `${ten} còn hổng kiến thức cơ bản, trung bình môn mới ${A}.`], r(1)));
+  // diễn biến qua các bài
+  if (n >= 3 && slope >= 0.25) S.push(`Điểm đi lên qua ${n} bài, từ ${fmt(first.d)} ở bài đầu lên ${fmt(last.d)} ở bài gần nhất.`);
+  else if (n >= 3 && slope <= -0.25) S.push(`Điểm có chiều đi xuống, từ ${fmt(first.d)} ở bài đầu còn ${fmt(last.d)} ở bài gần nhất.`);
+  else if (n >= 3 && sd >= 1.5) S.push(`Điểm còn lên xuống thất thường: cao nhất ${fmt(hi.d)} (${T[hi.j].ten}), thấp nhất ${fmt(lo.d)} (${T[lo.j].ten}).`);
+  else if (n >= 3) S.push(nxPick([`Điểm khá đều, dao động từ ${fmt(lo.d)} đến ${fmt(hi.d)}.`, `Qua ${n} bài, điểm giữ ổn định trong khoảng ${fmt(lo.d)} đến ${fmt(hi.d)}.`], r(2)));
+  else if (n === 2) S.push(last.d - first.d >= 0.5 ? `Bài sau tăng ${fmt(r2(last.d - first.d))} điểm so với bài trước.` : first.d - last.d >= 0.5 ? `Bài sau giảm ${fmt(r2(first.d - last.d))} điểm so với bài trước.` : 'Hai bài gần như ngang nhau.');
+  // so với lớp
+  if (gap.length >= 2 && rel >= 1) S.push(`${ten} thường cao hơn trung bình lớp khoảng ${fmt(Math.round(rel * 10) / 10)} điểm.`);
+  else if (gap.length >= 2 && rel <= -1) S.push(`${ten} thường thấp hơn trung bình lớp khoảng ${fmt(Math.round(-rel * 10) / 10)} điểm.`);
+  // bài gần nhất
+  if (prev && last.d - prev.d >= 1.5) S.push(`Bài gần nhất (${T[last.j].ten}) tiến bộ rõ, tăng ${fmt(r2(last.d - prev.d))} điểm.`);
+  else if (prev && prev.d - last.d >= 1.5) S.push(`Bài gần nhất (${T[last.j].ten}) giảm ${fmt(r2(prev.d - last.d))} điểm so với bài trước.`);
+  // bài GK, CK
+  const gk = pts.filter(o => kieuOf(T[o.j]) !== 'tx');
+  if (gk.length && n >= 2) { const o = gk[gk.length - 1], tx = pts.filter(p => kieuOf(T[p.j]) === 'tx'); const txa = tx.length ? tx.reduce((s, p) => s + p.d, 0) / tx.length : null;
+    if (txa != null && o.d - txa >= 1) S.push(`Bài ${KIEU[kieuOf(T[o.j])].n.toLowerCase()} làm tốt hơn các bài thường xuyên.`);
+    else if (txa != null && txa - o.d >= 1) S.push(`Bài ${KIEU[kieuOf(T[o.j])].n.toLowerCase()} thấp hơn các bài thường xuyên, ${ten} cần ôn tổng hợp kỹ hơn trước kì kiểm tra.`); }
+  const miss = v.map((d, j) => ({ d, j })).filter(o => o.d == null);
+  if (miss.length) S.push(`Còn thiếu ${miss.length} bài chưa có điểm (${miss.slice(0, 2).map(o => T[o.j].ten).join(', ')}${miss.length > 2 ? '…' : ''}).`);
+  // hướng tiếp theo
+  const lv = av ?? mean;
+  if (n >= 3 && slope <= -0.25) S.push(nxPick([`${ten} cần xem lại các bài gần đây, hỏi thầy những chỗ chưa hiểu để lấy lại phong độ.`, `${ten} nên làm lại các câu sai ở hai bài gần nhất và ôn bài đều hơn mỗi tuần.`], r(3)));
+  else if (n >= 3 && sd >= 1.5) S.push(nxPick([`${ten} cần làm bài cẩn thận và đều tay hơn, đọc kỹ đề, soát lại trước khi nộp.`, `Để điểm ổn định, ${ten} nên ôn bài trước mỗi buổi kiểm tra thay vì dồn vào phút cuối.`], r(3)));
+  else if (lv >= 8) S.push(nxPick([`${ten} nên thử thêm bài vận dụng cao để tiến xa hơn.`, `${ten} giữ cách học hiện tại và luyện thêm câu vận dụng để giữ phong độ.`], r(3)));
+  else if (lv >= 6.5) S.push(nxPick([`${ten} cần chắc thêm phần vận dụng để lên mức tốt.`, `${ten} nên luyện thêm câu Đúng/Sai và trả lời ngắn, đây là phần dễ mất điểm.`], r(3)));
+  else if (lv >= 5) S.push(nxPick([`${ten} cần nắm vững công thức và dạng bài cơ bản, làm đủ bài tập về nhà.`, `${ten} nên làm lại các câu sai trong từng bài, ghi lại lỗi hay gặp để tránh lần sau.`], r(3)));
+  else S.push(nxPick([`${ten} cần ôn lại phần cơ bản, làm bài tập về nhà đầy đủ và hỏi thầy ngay khi chưa hiểu.`, `Thầy mong ${ten} dành thêm thời gian luyện bài cơ bản mỗi tuần, có chỗ chưa hiểu thì hỏi ngay trên lớp.`], r(3)));
+  if (n >= 3 && slope >= 0.25 && lv < 8) S.push(`${ten} giữ nhịp ôn bài như thời gian qua.`);
+  return S.join(' ');
+}
+function nxqtGet(lop, st, v, T, cls) {
+  const k = stKey(st), saved = ((cfg.nxqt || {})[lop] || {})[k];
+  if (saved && saved.t) return { t: saved.t, hand: true, at: saved.at };
+  const seed = hashS(k) + (gNxSeed[k] || 0);
+  return { t: nxqtAuto(st, v, T, cls, seed), hand: false };
+}
+function nxqtCard(lop, cur, T, cls) {
+  const N = nxqtGet(lop, cur.st, cur.v, T, cls);
+  return `<section class="card nxqt"><h4>Nhận xét quá trình <span>${esc(cur.st.ten)}</span></h4>
+    <textarea id="nxqtTa" data-k="${esc(cur.k)}" aria-label="Nhận xét quá trình">${esc(N.t)}</textarea>
+    <p class="meta">${N.hand ? `Thầy đã sửa tay${N.at ? ' · ' + fmtDY(new Date(N.at).toISOString().slice(0, 10)) : ''}. Bấm Viết lại để app soạn lại từ điểm.` : `App soạn từ ${cur.v.filter(x => x != null).length} bài trong sổ. Thầy sửa trực tiếp trong ô, app tự lưu.`}</p>
+    <div class="btnrow"><button class="btn" type="button" data-nx="copy">Chép nhận xét</button><button class="btn" type="button" data-nx="regen">Viết lại</button><button class="btn" type="button" data-nx="all">Chép nhận xét cả lớp</button><button class="btn" type="button" data-nx="xlsx">Xuất nhận xét cả lớp (Excel)</button></div></section>`;
+}
+function nxqtAll(lop) {
+  const T = gbTests(lop), S = gbStudents(lop, T), ixs = T.map(gbIndex), cls = T.map(t => { const a = gbStat(t).avg; return a == null ? null : r2(a); });
+  return S.map(st => { const v = T.map((t, j) => gbGet(ixs[j], st)?.d ?? null); return { st, av: gbAvg(v, T), t: nxqtGet(lop, st, v, T, cls).t }; });
+}
+async function nxqtXlsx(lop) {
+  if (!window.XLSX) await loadScript(XLSX_SRC);
+  const L = nxqtAll(lop), rows = [['STT', 'SBD', 'Họ và tên', 'TB môn', 'Nhận xét quá trình']];
+  L.forEach(x => rows.push([x.st.stt || '', x.st.sbd || '', x.st.ten || '', x.av == null ? '' : x.av, x.t]));
+  const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 5 }, { wch: 10 }, { wch: 26 }, { wch: 8 }, { wch: 100 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nhận xét');
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  await saveFile(`nhan-xet-qua-trinh-lop-${lop}.xlsx`, new Blob([buf], { type: XL_MIME }), `Đã xuất nhận xét ${L.length} em lớp ${lop}`);
+}
+var nxSaveT = 0;
+$('#stepClass').addEventListener('input', e => {
+  if (e.target.id === 'gFindIn') { gFind = e.target.value; const pos = e.target.selectionStart; renderClsCards(gbClassNames()); const el = $('#gFindIn'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (er) {} } return; }
+  if (e.target.id === 'nxqtTa') {
+    const lop = cfg.curClass, k = e.target.dataset.k; cfg.nxqt ||= {}; (cfg.nxqt[lop] ||= {})[k] = { t: e.target.value, at: Date.now() };
+    if (!e.target.value.trim()) delete cfg.nxqt[lop][k];
+    clearTimeout(nxSaveT); nxSaveT = setTimeout(() => { saveCfg(); gbClassOut(lop); }, 800);
+  }
+});
+$('#stepClass').addEventListener('change', e => {
+  if (e.target.id === 'cmpA') { gCmpA = e.target.value; renderClass(true); }
+  else if (e.target.id === 'cmpB') { gCmpB = e.target.value; renderClass(true); }
+  else if (e.target.id === 'cmpG') { gCmpG = e.target.value; renderClass(true); }
+});
+$('#stepClass').addEventListener('click', async e => {
+  const ci = e.target.closest('[data-ci]');
+  if (ci) {
+    const lop = cfg.curClass, a = ci.dataset.ci;
+    if (a === 'edit') { gInfoEdit = true; gDelArm = 0; renderClass(true); $('#ciTen')?.focus(); }
+    else if (a === 'x') { gInfoEdit = false; renderClass(true); }
+    else if (a === 'save') {
+      const info = { nam: $('#ciNam').value.trim(), mon: $('#ciMon').value.trim(), note: $('#ciNote').value.trim() };
+      const nn = $('#ciTen').value;
+      (cfg.clsInfo ||= {})[lop] = info; saveCfg();
+      if (!(await renameClass(lop, nn))) return;
+      gbClassOut(cfg.curClass); gInfoEdit = false; renderClass(true); if (cleanLop(nn) === lop) toast(`Đã lưu thông tin lớp ${lop}`);
+    } else if (a === 'del') {
+      if (gDelArm > Date.now()) { gDelArm = 0; gInfoEdit = false; delClass(); }
+      else { gDelArm = Date.now() + 4000; renderClass(true); setTimeout(() => { if (gDelArm && gDelArm <= Date.now()) { gDelArm = 0; renderClass(true); } }, 4100); }
+    }
+    return;
+  }
+  const fx = e.target.closest('[data-fix]'); if (fx) { rosFix(fx.dataset.fix); return; }
+  const gf = e.target.closest('[data-gfind]');
+  if (gf) { cfg.curClass = gf.dataset.gfind; if (cfg.classes[cfg.curClass]) cfg.rep.lop = cfg.curClass; gSel = gf.dataset.k; gTab = 'tb'; saveCfg(); rematchAll(true); renderAll(); return; }
+  const nx = e.target.closest('[data-nx]');
+  if (nx) {
+    const lop = cfg.curClass, a = nx.dataset.nx, ta = $('#nxqtTa');
+    if (a === 'copy' && ta) copyText(ta.value, 'Đã chép nhận xét');
+    else if (a === 'regen' && ta) { const k = ta.dataset.k; const old = ((cfg.nxqt || {})[lop] || {})[k]; if (cfg.nxqt?.[lop]) delete cfg.nxqt[lop][k]; gNxSeed[k] = (gNxSeed[k] || 0) + 1; saveCfg(); gbClassOut(lop); renderClass(true);
+      if (old) toast('Đã soạn lại nhận xét', { label: 'Hoàn tác', fn: () => { (cfg.nxqt ||= {})[lop] ||= {}; cfg.nxqt[lop][k] = old; saveCfg(); gbClassOut(lop); renderClass(true); } }); }
+    else if (a === 'all') { const L = nxqtAll(lop); copyText(L.map(x => `${x.st.stt ? x.st.stt + '. ' : ''}${x.st.ten}: ${x.t}`).join('\n'), `Đã chép nhận xét ${L.length} em`); }
+    else if (a === 'xlsx') nxqtXlsx(lop).catch(err => toast(err?.message || 'Không tạo được file Excel'));
+  }
+});
+
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1516';
+var APP_VER = '2026.12.01-1720';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
