@@ -3834,7 +3834,7 @@ function detectQuad(src, sw, sh, maxSide) {
     if (!sign) sign = Math.sign(z); else if (Math.sign(z) !== sign) return null;
     area += a.x * b.y - b.x * a.y; cross++;
   }
-  if (Math.abs(area) / 2 < 0.18 * N) return null;
+  if (Math.abs(area) / 2 < 0.06 * N) return null;   // phiếu ngang trong ảnh dọc chỉ chiếm ≈ 15–20% khung hình
   return { quad: q.map(c => [c.x / k, c.y / k]), qs: q.map(c => [c.x, c.y]), g, w, h };
 }
 function homography(P, Q) {   // P: điểm đích, Q: điểm nguồn → H với Q ~ H·P
@@ -3921,7 +3921,7 @@ async function openScanner(target) {
   const el = $('#scan'); el.hidden = false; syncLock();
   $('#scanAuto').checked = cfg.scanAuto; $('#scanGrade').checked = cfg.scanGrade;
   $('#scanGrade').closest('label').hidden = scan.target !== 'van' && cfg.reader === 'omr';
-  Object.assign(scan, { light: null, res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false });
+  Object.assign(scan, { light: null, autoLand: true, res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false });
   $('#scanLast').style.visibility = 'hidden'; scanHud(); scanSay('Đang mở camera…');
   try { scan.audio = scan.audio || new (window.AudioContext || window.webkitAudioContext)(); scan.audio.resume?.(); } catch (e) { scan.audio = null; }
   try {
@@ -3967,17 +3967,23 @@ function scanLight(v) {
 function scanGeom() {
   const cv = $('#scanOv'), v = $('#scanVid'), cw = cv.clientWidth, ch = cv.clientHeight, vw = v.videoWidth || 1, vh = v.videoHeight || 1;
   const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
-  const port = ch >= cw, R = 0.705, low = !port && ch < 500;
-  const top = low ? 64 : 132, bot = ch - (low ? 120 : 160), ah = Math.max(120, bot - top), aw = cw - (port ? 28 : 40);
-  let fw, fh;
-  if (port) { fh = ah; fw = fh * R; if (fw > aw) { fw = aw; fh = fw / R; } }
-  else { fh = ah; fw = fh / R; if (fw > aw) { fw = aw; fh = fw * R; } }
-  return { cw, ch, vw, vh, sc, ox, oy, port, F: { x: (cw - fw) / 2, y: top + (ah - fh) / 2, w: fw, h: fh }, map: ([qx, qy]) => [ox + qx * sc, oy + qy * sc] };
+  const land = scanLand(), A = land ? OMR_T.W / OMR_T.H : OMR_T.H / OMR_T.W;   // tỉ lệ rộng/cao của khung
+  const low = cw > ch && ch < 500;
+  const top = low ? 64 : 132, bot = ch - (low ? 120 : 160), ah = Math.max(120, bot - top), aw = cw - (cw > ch ? 40 : 24);
+  let fw = aw, fh = fw / A; if (fh > ah) { fh = ah; fw = fh * A; }
+  return { cw, ch, vw, vh, sc, ox, oy, land, port: !land, F: { x: (cw - fw) / 2, y: top + (ah - fh) / 2, w: fw, h: fh }, map: ([qx, qy]) => [ox + qx * sc, oy + qy * sc] };
+}
+// Khung ngang cho phiếu ngang, khung dọc cho phiếu dọc và bài tự luận; "cả hai loại" thì theo phiếu đang thấy
+function scanLand() {
+  if (scan.target === 'van') return false;
+  if (cfg.reader === 'omr') return true;
+  if (cfg.reader === 'auto') return scan.autoLand !== false;
+  return false;
 }
 function scanGuideText(port) {
   if (scan.target === 'van') return 'Trang bài làm · đặt dọc trong khung';
-  if (cfg.reader === 'omr') return port ? 'Phiếu ngang · xoay dọc cho vừa khung' : 'Phiếu ngang · đặt ngang trong khung';
-  if (cfg.reader === 'auto') return 'Khớp 4 ô vuông đen vào 4 góc khung';
+  if (cfg.reader === 'omr') return 'Phiếu ngang · đặt ngang, khớp 4 góc vào khung';
+  if (cfg.reader === 'auto') return port ? 'Phiếu dọc · khớp 4 góc vào khung' : 'Phiếu ngang · khớp 4 góc vào khung';
   return 'Phiếu dọc A5 · khớp 4 góc vào khung';
 }
 // Đánh giá vị trí phiếu so với khung: cự li, độ nghiêng, bị cắt mép, ánh sáng
@@ -3992,6 +3998,7 @@ function scanEval(r, G, light) {
   const tilt = Math.max(Math.abs(t - bt) / Math.max(t, bt), Math.abs(lf - rr) / Math.max(lf, rr));
   const m = Math.min(G.vw, G.vh) * 0.012, edge = r.quad.some(([x, y]) => x < m || y < m || x > G.vw - m || y > G.vh - m);   // góc sát mép ảnh camera
   const qPort = lf + rr > t + bt, rot = qPort !== G.port;
+  if (cfg.reader === 'auto' && scan.target !== 'van' && aR > 0.15) scan.autoLand = !qPort;
   out.aR = aR; out.tilt = tilt;
   out.dist = edge || aR < 0.3 ? 'bad' : aR < 0.5 || aR > 1.25 ? 'warn' : 'ok';
   out.tiltS = tilt > 0.2 ? 'bad' : tilt > 0.1 ? 'warn' : 'ok';
@@ -4032,9 +4039,10 @@ function drawOverlay(r, q) {
   if (!r) {
     // gợi ý 4 ô vuông đen ở góc phiếu
     if (scan.target !== 'van') {
-      const sq = Math.max(10, Math.min(16, F.w * 0.035)), ins = sq * 0.9;
-      x.fillStyle = 'rgba(255,255,255,.55)';
-      [[F.x + ins, F.y + ins], [F.x + F.w - ins - sq, F.y + ins], [F.x + F.w - ins - sq, F.y + F.h - ins - sq], [F.x + ins, F.y + F.h - ins - sq]].forEach(([px, py]) => x.fillRect(px, py, sq, sq));
+      const long = Math.max(F.w, F.h), sq = Math.max(9, Math.min(16, long * 0.024));
+      const ix = (G.land ? OMR_T.C[0][0] / OMR_T.W : OMR_T.C[0][1] / OMR_T.H) * F.w, iy = (G.land ? OMR_T.C[0][1] / OMR_T.H : OMR_T.C[0][0] / OMR_T.W) * F.h;
+      x.fillStyle = 'rgba(255,255,255,.6)';
+      [[F.x + ix, F.y + iy], [F.x + F.w - ix, F.y + iy], [F.x + F.w - ix, F.y + F.h - iy], [F.x + ix, F.y + F.h - iy]].forEach(([px, py]) => x.fillRect(px - sq / 2, py - sq / 2, sq, sq));
     }
     const txt = scanGuideText(G.port);
     x.font = '600 14px system-ui, sans-serif'; const tw = x.measureText(txt).width + 24;
@@ -4061,8 +4069,9 @@ function scanTick(t) {
   scan.raf = requestAnimationFrame(scanTick);
   const v = $('#scanVid'); if (!v.videoWidth || scan.busy || t - scan.last < 110) return;
   scan.last = t;
-  let r = null; try { r = detectQuad(v, v.videoWidth, v.videoHeight, 480); } catch (e) {}
-  const light = scanLight(v), G = scanGeom();
+  const G = scanGeom(), side = G.land && v.videoHeight > v.videoWidth ? 640 : 480;
+  let r = null; try { r = detectQuad(v, v.videoWidth, v.videoHeight, side); } catch (e) {}
+  const light = scanLight(v);
   if (!r) {
     scan.lost++; scan.stable = 0; scan.prev = null;
     if (scan.lost >= 2) scan.armed = true;   // phiếu được nhấc ra hoặc che khi đổi phiếu
@@ -6795,7 +6804,7 @@ async function gbRegrade(ids) {
 }
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1459';
+var APP_VER = '2026.12.01-1516';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
