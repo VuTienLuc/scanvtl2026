@@ -315,6 +315,18 @@ select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line-s
 .scount{font:700 15px var(--f-mono);background:rgb(0 0 0/.5);padding:7px 12px;border-radius:99px;text-align:center}
 .scan-msg{position:absolute;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));background:rgb(0 0 0/.6);padding:8px 14px;border-radius:12px;font-size:14.5px;text-align:center;width:max-content;max-width:calc(100% - 32px)}
 .scan-msg.ok{background:rgb(17 112 63/.85)}
+.scan-msg.warn{background:rgb(150 98 0/.9)}
+.scan-msg.bad{background:rgb(165 42 32/.9)}
+.scan-q{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(124px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:nowrap;pointer-events:none}
+.scan-q span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:99px;background:rgb(0 0 0/.55);color:rgb(255 255 255/.75);font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid rgb(255 255 255/.18)}
+.scan-q span::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(255 255 255/.4)}
+.scan-q span[data-s="ok"]{color:#fff;border-color:#5fd796}
+.scan-q span[data-s="ok"]::before{background:#5fd796}
+.scan-q span[data-s="warn"]{color:#fff;border-color:#ffd54a}
+.scan-q span[data-s="warn"]::before{background:#ffd54a}
+.scan-q span[data-s="bad"]{color:#fff;border-color:#ff7a6b}
+.scan-q span[data-s="bad"]::before{background:#ff7a6b}
+@media (orientation:landscape) and (max-height:500px){.scan-q{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .scan-bottom{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgb(0 0 0/.65))}
 .scan-last img{width:54px;height:74px;object-fit:cover;object-position:top;border-radius:6px;border:2px solid #fff;display:block}
@@ -1221,6 +1233,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
     <button class="sbtn" id="scanTorch" type="button" aria-pressed="false" style="visibility:hidden">Đèn</button>
   </div>
   <div class="scan-msg" id="scanMsg" aria-live="polite">Đang mở camera…</div>
+  <div class="scan-q" id="scanQ" aria-hidden="true"><span data-q="dist">Cự li</span><span data-q="tilt">Thẳng</span><span data-q="light">Ánh sáng</span><span data-q="still">Giữ yên</span></div>
   <div class="scan-bottom">
     <div class="scan-last"><img id="scanLast" alt="Phiếu vừa quét" style="visibility:hidden"></div>
     <button class="shutter" id="scanShot" type="button" aria-label="Chụp phiếu"></button>
@@ -3908,7 +3921,7 @@ async function openScanner(target) {
   const el = $('#scan'); el.hidden = false; syncLock();
   $('#scanAuto').checked = cfg.scanAuto; $('#scanGrade').checked = cfg.scanGrade;
   $('#scanGrade').closest('label').hidden = scan.target !== 'van' && cfg.reader === 'omr';
-  Object.assign(scan, { res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false });
+  Object.assign(scan, { light: null, res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false });
   $('#scanLast').style.visibility = 'hidden'; scanHud(); scanSay('Đang mở camera…');
   try { scan.audio = scan.audio || new (window.AudioContext || window.webkitAudioContext)(); scan.audio.resume?.(); } catch (e) { scan.audio = null; }
   try {
@@ -3926,7 +3939,8 @@ async function openScanner(target) {
   const caps = scan.track.getCapabilities?.() || {};
   $('#scanTorch').style.visibility = caps.torch ? 'visible' : 'hidden';
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
-  scanSay('Đặt phiếu trong khung, thấy đủ 4 ô vuông đen ở góc');
+  scanSay(scan.target === 'van' ? 'Đặt trang bài làm vào khung' : 'Đặt phiếu vào khung, thấy đủ 4 ô vuông đen ở góc');
+  scanChips({});
   scan.raf = requestAnimationFrame(scanTick);
 }
 function closeScanner() {
@@ -3941,27 +3955,106 @@ function closeScanner() {
   if (scan.n) toast(`Đã quét ${scan.n} phiếu${cfg.scanGrade ? '' : '. Bấm Chấm để AI đọc'}`);
   if (scan.n && !cfg.scanGrade) openPane('sheets');
 }
-function drawOverlay(r) {
-  const cv = $('#scanOv'), v = $('#scanVid'), dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cw = cv.clientWidth, ch = cv.clientHeight;
-  if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
-  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
-  const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+const lightCv = document.createElement('canvas'); lightCv.width = 24; lightCv.height = 24;
+function scanLight(v) {
+  try {
+    const x = lightCv.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    const m = s / 576; scan.light = scan.light == null ? m : scan.light * 0.6 + m * 0.4;
+  } catch (e) {}
+  return scan.light ?? 128;
+}
+function scanGeom() {
+  const cv = $('#scanOv'), v = $('#scanVid'), cw = cv.clientWidth, ch = cv.clientHeight, vw = v.videoWidth || 1, vh = v.videoHeight || 1;
   const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
-  if (!r) {   // khung gợi ý tỉ lệ phiếu A5
-    const gh = ch * 0.68, gw = Math.min(cw * 0.84, gh * 0.69), gx = (cw - gw) / 2, gy = (ch - gh) / 2 + 10;
-    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.setLineDash([]);
-    const L = 26; [[gx, gy, 1, 1], [gx + gw, gy, -1, 1], [gx + gw, gy + gh, -1, -1], [gx, gy + gh, 1, -1]].forEach(([px, py, sx, sy]) => {
-      x.beginPath(); x.moveTo(px, py + sy * L); x.lineTo(px, py); x.lineTo(px + sx * L, py); x.stroke();
-    });
+  const port = ch >= cw, R = 0.705, low = !port && ch < 500;
+  const top = low ? 64 : 132, bot = ch - (low ? 120 : 160), ah = Math.max(120, bot - top), aw = cw - (port ? 28 : 40);
+  let fw, fh;
+  if (port) { fh = ah; fw = fh * R; if (fw > aw) { fw = aw; fh = fw / R; } }
+  else { fh = ah; fw = fh / R; if (fw > aw) { fw = aw; fh = fw * R; } }
+  return { cw, ch, vw, vh, sc, ox, oy, port, F: { x: (cw - fw) / 2, y: top + (ah - fh) / 2, w: fw, h: fh }, map: ([qx, qy]) => [ox + qx * sc, oy + qy * sc] };
+}
+function scanGuideText(port) {
+  if (scan.target === 'van') return 'Trang bài làm · đặt dọc trong khung';
+  if (cfg.reader === 'omr') return port ? 'Phiếu ngang · xoay dọc cho vừa khung' : 'Phiếu ngang · đặt ngang trong khung';
+  if (cfg.reader === 'auto') return 'Khớp 4 ô vuông đen vào 4 góc khung';
+  return 'Phiếu dọc A5 · khớp 4 góc vào khung';
+}
+// Đánh giá vị trí phiếu so với khung: cự li, độ nghiêng, bị cắt mép, ánh sáng
+function scanEval(r, G, light) {
+  const out = { dist: '', tilt: '', light: light >= 75 ? 'ok' : light >= 45 ? 'warn' : 'bad', still: '', block: '', warn: '' };
+  if (out.light === 'bad') out.block = 'Thiếu sáng · bật đèn hoặc ra chỗ sáng hơn';
+  if (!r) return out;
+  const P = r.quad.map(G.map), F = G.F, L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let area = 0; for (let i = 0; i < 4; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4]; area += x1 * y2 - x2 * y1; }
+  const aR = Math.abs(area) / 2 / (F.w * F.h);
+  const t = L(P[0], P[1]), rr = L(P[1], P[2]), bt = L(P[2], P[3]), lf = L(P[3], P[0]);
+  const tilt = Math.max(Math.abs(t - bt) / Math.max(t, bt), Math.abs(lf - rr) / Math.max(lf, rr));
+  const m = Math.min(G.vw, G.vh) * 0.012, edge = r.quad.some(([x, y]) => x < m || y < m || x > G.vw - m || y > G.vh - m);   // góc sát mép ảnh camera
+  const qPort = lf + rr > t + bt, rot = qPort !== G.port;
+  out.aR = aR; out.tilt = tilt;
+  out.dist = edge || aR < 0.3 ? 'bad' : aR < 0.5 || aR > 1.25 ? 'warn' : 'ok';
+  out.tiltS = tilt > 0.2 ? 'bad' : tilt > 0.1 ? 'warn' : 'ok';
+  if (!out.block) {
+    if (edge) out.block = 'Lùi máy ra một chút · để thấy đủ 4 góc phiếu';
+    else if (aR < 0.3) out.block = rot && scan.target !== 'van' ? 'Xoay phiếu cho vừa khung rồi đưa máy lại gần' : 'Đưa máy lại gần · phiếu còn nhỏ trong khung';
+    else if (tilt > 0.2) out.block = 'Giữ máy song song với mặt phiếu';
+  }
+  if (aR > 1.25) out.warn = 'Lùi ra một chút cho phiếu nằm gọn trong khung';
+  else if (aR < 0.5) out.warn = rot && scan.target !== 'van' ? 'Xoay phiếu cho vừa khung để ảnh rõ hơn' : 'Gần thêm chút nữa cho rõ';
+  else if (tilt > 0.1) out.warn = 'Nghiêng máy cho thẳng hơn';
+  else if (out.light === 'warn') out.warn = 'Hơi tối · bật đèn nếu có';
+  return out;
+}
+function scanChips(q) {
+  const set = (k, v) => { const el = $(`#scanQ [data-q="${k}"]`); if (el) el.dataset.s = v || ''; };
+  set('dist', q.dist); set('tilt', q.tiltS || ''); set('light', q.light); set('still', q.still);
+}
+function drawOverlay(r, q) {
+  const cv = $('#scanOv'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const G = scanGeom(), { cw, ch, F } = G;
+  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
+  if (!$('#scanVid').videoWidth) return;
+  q = q || {};
+  const good = r && !q.block && scan.stable >= 2 && scan.armed, warn = r && (q.block || q.warn);
+  const col = good ? '#5fd796' : r ? (q.block ? '#ff7a6b' : '#ffd54a') : '#ffffff';
+  // vùng ngoài khung tối đi
+  x.fillStyle = 'rgba(0,0,0,.38)';
+  x.beginPath(); x.rect(0, 0, cw, ch); x.rect(F.x, F.y, F.w, F.h); x.fill('evenodd');
+  // viền khung mảnh + 4 góc đậm
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.setLineDash([6, 6]); x.strokeRect(F.x, F.y, F.w, F.h); x.setLineDash([]);
+  x.strokeStyle = col; x.lineWidth = 5; x.lineCap = 'round';
+  const Lc = Math.min(34, F.w * 0.12);
+  [[F.x, F.y, 1, 1], [F.x + F.w, F.y, -1, 1], [F.x + F.w, F.y + F.h, -1, -1], [F.x, F.y + F.h, 1, -1]].forEach(([px, py, sx, sy]) => {
+    x.beginPath(); x.moveTo(px, py + sy * Lc); x.lineTo(px, py); x.lineTo(px + sx * Lc, py); x.stroke();
+  });
+  if (!r) {
+    // gợi ý 4 ô vuông đen ở góc phiếu
+    if (scan.target !== 'van') {
+      const sq = Math.max(10, Math.min(16, F.w * 0.035)), ins = sq * 0.9;
+      x.fillStyle = 'rgba(255,255,255,.55)';
+      [[F.x + ins, F.y + ins], [F.x + F.w - ins - sq, F.y + ins], [F.x + F.w - ins - sq, F.y + F.h - ins - sq], [F.x + ins, F.y + F.h - ins - sq]].forEach(([px, py]) => x.fillRect(px, py, sq, sq));
+    }
+    const txt = scanGuideText(G.port);
+    x.font = '600 14px system-ui, sans-serif'; const tw = x.measureText(txt).width + 24;
+    const tx = F.x + (F.w - tw) / 2, ty = F.y + F.h / 2 - 16;
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, 32, 16) : x.rect(tx, ty, tw, 32); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, F.x + F.w / 2, ty + 16);
     return;
   }
-  const pts = r.quad.map(([qx, qy]) => [ox + qx * sc, oy + qy * sc]);
-  const good = scan.stable >= 3 && scan.armed;
-  x.fillStyle = good ? 'rgba(95,215,150,.18)' : 'rgba(255,213,74,.12)';
-  x.strokeStyle = good ? '#5fd796' : '#ffd54a'; x.lineWidth = 4;
+  const pts = r.quad.map(G.map);
+  x.fillStyle = good ? 'rgba(95,215,150,.18)' : q.block ? 'rgba(255,122,107,.14)' : 'rgba(255,213,74,.12)';
+  x.strokeStyle = col; x.lineWidth = 4;
   x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); x.fill(); x.stroke();
-  x.fillStyle = x.strokeStyle; pts.forEach(([px, py]) => { x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill(); });
+  x.fillStyle = col; pts.forEach(([px, py]) => { x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill(); });
+  // tiến trình giữ yên
+  if (scan.armed && !q.block && cfg.scanAuto) {
+    const k = Math.min(1, scan.stable / 4), cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4;
+    x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, 24, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = col; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, 24, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); x.stroke();
+  }
+  void warn;
 }
 function scanTick(t) {
   if (!scan.on) return;
@@ -3969,11 +4062,13 @@ function scanTick(t) {
   const v = $('#scanVid'); if (!v.videoWidth || scan.busy || t - scan.last < 110) return;
   scan.last = t;
   let r = null; try { r = detectQuad(v, v.videoWidth, v.videoHeight, 480); } catch (e) {}
+  const light = scanLight(v), G = scanGeom();
   if (!r) {
     scan.lost++; scan.stable = 0; scan.prev = null;
     if (scan.lost >= 2) scan.armed = true;   // phiếu được nhấc ra hoặc che khi đổi phiếu
-    drawOverlay(null);
-    if (scan.lost >= 3) { scan.res = null; scanSay(scan.n ? 'Đặt phiếu tiếp theo vào khung' : 'Đặt phiếu trong khung, thấy đủ 4 ô vuông đen ở góc'); }
+    const q0 = scanEval(null, G, light); scanChips(q0);
+    drawOverlay(null, q0);
+    if (scan.lost >= 3) { scan.res = null; if (q0.block) scanSay(q0.block, 'warn'); else scanSay(scan.n ? 'Đặt phiếu tiếp theo vào khung' : (scan.target === 'van' ? 'Đặt trang bài làm vào khung' : 'Đặt phiếu vào khung, thấy đủ 4 ô vuông đen ở góc')); }
     return;
   }
   scan.lost = 0;
@@ -3981,9 +4076,12 @@ function scanTick(t) {
   scan.prev = r.quad; scan.stable = mv < 0.012 ? scan.stable + 1 : 0;
   const dim = Math.min(v.videoWidth, v.videoHeight);
   if (!scan.armed && scan.shotQuad && Math.max(...r.quad.map((p, i) => Math.hypot(p[0] - scan.shotQuad[i][0], p[1] - scan.shotQuad[i][1]))) / dim > 0.06) scan.armed = true;   // phiếu mới đặt lệch chỗ
-  drawOverlay(r);
+  const q = scanEval(r, G, light);
+  q.still = q.block ? '' : scan.stable >= 2 ? 'ok' : 'warn';
+  scanChips(q); drawOverlay(r, q);
   if (!scan.armed) { if (scan.res) scanSay(scan.res.t, scan.res.c); else scanSay('Đã quét phiếu này · đổi sang phiếu tiếp theo', true); return; }
-  scanSay(scan.stable >= 2 ? 'Giữ yên…' : 'Thấy phiếu · giữ máy thẳng và yên');
+  if (q.block) { scanSay(q.block, 'warn'); return; }   // chưa đạt thì không tự chụp
+  scanSay(q.warn ? q.warn : scan.stable >= 2 ? 'Giữ yên…' : 'Thấy phiếu · giữ máy thẳng và yên', q.warn ? 'warn' : undefined);
   if (cfg.scanAuto && scan.stable >= 4) scanCapture(r, false);
 }
 function scanFeedback() {
@@ -6697,7 +6795,7 @@ async function gbRegrade(ids) {
 }
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1419';
+var APP_VER = '2026.12.01-1459';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
