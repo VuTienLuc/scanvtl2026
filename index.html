@@ -780,6 +780,49 @@ html:not(.tips) .sec-h small{display:none}
 .kho-item .files{display:flex;flex-wrap:wrap;gap:6px}
 .kho-item .files span{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px}
 .kho-item .files button,.kho-item .files a{min-height:32px;padding:0 10px;border-radius:99px;border:0;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center}
+
+/* — Bảng chạm nhập đáp án — */
+.km-mode{min-height:40px;padding:0 12px;font-size:13.5px;margin-left:auto}
+.km{display:grid;gap:14px}
+.km-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:14.5px}
+.km-h .v{margin-left:2px}
+.km-h .km-x{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--muted);background:none;border:0;min-height:36px;padding:0 6px;text-decoration:underline}
+.km-p1{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:4px 14px}
+.km-r{display:grid;grid-template-columns:30px repeat(4,minmax(40px,1fr)) 40px;gap:5px;align-items:center}
+.km-q{font:700 14px var(--f-mono);text-align:right;color:var(--muted);padding-right:2px}
+.km-r.fill .km-q{color:var(--ink)}
+.km-r.cur{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:10px}
+.kb{min-height:44px;border-radius:50%;aspect-ratio:1;max-width:46px;justify-self:center;width:100%;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 15px var(--f-ui);display:grid;place-items:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.kb.alt[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--surface));border-color:var(--accent)}
+.kb.star{border-style:dashed;color:var(--muted);font-size:17px;border-radius:10px}
+.kb.star[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);border-style:solid;color:#fff}
+.km-row-void .kb:not(.star){opacity:.35}
+.km-p2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.km-c{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);display:grid;gap:4px}
+.km-c.fill{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.km-ch{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13.5px}
+.km-ch .kb.star{min-height:34px;max-width:none;width:auto;aspect-ratio:auto;padding:0 8px;font-size:12px}
+.km-c .km-r{grid-template-columns:22px repeat(2,minmax(40px,1fr)) 36px}
+.km-c .km-q{font-family:var(--f-ui)}
+.km-p3{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.km-v{min-height:52px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);display:grid;gap:1px;align-content:center;justify-items:start;padding:4px 10px;text-align:left;color:var(--ink)}
+.km-v small{font-size:11.5px;color:var(--muted);font-weight:600}
+.km-v b{font:700 17px var(--f-mono);min-height:22px}
+.km-v.cur{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.km-v.void b{color:var(--bad)}
+.km-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.km-pad .disp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.km-pad .disp b{font:700 22px var(--f-mono);color:var(--ink);letter-spacing:.04em}
+.km-pad button{min-height:48px;border-radius:10px;border:1px solid var(--line-strong);background:var(--sunken);color:var(--ink);font:700 18px var(--f-ui);touch-action:manipulation}
+.km-pad button.wide{grid-column:span 2}
+.km-pad button.go{background:var(--accent);border-color:var(--accent);color:#fff;font-size:15px}
+.km-pad button.fn{font-size:14px}
+@media (prefers-reduced-motion:no-preference){.kb{transition:background .12s,border-color .12s}}
+
+.stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
+.stepper input{text-align:center;min-width:0}
+.st-b{min-height:44px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 20px var(--f-ui);touch-action:manipulation}
 </style>
 
 <header class="wrap top">
@@ -1739,6 +1782,7 @@ function parseP1(s) {
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if ('ABCD'.includes(c) || c === '*') out.push(c);
+    else if (c === '_') out.push('');
     else if (c === '[' || c === '(') {
       const j = t.indexOf(c === '[' ? ']' : ')', i);
       if (j > i) { const g = [...new Set(t.slice(i + 1, j).replace(/[^ABCD]/g, ''))].sort().join(''); if (g) out.push(g); i = j; }
@@ -1749,11 +1793,13 @@ function parseP1(s) {
 const okP1 = (stu, key) => !!key && (key === '*' || (stu.length === 1 && key.includes(stu)));
 const keyLabel = k => k === '*' ? 'Mọi đáp án' : String(k ?? '').includes('|') ? String(k).split('|').join(' hoặc ') : (k && k.length > 1 && /^[ABCD]+$/.test(k) ? k.split('').join('/') : (k ?? ''));
 function parseP2(s) {
-  const t = String(s || '').replace(/[a-dA-D]\s*[).:]/g, '').replace(/[^ĐđDdTtSsFf*]/g, '').toUpperCase().replace(/[DT]/g, 'Đ').replace(/F/g, 'S');
-  const out = []; for (let i = 0; i < t.length; i += 4) out.push(t.slice(i, i + 4).split('')); return out;
+  const t = String(s || '').replace(/[a-dA-D]\s*[).:]/g, '').replace(/[^ĐđDdTtSsFf*_]/g, '').toUpperCase().replace(/[DT]/g, 'Đ').replace(/F/g, 'S');
+  const out = []; for (let i = 0; i < t.length; i += 4) out.push(t.slice(i, i + 4).split('').map(c => c === '_' ? '' : c)); return out;
 }
 // Phần III: '2,5|2,6' chấp nhận nhiều đáp số · '*' cho điểm mọi em
-const parseP3 = s => String(s || '').replace(/\s*\|\s*/g, '|').split(/[\s;]+/).filter(Boolean);
+const parseP3 = s => String(s || '').replace(/\s*\|\s*/g, '|').split(/[\s;]+/).filter(Boolean).map(t => t === '_' ? '' : t);
+// số câu đã nhập đủ (bỏ qua ô trống)
+const n1Of = k => parseP1(k.p1).filter(Boolean).length, n2Of = k => parseP2(k.p2).filter(r => r.length === 4 && r.every(Boolean)).length, n3Of = k => parseP3(k.p3).filter(Boolean).length;
 const okP3 = (stu, key) => !!key && (key === '*' || String(key).split('|').some(k => sameP3(stu, k)));
 const normNum = v => String(v ?? '').trim().replace(/\s/g, '').replace(/[−–—]/g, '-').replace(/,/g, '.').replace(/^\+/, '');
 function sameP3(a, b) {
@@ -2764,7 +2810,7 @@ function keySummary() {
   $('#stepKey').classList.toggle('done', complete);
 }
 function keyComplete(k) {
-  return parseP1(k.p1).length === cfg.n1 && parseP2(k.p2).filter(r => r.length === 4).length === cfg.n2 && parseP3(k.p3).length === cfg.n3;
+  return n1Of(k) >= cfg.n1 && n2Of(k) >= cfg.n2 && n3Of(k) >= cfg.n3;
 }
 const BUILTIN_PRESETS = [
   { id: 'thpt', name: 'THPT 2025 · 12+4+6 · 3/4/3 đ', n1: 12, n2: 4, n3: 6, scoreMode: 'part', t1: 3, t2: 4, t3: 3 },
@@ -2829,21 +2875,23 @@ function renderKeys() {
     <div class="kc-head">
       <label class="field"><span>Mã đề</span><input type="text" id="k${i}code" data-k="code" value="${esc(k.code)}" inputmode="numeric" autocomplete="off"></label>
       ${k.sample ? '<span class="badge warn">Ví dụ · thay bằng đáp án thật</span>' : ''}
+      <button class="btn km-mode" type="button" data-kmode aria-pressed="${!!cfg.keyText}">${cfg.keyText ? 'Bảng chạm' : 'Gõ chữ'}</button>
       ${cfg.keys.length > 1 ? `<button class="icon-btn" type="button" data-del="${i}" aria-label="Xóa mã đề ${esc(k.code)}">✕</button>` : ''}
     </div>
+    ${cfg.keyText ? `
     ${cfg.n1 ? `<label class="field"><span>Phần I · ${cfg.n1} chữ cái A/B/C/D <b class="v" data-v="p1"></b></span><textarea id="k${i}p1" data-k="p1" rows="2" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="VD: ABCDDCBAACBD">${esc(k.p1)}</textarea></label>` : ''}
     ${cfg.n2 ? `<label class="field"><span>Phần II · mỗi câu 4 ký tự Đ/S, cách nhau dấu cách (gõ D thay Đ được) <b class="v" data-v="p2"></b></span><textarea id="k${i}p2" data-k="p2" rows="2" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="VD: ĐSĐS SSĐĐ ĐĐSS SĐSĐ">${esc(k.p2)}</textarea></label>` : ''}
     ${cfg.n3 ? `<label class="field"><span>Phần III · ${cfg.n3} đáp số, cách nhau dấu cách hoặc ; <b class="v" data-v="p3"></b></span><textarea id="k${i}p3" data-k="p3" rows="1" spellcheck="false" autocomplete="off" placeholder="VD: 2,5 -3 12 0,75">${esc(k.p3)}</textarea></label>` : ''}
-    ${voidHtml(k, i)}
+    ${voidHtml(k, i)}` : kmHtml(k, i)}
   </div>`).join('');
   L.querySelectorAll('.keycard').forEach(updValid);
 }
 function updValid(card) {
   const k = cfg.keys[card.dataset.i]; if (!k) return;
   const set = (v, n, need) => { const el = card.querySelector(`[data-v="${v}"]`); if (!el) return; el.textContent = `${n}/${need}`; el.className = 'v ' + (n === need ? 'ok' : 'no'); };
-  set('p1', parseP1(k.p1).length, cfg.n1);
-  set('p2', parseP2(k.p2).filter(r => r.length === 4).length, cfg.n2);
-  set('p3', parseP3(k.p3).length, cfg.n3);
+  set('p1', Math.min(n1Of(k), cfg.n1), cfg.n1);
+  set('p2', Math.min(n2Of(k), cfg.n2), cfg.n2);
+  set('p3', Math.min(n3Of(k), cfg.n3), cfg.n3);
 }
 function setKeyOpen(open) {
   cfg.keyOpen = open;
@@ -6782,7 +6830,7 @@ function baiApply(b) {
 function baiStruct(b) { return [b.n1, b.n2, b.n3].join(' + ') + ` câu · ${fmt(b.scoreMode === 'item' ? b.n1 * b.pt1 + b.n2 * b.pt2 + b.n3 * b.pt3 : (+b.t1 || 0) + (+b.t2 || 0) + (+b.t3 || 0))} đ`; }
 function baiKeyOk(b) {
   const K = b.keys || [];
-  return K.length && K.every(k => !k.sample && parseP1(k.p1).length === b.n1 && parseP2(k.p2).filter(r => r.length === 4).length === b.n2 && parseP3(k.p3).length === b.n3);
+  return K.length && K.every(k => !k.sample && n1Of(k) >= b.n1 && n2Of(k) >= b.n2 && n3Of(k) >= b.n3);
 }
 function baiMeta(b) { return [b.lop ? 'Lớp ' + b.lop : 'Chưa có lớp', fmtDY(b.ngay), KIEU[b.kieu]?.s || 'TX'].join(' · '); }
 function baiSorted() {
@@ -7006,7 +7054,9 @@ if (!(cfg.bais || []).length && !cfg.keys.some(k => k.sample)) {
 
 /* ---------- Câu sai đề: cho điểm mọi em ở câu / ý đó ---------- */
 function p1Tok(k) { return parseP1(k.p1); }
-function p1Str(T) { return T.map(t => t.length > 1 && t !== '*' ? `[${t}]` : t).join(''); }
+function p1Str(T) { return T.map(t => !t ? '_' : t.length > 1 && t !== '*' ? `[${t}]` : t).join('').replace(/_+$/, ''); }
+function p2Str(R) { return R.map(r => [0, 1, 2, 3].map(j => r[j] || '_').join('')).join(' ').replace(/(\s*____)+$/, ''); }
+function p3Str(T) { return T.map(t => t || '_').join(' ').replace(/(\s*_)+$/, ''); }
 function voidCount(k) {
   return parseP1(k.p1).filter(t => t === '*').length + parseP2(k.p2).flat().filter(t => t === '*').length + parseP3(k.p3).filter(t => t === '*').length;
 }
@@ -7039,12 +7089,12 @@ function voidToggle(b) {
   };
   let msg = '';
   if (part === 'p1') { const T = parseP1(k.p1); if (T[q] === undefined) return; T[q] = flip(T[q], `p1.${q}`); k.p1 = p1Str(T); msg = `Câu ${q + 1} phần I`; }
-  else if (part === 'p3') { const T = parseP3(k.p3); if (T[q] === undefined) return; T[q] = flip(T[q], `p3.${q}`); k.p3 = T.join(' '); msg = `Câu ${q + 1} phần III`; }
+  else if (part === 'p3') { const T = parseP3(k.p3); if (T[q] === undefined) return; T[q] = flip(T[q], `p3.${q}`); k.p3 = p3Str(T); msg = `Câu ${q + 1} phần III`; }
   else {
     const R = parseP2(k.p2); const row = R[q]; if (!row || row.length !== 4) return;
     if (part === 'p2') { row[j] = flip(row[j], `p2.${q}.${j}`); msg = `Ý ${'abcd'[j]} câu ${q + 1} phần II`; }
     else { const all = row.every(x => x === '*'); for (let jj = 0; jj < 4; jj++) { if (all) row[jj] = flip('*', `p2.${q}.${jj}`); else if (row[jj] !== '*') row[jj] = flip(row[jj], `p2.${q}.${jj}`); } msg = `Câu ${q + 1} phần II`; }
-    k.p2 = R.map(r => r.join('')).join(' ');
+    k.p2 = p2Str(R);
   }
   if (k.sample) k.sample = false;
   const on = b.getAttribute('aria-pressed') !== 'true';
@@ -7593,8 +7643,138 @@ $('#paneBai').addEventListener('click', e => {
 $('#paneBai').addEventListener('keydown', e => { const l = e.target.closest('.de-row label.btn'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.querySelector('input').click(); } });
 $('#sKho').addEventListener('input', e => { cfg.kho = e.target.value.trim(); saveCfg(); khoItems = null; khoRoot = null; });
 
+
+/* ---------- Bảng chạm nhập đáp án ---------- */
+var kmPad = null, kmCur = null, kmPressT = 0, kmLong = false, kmChT = 0;
+function kmHtml(k, i) {
+  const T1 = parseP1(k.p1), T2 = parseP2(k.p2), T3 = parseP3(k.p3);
+  let h = '';
+  if (cfg.n1) {
+    h += `<div><div class="km-h">Phần I <b class="v" data-v="p1"></b><button type="button" class="km-x" data-kclr="p1" data-i="${i}">Xóa phần I</button></div><div class="km-p1" role="group" aria-label="Phần I mã ${esc(k.code)}">${Array.from({ length: cfg.n1 }, (_, q) => {
+      const t = T1[q] || '', vd = t === '*', cur = kmCur && kmCur.i === i && kmCur.p === 'p1' && kmCur.q === q;
+      return `<div class="km-r${t ? ' fill' : ''}${vd ? ' km-row-void' : ''}${cur ? ' cur' : ''}"><span class="km-q">${q + 1}</span>${'ABCD'.split('').map(L => `<button type="button" class="kb${t.length > 1 && !vd && t.includes(L) ? ' alt' : ''}" data-km="p1" data-i="${i}" data-q="${q}" data-o="${L}" aria-pressed="${!vd && t.includes(L)}" aria-label="Câu ${q + 1} ${L}">${L}</button>`).join('')}<button type="button" class="kb star" data-km="p1s" data-i="${i}" data-q="${q}" aria-pressed="${vd}" aria-label="Câu ${q + 1}: cho điểm mọi em" title="Câu sai đề: cho điểm mọi em">✱</button></div>`;
+    }).join('')}</div></div>`;
+  }
+  if (cfg.n2) {
+    h += `<div><div class="km-h">Phần II <b class="v" data-v="p2"></b><button type="button" class="km-x" data-kclr="p2" data-i="${i}">Xóa phần II</button></div><div class="km-p2">${Array.from({ length: cfg.n2 }, (_, q) => {
+      const row = T2[q] || [], all = row.length === 4 && row.every(x => x === '*'), full = row.length === 4 && row.every(Boolean);
+      return `<div class="km-c${full ? ' fill' : ''}"><div class="km-ch">Câu ${q + 1}<button type="button" class="kb star" data-km="p2s" data-i="${i}" data-q="${q}" aria-pressed="${all}" title="Cho điểm cả câu">✱ cả câu</button></div>${[0, 1, 2, 3].map(j => {
+        const v = row[j] || '', vd = v === '*';
+        return `<div class="km-r${vd ? ' km-row-void' : ''}"><span class="km-q">${'abcd'[j]})</span>${['Đ', 'S'].map(L => `<button type="button" class="kb" data-km="p2" data-i="${i}" data-q="${q}" data-j="${j}" data-o="${L}" aria-pressed="${v === L}" aria-label="Câu ${q + 1} ý ${'abcd'[j]} ${L === 'Đ' ? 'Đúng' : 'Sai'}">${L}</button>`).join('')}<button type="button" class="kb star" data-km="p2v" data-i="${i}" data-q="${q}" data-j="${j}" aria-pressed="${vd}" aria-label="Ý ${'abcd'[j]} câu ${q + 1}: cho điểm mọi em">✱</button></div>`;
+      }).join('')}</div>`;
+    }).join('')}</div></div>`;
+  }
+  if (cfg.n3) {
+    const on = kmPad && kmPad.i === i;
+    h += `<div><div class="km-h">Phần III <b class="v" data-v="p3"></b><button type="button" class="km-x" data-kclr="p3" data-i="${i}">Xóa phần III</button></div><div class="km-p3">${Array.from({ length: cfg.n3 }, (_, q) => {
+      const t = T3[q] || '', cur = on && kmPad.q === q;
+      return `<button type="button" class="km-v${cur ? ' cur' : ''}${t === '*' ? ' void' : ''}" data-km="p3" data-i="${i}" data-q="${q}" aria-label="Câu ${q + 1} phần III"><small>Câu ${q + 1}</small><b>${t === '*' ? '✱' : esc(String(t).replace(/\|/g, ' / ')) || '<span style="color:var(--muted);font-weight:400">—</span>'}</b></button>`;
+    }).join('')}</div>${on ? kmPadHtml(i, kmPad.q, T3[kmPad.q] || '') : ''}</div>`;
+  }
+  return `<div class="km">${h}</div>`;
+}
+function kmPadHtml(i, q, v) {
+  const K = (t, cls, lab) => `<button type="button" class="${cls || ''}" data-kp="${t}" data-i="${i}" aria-label="${lab || t}">${lab || t}</button>`;
+  return `<div class="km-pad" role="group" aria-label="Bàn phím câu ${q + 1}"><div class="disp"><span>Câu ${q + 1}</span><b>${v === '*' ? '✱ mọi em' : esc(String(v).replace(/\|/g, ' / ')) || '…'}</b></div>
+    ${K('7')}${K('8')}${K('9')}${K('bs', 'fn', '⌫')}${K('4')}${K('5')}${K('6')}${K('-', '', '−')}${K('1')}${K('2')}${K('3')}${K(',')}${K('0')}${K('|', 'fn', 'hoặc')}${K('*', 'fn', '✱')}${K('clr', 'fn', 'Xóa')}
+    ${K('prev', 'fn wide', '‹ Câu trước')}${K('next', 'go wide', q + 1 < cfg.n3 ? 'Câu sau ›' : 'Xong')}</div>`;
+}
+function kmSet(i, fn) {
+  const k = cfg.keys[i]; if (!k) return;
+  if (k.sample) { k.sample = false; k.p1 = ''; k.p2 = ''; k.p3 = ''; }
+  fn(k); saveCfg(); kmRender(i);
+  clearTimeout(kmChT); kmChT = setTimeout(keyChanged, 350);
+}
+function kmRender(i, focusSel) {
+  const card = $(`#keyList .keycard[data-i="${i}"]`); if (!card) { renderKeys(); return; }
+  const ae = document.activeElement, sel = focusSel || (ae && ae.dataset && ae.dataset.km ? `[data-km="${ae.dataset.km}"][data-q="${ae.dataset.q}"]${ae.dataset.j != null ? `[data-j="${ae.dataset.j}"]` : ''}${ae.dataset.o ? `[data-o="${ae.dataset.o}"]` : ''}` : ae && ae.dataset && ae.dataset.kp ? `[data-kp="${ae.dataset.kp}"]` : '');
+  const old = card.querySelector('.km'); if (!old) { renderKeys(); return; }
+  const tmp = document.createElement('div'); tmp.innerHTML = kmHtml(cfg.keys[i], i); old.replaceWith(tmp.firstElementChild);
+  card.querySelector('.badge')?.remove(); updValid(card);
+  if (sel) card.querySelector(sel)?.focus({ preventScroll: true });
+}
+function kmTap(b, long) {
+  const i = +b.dataset.i, q = +b.dataset.q, part = b.dataset.km;
+  if (part === 'p1') kmSet(i, k => {
+    const T = parseP1(k.p1); while (T.length <= q) T.push('');
+    const L = b.dataset.o, cur = T[q] === '*' ? '' : T[q];
+    if (long) T[q] = cur.includes(L) ? cur.replace(L, '') : [...new Set((cur + L).split(''))].sort().join('');   // giữ lâu: chấp nhận thêm đáp án
+    else T[q] = cur === L ? '' : L;
+    k.p1 = p1Str(T); kmCur = { i, p: 'p1', q: Math.min(q + 1, cfg.n1 - 1) };
+  });
+  else if (part === 'p1s' || part === 'p2v' || part === 'p2s') {
+    const vb = { dataset: { vk: String(i), vp: part === 'p1s' ? 'p1' : part === 'p2v' ? 'p2' : 'p2all', vq: String(q), vj: b.dataset.j } };
+    const k = cfg.keys[i], T1 = parseP1(k.p1), R = parseP2(k.p2);
+    if (part === 'p1s' && !T1[q]) { toast(`Câu ${q + 1} chưa có đáp án. Chọn đáp án trước rồi mới đánh dấu câu sai đề.`); return; }
+    if (part !== 'p1s' && !(R[q] && R[q].length === 4 && R[q].every(Boolean))) { toast(`Câu ${q + 1} phần II chưa đủ 4 ý. Chọn Đ/S trước rồi mới đánh dấu.`); return; }
+    vb.getAttribute = () => String(b.getAttribute('aria-pressed') === 'true');
+    if (b.dataset.j == null) delete vb.dataset.vj;
+    voidToggle(vb);
+  }
+  else if (part === 'p2') kmSet(i, k => {
+    const R = parseP2(k.p2); while (R.length <= q) R.push(['', '', '', '']);
+    const row = [0, 1, 2, 3].map(j => R[q][j] || ''), j = +b.dataset.j, L = b.dataset.o;
+    row[j] = row[j] === L ? '' : L; R[q] = row; k.p2 = p2Str(R);
+  });
+  else if (part === 'p3') { kmPad = kmPad && kmPad.i === i && kmPad.q === q ? null : { i, q }; kmRender(i, kmPad ? `[data-kp="next"]` : ''); $(`#keyList .keycard[data-i="${i}"] .km-pad`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+function kmKey(b) {
+  const i = +b.dataset.i, t = b.dataset.kp; if (!kmPad || kmPad.i !== i) return;
+  const q = kmPad.q;
+  if (t === 'next' || t === 'prev') { const n = q + (t === 'next' ? 1 : -1); kmPad = n >= 0 && n < cfg.n3 ? { i, q: n } : (t === 'next' ? null : kmPad); kmRender(i, kmPad ? `[data-kp="${t}"]` : `[data-km="p3"][data-q="${q}"]`); return; }
+  kmSet(i, k => {
+    const T = parseP3(k.p3); while (T.length <= q) T.push('');
+    let v = T[q] === '*' ? '' : T[q];
+    if (t === 'bs') v = v.slice(0, -1);
+    else if (t === 'clr') v = '';
+    else if (t === '*') v = T[q] === '*' ? (k.vo?.[`p3.${q}`] || '') : '*';
+    else {
+      const seg = v.split('|'); let last = seg.pop();
+      if (t === '-') last = last.startsWith('-') ? last.slice(1) : (last.length < 4 ? '-' + last : last);
+      else if (t === ',') { if (!last.includes(',') && last.length < 4) last += /\d$/.test(last) ? ',' : (last.length < 3 ? '0,' : ''); }
+      else if (t === '|') { if (/\d$/.test(last)) { seg.push(last); last = ''; } }
+      else if (last.length < 4) last += t; else toast('Phiếu chỉ tô được tối đa 4 ký tự, kể cả dấu trừ và dấu phẩy');
+      v = [...seg, last].join('|');
+    }
+    if (t === '*' && T[q] !== '*') { k.vo = k.vo || {}; k.vo[`p3.${q}`] = T[q]; }
+    T[q] = v; k.p3 = p3Str(T);
+  });
+}
+$('#keyList').addEventListener('pointerdown', e => {
+  if (e.target.closest('[data-km],[data-kp]')) kmLong = false;
+  const b = e.target.closest('.kb[data-km="p1"]'); if (!b) return;
+  clearTimeout(kmPressT);
+  kmPressT = setTimeout(() => { kmLong = true; try { navigator.vibrate?.(15); } catch (er) {} kmTap(b, true); }, 480);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#keyList').addEventListener(ev, () => clearTimeout(kmPressT)));
+$('#keyList').addEventListener('contextmenu', e => { if (e.target.closest('.kb')) e.preventDefault(); });
+$('#keyList').addEventListener('click', e => {
+  const md = e.target.closest('[data-kmode]'); if (md) { cfg.keyText = !cfg.keyText; kmPad = null; saveCfg(); renderKeys(); return; }
+  const b = e.target.closest('[data-km]'); if (b) { if (kmLong) { kmLong = false; return; } kmTap(b, false); return; }
+  const p = e.target.closest('[data-kp]'); if (p) { kmKey(p); return; }
+  const c = e.target.closest('[data-kclr]');
+  if (c) { const i = +c.dataset.i, f = c.dataset.kclr, k = cfg.keys[i], old = k[f]; kmSet(i, kk => { kk[f] = ''; }); toast(`Đã xóa ${f === 'p1' ? 'phần I' : f === 'p2' ? 'phần II' : 'phần III'} mã ${k.code}`, { label: 'Hoàn tác', fn: () => kmSet(i, kk => { kk[f] = old; }) }); }
+});
+// bàn phím máy tính: gõ số khi đang mở bàn phím phần III
+document.addEventListener('keydown', e => {
+  if (!kmPad || openPaneId !== 'key' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  const map = { Backspace: 'bs', Enter: 'next', ',': ',', '.': ',', '-': '-', '*': '*', '|': '|', Escape: null };
+  const t = /^\d$/.test(e.key) ? e.key : map[e.key];
+  if (e.key === 'Escape') { const i = kmPad.i; kmPad = null; kmRender(i); return; }
+  if (t === undefined) return;
+  e.preventDefault(); const b = $(`#keyList .keycard[data-i="${kmPad.i}"] [data-kp="${t}"]`); if (b) kmKey(b);
+});
+
+/* — số câu: nút − + cho dễ chạm — */
+['n1', 'n2', 'n3'].forEach(id => {
+  const inp = $('#' + id); if (!inp || inp.closest('.stepper')) return;
+  const w = document.createElement('div'); w.className = 'stepper'; inp.replaceWith(w);
+  const mk = (d, lab) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-b'; b.textContent = lab; b.setAttribute('aria-label', (d > 0 ? 'Tăng ' : 'Giảm ') + id); b.addEventListener('click', () => { const mx = +inp.max || 99, v = Math.max(0, Math.min(mx, (+inp.value || 0) + d)); if (v === +inp.value) return; inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); }); return b; };
+  w.append(mk(-1, '−'), inp, mk(1, '+'));
+});
+
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-2335';
+var APP_VER = '2026.12.02-0003';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
