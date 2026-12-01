@@ -603,6 +603,39 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kshow{-webkit-text-security:none!important}
 .upd-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14.5px}
 .upd-line b{font-family:var(--f-mono)}
+
+/* — Bài kiểm tra — */
+.baibar{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-left:4px solid var(--tn-gold);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);text-align:left;color:var(--ink);min-height:64px}
+.baibar.none{border-left-color:var(--line-strong)}
+.baibar:hover{border-color:var(--accent);border-left-color:var(--tn-gold)}
+.bb-txt{min-width:0;display:grid;gap:1px}
+.bb-txt small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bb-txt b{font:700 16.5px/1.3 var(--f-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-txt span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-act{font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
+.bai-card{display:grid;gap:10px;padding:14px;border:1px solid var(--line-strong);border-left:4px solid var(--tn-gold);border-radius:10px;background:var(--surface)}
+.bai-card .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bai-card .ttl{font-size:13px;line-height:1.5;color:var(--muted)}
+.bai-card .ttl b{color:var(--ink);font-size:14px}
+.bai-new{display:grid;gap:10px;padding:14px;border:1px dashed var(--line-strong);border-radius:10px}
+.bai-new .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bai-list{display:grid;gap:8px}
+.bai-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bai-row.cur{border-color:var(--tn-gold);background:var(--tn-gold-s)}
+.bai-row b{display:block;font-weight:700;font-size:15px;line-height:1.3}
+.bai-row small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:2px}
+.bai-row small .no{color:var(--warn);font-weight:600}
+.bai-row .acts{display:flex;gap:6px;flex-wrap:wrap}
+@media (min-width:560px){.bai-row{grid-template-columns:minmax(0,1fr) auto}.bai-row .acts{justify-content:flex-end}}
+.bai-row .acts .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.bai-row .tag{display:block;font-size:11.5px;font-weight:700;color:var(--tn-gold);margin-right:4px}
+.bai-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bai-filter select{min-height:40px}
+.bai-warn{display:grid;gap:8px;padding:12px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:14px}
+.key-bai{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px;padding:10px 12px;border-radius:10px;background:var(--tn-gold-s);font-size:14px}
+.key-bai b{font-weight:700}
+.key-bai .btn{margin-left:auto;min-height:38px;padding:0 12px;font-size:13.5px}
+@media (max-width:380px){.bai-card .grid2,.bai-new .grid2{grid-template-columns:1fr}}
 </style>
 
 <header class="wrap top">
@@ -615,6 +648,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
 </header>
 
 <main class="wrap">
+  <button class="baibar" type="button" id="baiBar" data-pane="bai"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bb-txt"><small>Bài đang chấm</small><b id="baiBarT">Chưa tạo bài</b><span id="baiBarS">Tạo bài: tên, lớp, ngày và đáp án riêng</span></span><span class="bb-act" id="baiBarA">Tạo bài</span></button>
   <section class="hero" aria-label="Thêm phiếu">
     <div class="rdr-h" id="rdrH">Loại phiếu chấm</div>
     <div class="rdr" role="radiogroup" aria-labelledby="rdrH" id="readerSeg">
@@ -655,6 +689,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
       <button class="btn" type="button" data-close>Xong</button>
     </div>
     <div class="panel-body">
+      <p class="key-bai" id="keyBai"></p>
       <div class="sec-h"><span class="num">1</span><div><b>Cấu trúc đề và điểm</b><small>Chọn trước khi nhập đáp án · AI đọc phiếu theo đúng số câu này</small></div></div>
       <div class="presets" id="presets"></div>
       <div class="fmt-sug" id="fmtSug" hidden></div>
@@ -840,6 +875,33 @@ a.btn.primary-soft{color:var(--accent-ink)}
             <button class="btn" id="gasCopy" type="button">Sao chép mã Apps Script</button>
           </details>
         </div>
+    </div>
+  </div>
+</section>
+<section class="pane" id="paneBai" data-pane-id="bai" role="dialog" aria-modal="true" aria-labelledby="h_bai">
+  <div class="panel">
+    <div class="panel-head">
+      <span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>
+      <div class="grow"><h3 id="h_bai">Bài kiểm tra</h3><p class="ph-sub" id="baiSum">Mỗi bài có tên, lớp, ngày và đáp án riêng</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body">
+      <div class="bai-warn" id="baiWarn" hidden></div>
+      <div id="baiCur"></div>
+      <div class="sec-h"><span class="num">+</span><div><b>Tạo bài mới</b><small>Ngày tự điền là hôm nay, thầy sửa nếu cần</small></div></div>
+      <div class="bai-new">
+        <label class="field"><span>Tên bài</span><input type="text" id="bnTen" placeholder="VD: Kiểm tra 15 phút Chương II" autocomplete="off"></label>
+        <div class="grid2">
+          <label class="field"><span>Lớp</span><input type="text" id="bnLop" list="gbLops" placeholder="VD: 11A2" autocomplete="off"></label>
+          <label class="field"><span>Ngày kiểm tra</span><input type="date" id="bnNgay"></label>
+        </div>
+        <label class="field"><span>Loại điểm</span><select id="bnKieu"></select></label>
+        <label class="check"><input type="checkbox" id="bnFmt" checked> <span id="bnFmtL">Dùng lại cấu trúc đề và thang điểm của bài đang chấm</span></label>
+        <div class="btnrow"><button class="btn primary" type="button" id="bnGo">Tạo bài và nhập đáp án</button></div>
+      </div>
+      <div class="sec-h"><span class="num">≡</span><div><b>Các bài đã tạo</b><small id="baiListSub"></small></div></div>
+      <div class="bai-filter"><label class="field" style="flex:1"><span>Xem theo lớp</span><select id="baiFilter"></select></label></div>
+      <div class="bai-list" id="baiList"></div>
     </div>
   </div>
 </section>
@@ -1414,7 +1476,7 @@ const DEFAULT = {
   keys: [{ code: '101', p1: 'ABCDDCBAACBD', p2: 'ĐSĐS SSĐĐ ĐĐSS SĐSĐ', p3: '2,5 -3 12 0,75 40 1,2', sample: true }],
   engine: 'claude', tier: 'quick', split: true, gKey: '', gKeys: [], gAuto: true, gKeyModel: {}, gModel: 'gemini-2.5-flash', keyOpen: true,
   rep: { truong: 'Trường THPT Nguyễn Hữu Cảnh', bai: '', lop: '', gv: 'Vũ Tiến Lực' },
-  classes: {}, curClass: '', clsOpen: true, gas: { url: '', token: '' }, gNoThink: true, gThinkIdx: {}, scanAuto: true, scanGrade: true, sync: { code: '', on: false, name: '' }, reader: 'ai'
+  classes: {}, curClass: '', clsOpen: true, gas: { url: '', token: '' }, gNoThink: true, gThinkIdx: {}, scanAuto: true, scanGrade: true, sync: { code: '', on: false, name: '' }, reader: 'ai', bais: [], curBai: ''
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const r2 = x => Math.round(x * 100) / 100;
@@ -1443,7 +1505,7 @@ function migrateCfg() {
   if (!['omr', 'ai', 'auto'].includes(cfg.reader)) cfg.reader = 'ai';
 }
 migrateCfg();
-function saveCfg() { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} }
+function saveCfg() { baiSync(); try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} }
 
 /* ---------- Đáp án ---------- */
 // Phần I: 'A' một đáp án · '[AB]' chấp nhận A hoặc B · '*' cho điểm mọi em (câu sai đề)
@@ -1695,8 +1757,10 @@ function gbDraftGet(ctx) {
   let d = gbDraft[ctx];
   if (!d || d.deId !== deId) d = gbDraft[ctx] = { deId, lop: '', ten: '', kieu: 'tx', ngay: todayISO(), setLop: false, setTen: false, setKieu: false };
   if (!d.setTen) d.ten = ctx === 'tn' ? baiTitle() : (vDe()?.name || 'Bài tự luận');
-  if (!d.setKieu) d.kieu = guessKieu(d.ten);
-  if (!d.setLop) d.lop = cfg.curClass || cfg.rep.lop || '';
+  const B = ctx === 'tn' ? baiCur() : null;
+  if (!d.setKieu) d.kieu = B && KIEU[B.kieu] ? B.kieu : guessKieu(d.ten);
+  if (!d.setLop) d.lop = (B && B.lop) || cfg.curClass || cfg.rep.lop || '';
+  if (!d.setNgay && B && B.ngay) d.ngay = B.ngay;
   return d;
 }
 function gbCardHtml(ctx) {
@@ -4601,7 +4665,7 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
   const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#ovVan').hidden || !!openPaneId;
@@ -4615,6 +4679,8 @@ function openPane(id) {
   if (id === 'cls') renderClass(true);
   if (id === 'mail') renderMail();
   if (id === 'set') renderSet();
+  if (id === 'bai') renderBai(true);
+  if (id === 'key') renderKeyBai();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
@@ -4625,6 +4691,7 @@ function closePane() {
   paneOpener?.focus?.({ preventScroll: true }); paneOpener = null;
 }
 function renderTiles() {
+  renderBaiBar();
   const set = (id, text, state) => { const t = $('#t' + id); if (!t) return; $('#t' + id + 'S').textContent = text; t.dataset.state = state || ''; };
   const sample = cfg.keys.some(k => k.sample), full = cfg.keys.every(keyComplete);
   const parts = [cfg.n1 && cfg.n1, cfg.n2 && cfg.n2, cfg.n3 && cfg.n3].filter(Boolean).join(' + ');
@@ -6253,8 +6320,193 @@ function confirmNew(sh) {   // thư đã sửa tay: bấm lần 2 trong 4 giây 
 }
 
 
+
+/* ---------- Bài kiểm tra: mỗi bài một bộ đáp án ---------- */
+var BAI_F = ['n1', 'n2', 'n3', 'pt1', 'pt2', 'pt3', 'scoreMode', 't1', 't2', 't3', 'keys'];
+var baiPending = null, baiFilter = '*';
+function baiCur() { return (cfg.bais || []).find(b => b.id === cfg.curBai) || null; }
+function baiSync() {
+  if (!BAI_F) return;
+  const b = baiCur(); if (!b) return;
+  BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(cfg[f])); });
+  if (cfg.rep.bai && cfg.rep.bai !== b.ten) b.ten = cfg.rep.bai;
+}
+function baiApply(b) {
+  BAI_F.forEach(f => { if (b[f] !== undefined) cfg[f] = JSON.parse(JSON.stringify(b[f])); });
+  cfg.rep.bai = b.ten || '';
+  if (b.lop) { cfg.rep.lop = b.lop; cfg.curClass = gbClassNames().includes(b.lop) ? b.lop : ''; }
+  delete gbDraft.tn; fmtSug = null;
+  sheets.forEach(x => x.data && padData(x.data));
+  saveCfg(); rematchAll(true); renderFmt(); renderKeys(); keyVer++; renderAll();
+}
+function baiStruct(b) { return [b.n1, b.n2, b.n3].join(' + ') + ` câu · ${fmt(b.scoreMode === 'item' ? b.n1 * b.pt1 + b.n2 * b.pt2 + b.n3 * b.pt3 : (+b.t1 || 0) + (+b.t2 || 0) + (+b.t3 || 0))} đ`; }
+function baiKeyOk(b) {
+  const K = b.keys || [];
+  return K.length && K.every(k => !k.sample && parseP1(k.p1).length === b.n1 && parseP2(k.p2).filter(r => r.length === 4).length === b.n2 && parseP3(k.p3).length === b.n3);
+}
+function baiMeta(b) { return [b.lop ? 'Lớp ' + b.lop : 'Chưa có lớp', fmtDY(b.ngay), KIEU[b.kieu]?.s || 'TX'].join(' · '); }
+function baiSorted() {
+  return (cfg.bais || []).slice().sort((a, b) => String(b.ngay || '').localeCompare(String(a.ngay || '')) || (b.created || 0) - (a.created || 0));
+}
+function renderBaiBar() {
+  const b = baiCur(), bar = $('#baiBar'); if (!bar) return;
+  bar.classList.toggle('none', !b);
+  $('#baiBarT').textContent = b ? b.ten || 'Bài chưa đặt tên' : 'Chưa tạo bài';
+  $('#baiBarS').textContent = b ? `${baiMeta(b)} · ${(b.keys || []).length} mã đề${baiKeyOk(b) ? '' : ' · thiếu đáp án'}` : 'Tạo bài: tên, lớp, ngày và đáp án riêng';
+  $('#baiBarA').textContent = b ? 'Đổi bài' : 'Tạo bài';
+}
+function renderKeyBai() {
+  const b = baiCur(), el = $('#keyBai'); if (!el) return;
+  el.innerHTML = b ? `<span>Đáp án của bài <b>${esc(b.ten || 'chưa đặt tên')}</b> · ${esc(baiMeta(b))}</span><button class="btn" type="button" data-pane="bai">Đổi bài</button>`
+    : `<span>Đáp án này chưa gắn với bài nào.</span><button class="btn" type="button" data-pane="bai">Tạo bài</button>`;
+}
+function renderBai(full) {
+  const b = baiCur(), L = cfg.bais || [];
+  renderBaiBar(); renderKeyBai();
+  $('#baiSum').textContent = L.length ? `${L.length} bài · mỗi bài có đáp án riêng` : 'Mỗi bài có tên, lớp, ngày và đáp án riêng';
+  // bài đang chấm
+  const cur = $('#baiCur');
+  if (full || !cur.contains(document.activeElement)) {
+    cur.innerHTML = b ? `<div class="bai-card">
+      <div class="ttl"><b>Bài đang chấm</b> · ${esc(baiStruct(b))} · ${(b.keys || []).length} mã đề${baiKeyOk(b) ? '' : ' · <span style="color:var(--warn);font-weight:600">thiếu đáp án</span>'}</div>
+      <label class="field"><span>Tên bài</span><input type="text" id="bcTen" data-bc="ten" value="${esc(b.ten)}" autocomplete="off"></label>
+      <div class="grid2">
+        <label class="field"><span>Lớp</span><input type="text" id="bcLop" data-bc="lop" list="gbLops" value="${esc(b.lop)}" placeholder="VD: 11A2" autocomplete="off"></label>
+        <label class="field"><span>Ngày kiểm tra</span><input type="date" id="bcNgay" data-bc="ngay" value="${esc(b.ngay)}"></label>
+      </div>
+      <label class="field"><span>Loại điểm</span><select id="bcKieu" data-bc="kieu">${kieuOpts(b.kieu)}</select></label>
+      <div class="btnrow"><button class="btn primary-soft" type="button" data-pane="key">Nhập / sửa đáp án</button><button class="btn" type="button" data-bai-dup="${esc(b.id)}">Nhân bản cho lớp khác</button></div>
+    </div>` : `<p class="hint">Chưa chọn bài. Tạo bài mới bên dưới: đáp án thầy nhập sau đó chỉ dùng cho bài này.</p>`;
+  }
+  // form tạo bài
+  if (full) {
+    $('#bnTen').value = ''; $('#bnLop').value = cfg.curClass || (b && b.lop) || ''; $('#bnNgay').value = todayISO();
+    $('#bnKieu').innerHTML = kieuOpts('tx'); delete $('#bnKieu').dataset.set;
+    $('#bnFmt').checked = true;
+  }
+  $('#bnFmtL').textContent = `Dùng lại cấu trúc đề và thang điểm đang có (${[cfg.n1, cfg.n2, cfg.n3].join(' + ')} câu · ${fmt(maxScore())} đ)`;
+  // lọc theo lớp
+  const lops = [...new Set(L.map(x => x.lop || ''))].sort((a, c) => a.localeCompare(c, 'vi', { numeric: true }));
+  if (baiFilter !== '*' && !lops.includes(baiFilter)) baiFilter = '*';
+  $('#baiFilter').innerHTML = `<option value="*">Tất cả lớp (${L.length})</option>` + lops.map(l => `<option value="${esc(l)}"${l === baiFilter ? ' selected' : ''}>${l ? 'Lớp ' + esc(l) : 'Chưa có lớp'} (${L.filter(x => (x.lop || '') === l).length})</option>`).join('');
+  $('#baiFilter').closest('.bai-filter').hidden = lops.length < 2;
+  const V = baiSorted().filter(x => baiFilter === '*' || (x.lop || '') === baiFilter);
+  $('#baiListSub').textContent = L.length ? 'Bấm Chấm bài này để chuyển sang đáp án của bài đó' : 'Chưa có bài nào';
+  $('#baiList').innerHTML = V.map(x => {
+    const on = x.id === cfg.curBai, ok = baiKeyOk(x);
+    return `<div class="bai-row${on ? ' cur' : ''}"><div>${on ? '<span class="tag">ĐANG CHẤM</span>' : ''}<b>${esc(x.ten || 'Bài chưa đặt tên')}</b>
+      <small>${esc(baiMeta(x))} · ${esc(baiStruct(x))} · ${(x.keys || []).length} mã đề${ok ? '' : ' · <span class="no">thiếu đáp án</span>'}</small></div>
+      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>` : `<button class="btn primary-soft" type="button" data-bai-use="${esc(x.id)}">Chấm bài này</button>`}
+      <button class="btn" type="button" data-bai-dup="${esc(x.id)}" aria-label="Nhân bản ${esc(x.ten)}">Nhân bản</button>
+      <button class="btn" type="button" data-bai-del="${esc(x.id)}" aria-label="Xóa bài ${esc(x.ten)}">Xóa</button></div></div>`;
+  }).join('');
+  renderBaiWarn();
+}
+function renderBaiWarn() {
+  const w = $('#baiWarn'), n = sheets.length;
+  if (!baiPending || !n) { w.hidden = true; if (!n) baiPending = null; return; }
+  const g = graded().length, b = baiCur();
+  w.hidden = false;
+  w.innerHTML = `<div>Đang có <b>${n} phiếu</b>${b ? ` của bài <b>${esc(b.ten)}</b>` : ''} trong phiên chấm. Đổi bài thì các phiếu này được dọn khỏi phiên để không bị chấm theo đáp án mới.${g ? ' Thầy nên lưu điểm vào sổ trước.' : ''}</div>
+    <div class="btnrow">${g ? `<button class="btn primary-soft" type="button" data-bw="save">Lưu ${g} điểm vào sổ rồi đổi</button>` : ''}<button class="btn" type="button" data-bw="drop">Đổi, bỏ ${n} phiếu</button><button class="btn" type="button" data-bw="no">Thôi</button></div>`;
+  w.scrollIntoView({ block: 'nearest' });
+}
+function baiSwitch(fn) {
+  if (!sheets.length) { fn(); return; }
+  baiPending = fn; renderBaiWarn();
+}
+async function baiPendingGo(mode) {
+  const fn = baiPending; if (!fn) return;
+  if (mode === 'no') { baiPending = null; renderBaiWarn(); return; }
+  if (mode === 'save') {
+    const d = gbDraftGet('tn');
+    if (!cleanLop(d.lop)) { toast('Bài đang chấm chưa có lớp. Thầy nhập lớp ở ô Lớp phía dưới rồi bấm lại.'); $('#bcLop')?.focus(); return; }
+    await gbSave('tn');
+  }
+  const old = sheets; sheets = []; baiPending = null;
+  fn();
+  if (mode === 'drop') toast(`Đã bỏ ${old.length} phiếu của bài trước`, { label: 'Hoàn tác', fn: () => { sheets = old.concat(sheets); renderAll(); } });
+}
+function baiUse(id) {
+  const b = (cfg.bais || []).find(x => x.id === id); if (!b || id === cfg.curBai) return;
+  baiSwitch(() => {
+    baiSync(); cfg.curBai = b.id; baiApply(b); renderBai(true);
+    toast(`Đang chấm “${b.ten}”${b.lop ? ' · lớp ' + b.lop : ''}`);
+  });
+}
+function baiCreate() {
+  const ten = $('#bnTen').value.trim() || `Bài ngày ${fmtDY($('#bnNgay').value || todayISO())}`;
+  const lop = cleanLop($('#bnLop').value), ngay = $('#bnNgay').value || todayISO();
+  const kieu = $('#bnKieu').dataset.set ? $('#bnKieu').value : guessKieu(ten);
+  const keepFmt = $('#bnFmt').checked;
+  baiSwitch(() => {
+    baiSync();
+    const src = keepFmt ? cfg : DEFAULT;
+    const b = { id: gbNewId(), ten, lop, ngay, kieu, created: Date.now() };
+    BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(src[f])); });
+    b.keys = [{ code: '101', p1: '', p2: '', p3: '' }];
+    cfg.bais = [...(cfg.bais || []), b]; cfg.curBai = b.id;
+    baiApply(b); renderBai(true);
+    toast(`Đã tạo “${ten}”. Thầy nhập đáp án cho bài này.`);
+    openPane('key');
+  });
+}
+function baiDup(id) {
+  const s0 = (cfg.bais || []).find(x => x.id === id); if (!s0) return;
+  if (id === cfg.curBai) baiSync();
+  baiSwitch(() => {
+    baiSync();
+    const b = JSON.parse(JSON.stringify(s0));
+    Object.assign(b, { id: gbNewId(), lop: '', ngay: todayISO(), created: Date.now() });
+    cfg.bais = [...cfg.bais, b]; cfg.curBai = b.id; baiApply(b); renderBai(true);
+    toast('Đã nhân bản cùng đáp án. Thầy nhập lớp cho bài mới.');
+    setTimeout(() => { const el = $('#bcLop'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } }, 60);
+  });
+}
+function baiDel(id) {
+  const i = (cfg.bais || []).findIndex(x => x.id === id); if (i < 0) return;
+  const b = cfg.bais[i], wasCur = id === cfg.curBai;
+  if (wasCur) baiSync();
+  cfg.bais = cfg.bais.filter(x => x.id !== id); if (wasCur) cfg.curBai = '';
+  saveCfg(); renderBai(true); renderTiles();
+  toast(`Đã xóa bài “${b.ten}”${wasCur ? '. Đáp án vẫn giữ, chưa gắn với bài nào.' : ''}`, { label: 'Hoàn tác', fn: () => { cfg.bais.splice(i, 0, b); if (wasCur && !cfg.curBai) cfg.curBai = b.id; saveCfg(); renderBai(true); renderTiles(); } });
+}
+$('#paneBai').addEventListener('click', e => {
+  const u = e.target.closest('[data-bai-use]'); if (u) { baiUse(u.dataset.baiUse); return; }
+  const d = e.target.closest('[data-bai-dup]'); if (d) { baiDup(d.dataset.baiDup); return; }
+  const x = e.target.closest('[data-bai-del]'); if (x) { baiDel(x.dataset.baiDel); return; }
+  const w = e.target.closest('[data-bw]'); if (w) { baiPendingGo(w.dataset.bw); return; }
+});
+$('#bnGo').addEventListener('click', baiCreate);
+$('#bnTen').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#bnLop').focus(); } });
+$('#bnTen').addEventListener('input', e => { if (!$('#bnKieu').dataset.set) $('#bnKieu').value = guessKieu(e.target.value); });
+$('#bnKieu').addEventListener('change', e => { e.target.dataset.set = '1'; });
+$('#baiFilter').addEventListener('change', e => { baiFilter = e.target.value; renderBai(); });
+$('#baiCur').addEventListener('input', e => {
+  const f = e.target.dataset.bc, b = baiCur(); if (!f || !b) return;
+  if (f === 'ten') { b.ten = e.target.value; cfg.rep.bai = b.ten; if (!b.setKieu) { b.kieu = guessKieu(b.ten); const k = $('#bcKieu'); if (k) k.value = b.kieu; } }
+  else if (f === 'kieu') { b.kieu = e.target.value; b.setKieu = true; }
+  else if (f === 'ngay') b.ngay = e.target.value || todayISO();
+  else if (f === 'lop') return;
+  delete gbDraft.tn; saveCfg(); renderBaiBar(); renderBai();
+});
+$('#baiCur').addEventListener('change', e => {
+  const b = baiCur(); if (!b) return;
+  if (e.target.dataset.bc === 'kieu') { b.kieu = e.target.value; b.setKieu = true; delete gbDraft.tn; saveCfg(); renderBai(); return; }
+  if (e.target.dataset.bc !== 'lop') return;
+  b.lop = cleanLop(e.target.value); e.target.value = b.lop;
+  cfg.rep.lop = b.lop; if (gbClassNames().includes(b.lop)) cfg.curClass = b.lop;
+  delete gbDraft.tn; saveCfg(); rematchAll(true); renderAll(); renderBai();
+});
+// bản cũ chưa có bài: gói đáp án đang dùng thành một bài
+if (!(cfg.bais || []).length && !cfg.keys.some(k => k.sample)) {
+  const ten = cfg.rep.bai || 'Bài đang chấm';
+  const b = { id: gbNewId(), ten, lop: cleanLop(cfg.curClass || cfg.rep.lop || ''), ngay: todayISO(), kieu: guessKieu(ten), created: Date.now() };
+  cfg.bais = [b]; cfg.curBai = b.id; cfg.rep.bai = ten; saveCfg();
+}
+
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.01-1230';
+var APP_VER = '2026.12.01-1344';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
