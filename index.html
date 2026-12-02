@@ -794,11 +794,11 @@ html:not(.tips) .sec-h small{display:none}
 .km-q{font:700 14px var(--f-mono);text-align:right;color:var(--muted);padding-right:2px}
 .km-r.fill .km-q{color:var(--ink)}
 .km-r.cur{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:10px}
-.kb{min-height:44px;border-radius:50%;aspect-ratio:1;max-width:46px;justify-self:center;width:100%;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 15px var(--f-ui);display:grid;place-items:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.kb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.kb.alt[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--surface));border-color:var(--accent)}
-.kb.star{border-style:dashed;color:var(--muted);font-size:17px;border-radius:10px}
-.kb.star[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);border-style:solid;color:#fff}
+.km .kb{min-height:44px;border-radius:50%;aspect-ratio:1;max-width:46px;justify-self:center;width:100%;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 15px var(--f-ui);display:grid;place-items:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.km .kb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.km .kb.alt[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--surface));border-color:var(--accent)}
+.km .kb.star{border-style:dashed;color:var(--muted);font-size:17px;border-radius:10px}
+.km .kb.star[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);border-style:solid;color:#fff}
 .km-row-void .kb:not(.star){opacity:.35}
 .km-p2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .km-c{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);display:grid;gap:4px}
@@ -908,6 +908,29 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 .set-author{display:grid;gap:2px;padding:14px 16px;border-radius:var(--r);background:var(--sunken);font-size:13.5px;color:var(--muted)}
 .set-author b{color:var(--ink);font:700 15px var(--f-display)}
 .set-author b span{color:var(--accent);letter-spacing:.06em}
+/* Sổ điểm: ẩn hiện cột, ghi chú */
+.gb-cols{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gbc-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.gbc-h b{display:block;font-size:14.5px}.gbc-h small{color:var(--muted);font-size:12.5px}
+.gbc-q{display:flex;gap:6px;flex-wrap:wrap}.gbc-q .pchip{min-height:34px;padding:0 12px;font-size:13px}
+.gbc-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.gbc{flex:none;scroll-snap-align:start;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;max-width:190px;min-height:48px;padding:7px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit}
+.gbc .eye{grid-row:1/3;color:var(--accent)}
+.gbc .kb{grid-row:1/3}
+.gbc-t{min-width:0}.gbc-t b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbc-t i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbc small{grid-column:3;font-size:11.5px;color:var(--muted)}
+.gbc.off{background:var(--sunken);border-style:dashed;color:var(--muted)}
+.gbc.off .eye{color:var(--muted)}.gbc.off .kb{opacity:.55}.gbc.off .gbc-t b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.gbc-avg{font-size:13.5px}
+.gb-coled{display:grid;gap:10px;padding:12px;border-radius:12px;background:var(--accent-soft)}
+.gce-h{display:flex;gap:8px;align-items:center}.gce-h b{font-size:14.5px}
+.gb .th-b{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;border-radius:6px}
+.gb .th-b:hover .th-n{text-decoration:underline;text-decoration-color:var(--line-strong)}
+.gb th.c-t.cur{background:var(--accent-soft)}
+.gb .th-g{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.25;margin-bottom:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-style:italic}
+@media (max-width:520px){.gb .c-ten{min-width:118px;max-width:150px}}
+.gtc-g{display:block;font-style:normal;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 
 <header class="wrap top">
@@ -1961,7 +1984,7 @@ function grade(d) {
 /* ---------- Phiếu ---------- */
 let sheets = [];
 const GB = { mode: '', ready: false, synced: false, err: '', tests: new Map(), col: null, rts: new Map() };
-let gTab = 'hs', gOpen = '', gSel = '', gEdit = -1, gAdd = false, gTay = false;
+let gTab = 'hs', gOpen = '', gSel = '', gEdit = -1, gAdd = false, gTay = false, gCol = '';
 
 /* ================= Quản lý lớp · sổ điểm nhiều bài kiểm tra ================= */
 const KIEU = { tx: { s: 'TX', w: 1, n: 'Thường xuyên' }, gk: { s: 'GK', w: 2, n: 'Giữa kì' }, ck: { s: 'CK', w: 3, n: 'Cuối kì' } };
@@ -2271,7 +2294,7 @@ function testCard(t) {
   const st = gbStat(t), open = gOpen === t.id, k = kieuOf(t);
   let h = `<article class="gtc${open ? ' open' : ''}"><button class="gtc-h" type="button" data-gopen="${esc(t.id)}" aria-expanded="${open}">
     <span class="kb k-${k}" title="${KIEU[k].n}, hệ số ${KIEU[k].w}">${KIEU[k].s}</span>
-    <span class="gtc-t"><b>${esc(t.ten)}</b><small>${LOAI[t.loai] || ''} · ${fmtDY(t.ngay)} · ${st.n} điểm</small></span>
+    <span class="gtc-t"><b>${esc(t.ten)}</b>${t.ghi ? `<i class="gtc-g">${esc(t.ghi)}</i>` : ''}<small>${LOAI[t.loai] || ''} · ${fmtDY(t.ngay)} · ${st.n} điểm</small></span>
     <span class="gtc-avg">${f1(st.avg)}<small>TB lớp</small></span></button>${st.n ? histHtml(st) : ''}`;
   if (open) {
     const ix = gbIndex(t), S = gbStudents(t.lop, [t]).filter(s => gbGet(ix, s)?.d != null)
@@ -2283,6 +2306,7 @@ function testCard(t) {
         <label class="field"><span>Tên bài</span><input type="text" id="gtf_ten" data-gtf="ten" data-id="${esc(t.id)}" value="${esc(t.ten)}" autocomplete="off"></label>
         <label class="field"><span>Loại điểm</span><select id="gtf_kieu" data-gtf="kieu" data-id="${esc(t.id)}">${kieuOpts(k)}</select></label>
         <label class="field"><span>Ngày</span><input type="date" id="gtf_ngay" data-gtf="ngay" data-id="${esc(t.id)}" value="${esc(t.ngay || '')}"></label>
+        <label class="field"><span>Ghi chú</span><input type="text" id="gtf_ghi" data-gtf="ghi" data-id="${esc(t.id)}" value="${esc(t.ghi || '')}" placeholder="VD: Chương II · đề 101" autocomplete="off"></label>
       </div>
       ${S.length ? `<details class="howto"><summary>Điểm từng em (${S.length})</summary><div class="ros"><div class="ros-wrap"><table><thead><tr><th>Hạng</th><th>SBD</th><th>Họ và tên</th><th>Điểm</th>${t.max && t.max !== 10 ? `<th>Gốc /${fmt(t.max)}</th>` : ''}<th>Xếp loại</th></tr></thead><tbody>${S.map((x, i) => `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(x.s.sbd)}</td><td>${esc(x.s.ten)}</td><td class="mono">${fmt(x.h.d)}</td>${t.max && t.max !== 10 ? `<td class="mono">${x.h.goc != null ? fmt(x.h.goc) : ''}</td>` : ''}<td>${vXepLoai(x.h.d, 10)}</td></tr>`).join('')}</tbody></table></div></div></details>` : ''}
       <div class="btnrow"><button class="btn" type="button" data-gb="so">${t.loai === 'tay' ? 'Nhập điểm trong sổ' : 'Xem trong sổ điểm'}</button><button class="btn" type="button" data-gb="x1" data-id="${esc(t.id)}">Excel bài này</button><button class="btn danger" type="button" data-gb="del" data-id="${esc(t.id)}">Xóa bài</button></div>
@@ -2304,17 +2328,49 @@ function renderTestsTab() {
   h += `<p class="hint">Sao lưu: <button class="btn link inline" type="button" data-gb="bak">Tải bản sao lưu sổ điểm (.json)</button> · <button class="btn link inline" type="button" data-gb="res">Khôi phục từ file</button></p>`;
   $('#gt_bai').innerHTML = h;
 }
+// Ẩn / hiện cột trong sổ điểm (lưu theo từng lớp trên máy này)
+const gbHidden = lop => new Set(((cfg.gbHide || {})[lop] || []));
+function gbSetHidden(lop, set) { cfg.gbHide ||= {}; cfg.gbHide[lop] = [...set]; saveCfg(); }
+const EYE = '<svg class="eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg class="eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function renderBook() {
   const lop = cfg.curClass, T = gbTests(lop), S = gbStudents(lop, T), ixs = T.map(gbIndex);
   if (!T.length) { $('#gt_so').innerHTML = '<div class="empty">Chưa có bài kiểm tra nào để lập sổ điểm. Lưu một bài đã chấm vào sổ, hoặc tạo cột điểm nhập tay ở tab <b>Bài kiểm tra</b>.</div>'; return; }
   if (!S.length) { $('#gt_so').innerHTML = '<div class="empty">Lớp chưa có học sinh. Nhập danh sách ở tab <b>Học sinh</b>.</div>'; return; }
+  const hid = gbHidden(lop), vis = T.map(t => !hid.has(t.id)), TV = T.filter((t, j) => vis[j]), nV = TV.length;
+  if (gCol && !T.some(t => t.id === gCol)) gCol = '';
   const V = S.map(st => T.map((t, j) => gbGet(ixs[j], st)?.d ?? null));
-  const cnt = k => T.filter(t => kieuOf(t) === k).length;
+  const byVis = !!cfg.gbAvgVis && nV < T.length, avgOf = v => byVis ? gbAvg(v.filter((x, j) => vis[j]), TV) : gbAvg(v, T);
+  const cnt = k => T.filter(t => kieuOf(t) === k).length, kinds = ['tx', 'gk', 'ck'].filter(cnt);
+  const allK = k => T.filter(t => kieuOf(t) === k).every(t => !hid.has(t.id)) && T.filter(t => kieuOf(t) !== k).every(t => hid.has(t.id));
+  const chips = T.map((t, j) => { const k = kieuOf(t);
+    return `<button type="button" class="gbc${vis[j] ? '' : ' off'}" data-gbct="${esc(t.id)}" aria-pressed="${vis[j]}" title="${vis[j] ? 'Bấm để ẩn cột' : 'Bấm để hiện cột'}: ${esc(t.ten)}">${vis[j] ? EYE : EYE_OFF}<span class="kb k-${k}">${KIEU[k].s}</span><span class="gbc-t"><b>${esc(t.ten)}</b>${t.ghi ? `<i>${esc(t.ghi)}</i>` : ''}</span><small>${fmtD(t.ngay)}</small></button>`; }).join('');
+  const ed = gCol && GB.tests.get(gCol);
+  const edHtml = ed ? (() => { const k = kieuOf(ed); return `<div class="gb-coled" id="gbColEd">
+      <div class="gce-h"><span class="kb k-${k}">${KIEU[k].s}</span><b>Sửa cột</b></div>
+      <div class="repgrid">
+        <label class="field"><span>Tên bài</span><input type="text" id="gcf_ten" data-gtf="ten" data-id="${esc(ed.id)}" value="${esc(ed.ten)}" autocomplete="off"></label>
+        <label class="field"><span>Ghi chú</span><input type="text" id="gcf_ghi" data-gtf="ghi" data-id="${esc(ed.id)}" value="${esc(ed.ghi || '')}" placeholder="VD: Chương II · đề 101 · làm tại lớp" autocomplete="off"></label>
+        <label class="field"><span>Loại điểm</span><select id="gcf_kieu" data-gtf="kieu" data-id="${esc(ed.id)}">${kieuOpts(k)}</select></label>
+        <label class="field"><span>Ngày</span><input type="date" id="gcf_ngay" data-gtf="ngay" data-id="${esc(ed.id)}" value="${esc(ed.ngay || '')}"></label>
+      </div>
+      <div class="btnrow"><button class="btn" type="button" data-gb="colx">Xong</button><button class="btn" type="button" data-gb="colhide" data-id="${esc(ed.id)}">Ẩn cột này</button></div>
+    </div>`; })() : '';
+  const avgLab = byVis ? 'TB cột hiện' : 'TB môn';
   $('#gt_so').innerHTML = `<div class="btnrow"><button class="btn" type="button" data-gb="xlsx">Xuất sổ điểm Excel</button><button class="btn" type="button" data-gb="tay2">+ Cột điểm nhập tay</button></div>
-    <p class="hint tip">${cnt('tx')} bài thường xuyên · ${cnt('gk')} giữa kì · ${cnt('ck')} cuối kì. <b>TB môn</b> = (tổng điểm TX + 2 × GK + 3 × CK) chia (số bài TX + 2 × số GK + 3 × số CK), theo Thông tư 22; bài thiếu điểm không tính. Chạm vào ô để sửa điểm.</p>
-    <div class="gb-wrap"><table class="gb"><thead><tr><th class="c-ten">Họ và tên</th>${T.map(t => { const k = kieuOf(t); return `<th class="c-t" title="${esc(t.ten)} · ${KIEU[k].n} · ${fmtDY(t.ngay)}"><span class="kb k-${k}">${KIEU[k].s}</span><span class="th-n">${esc(t.ten)}</span><small>${fmtD(t.ngay)}</small></th>`; }).join('')}<th class="c-avg">TB môn</th></tr></thead>
-    <tbody>${S.map((st, i) => `<tr><td class="c-ten"><span class="mono muted">${esc(st.stt || '')}</span> ${esc(st.ten)}${st.extra ? ' <small class="muted">(ngoài DS)</small>' : ''}</td>${T.map((t, j) => { const v = V[i][j]; return `<td class="c-sc${v == null ? '' : v < 5 ? ' lo' : v >= 8 ? ' hi' : ''}"><input class="sc-in" type="text" inputmode="decimal" data-gcell="${esc(t.id)}|${esc(stKey(st))}" value="${v == null ? '' : fmt(v)}" aria-label="${esc(st.ten)}, ${esc(t.ten)}" autocomplete="off"></td>`; }).join('')}<td class="c-avg">${f1(gbAvg(V[i], T))}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td class="c-ten">TB lớp</td>${T.map(t => `<td>${f1(gbStat(t).avg)}</td>`).join('')}<td>${f1((() => { const a = V.map(v => gbAvg(v, T)).filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; })())}</td></tr></tfoot></table></div>`;
+    <section class="gb-cols" aria-label="Ẩn hiện cột điểm">
+      <div class="gbc-h"><div><b>Cột điểm</b><small>${nV}/${T.length} cột đang hiện · chạm để ẩn hoặc hiện</small></div>
+        <div class="gbc-q" role="group" aria-label="Lọc nhanh"><button type="button" class="pchip" data-gb="colall" aria-pressed="${nV === T.length}">Tất cả</button>${kinds.length > 1 ? kinds.map(k => `<button type="button" class="pchip" data-gb="colk" data-k="${k}" aria-pressed="${allK(k)}">${KIEU[k].s}</button>`).join('') : ''}</div></div>
+      <div class="gbc-list">${chips}</div>
+      ${nV < T.length ? `<label class="check gbc-avg"><input type="checkbox" data-gbavg ${byVis ? 'checked' : ''}> Tính TB chỉ theo các cột đang hiện</label>` : ''}
+    </section>
+    <p class="hint tip">${cnt('tx')} bài thường xuyên · ${cnt('gk')} giữa kì · ${cnt('ck')} cuối kì. <b>TB môn</b> = (tổng điểm TX + 2 × GK + 3 × CK) chia (số bài TX + 2 × số GK + 3 × số CK), theo Thông tư 22; bài thiếu điểm không tính. Chạm vào ô để sửa điểm, chạm tên cột để thêm ghi chú.</p>
+    ${edHtml}
+    ${nV ? `<div class="gb-wrap"><table class="gb"><thead><tr><th class="c-ten">Họ và tên</th>${TV.map(t => { const k = kieuOf(t); return `<th class="c-t${gCol === t.id ? ' cur' : ''}"><button type="button" class="th-b" data-gbce="${esc(t.id)}" title="${esc(t.ten)}${t.ghi ? ' · ' + esc(t.ghi) : ''} · ${KIEU[k].n} · ${fmtDY(t.ngay)}. Chạm để sửa tên, ghi chú"><span class="kb k-${k}">${KIEU[k].s}</span><span class="th-n">${esc(t.ten)}</span>${t.ghi ? `<span class="th-g">${esc(t.ghi)}</span>` : ''}<small>${fmtD(t.ngay)}</small></button></th>`; }).join('')}<th class="c-avg">${avgLab}</th></tr></thead>
+    <tbody>${S.map((st, i) => `<tr><td class="c-ten"><span class="mono muted">${esc(st.stt || '')}</span> ${esc(st.ten)}${st.extra ? ' <small class="muted">(ngoài DS)</small>' : ''}</td>${T.map((t, j) => { if (!vis[j]) return ''; const v = V[i][j]; return `<td class="c-sc${v == null ? '' : v < 5 ? ' lo' : v >= 8 ? ' hi' : ''}"><input class="sc-in" type="text" inputmode="decimal" data-gcell="${esc(t.id)}|${esc(stKey(st))}" value="${v == null ? '' : fmt(v)}" aria-label="${esc(st.ten)}, ${esc(t.ten)}" autocomplete="off"></td>`; }).join('')}<td class="c-avg">${f1(avgOf(V[i]))}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td class="c-ten">TB lớp</td>${TV.map(t => `<td>${f1(gbStat(t).avg)}</td>`).join('')}<td>${f1((() => { const a = V.map(avgOf).filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; })())}</td></tr></tfoot></table></div>`
+    : `<div class="empty">Đang ẩn hết ${T.length} cột. Chạm vào một cột ở trên hoặc bấm <b>Tất cả</b> để hiện lại.</div>`}
+    ${nV < T.length && !byVis ? `<p class="hint">TB môn vẫn tính đủ ${T.length} bài, kể cả ${T.length - nV} cột đang ẩn.</p>` : ''}`;
 }
 function gbCellSet(tid, key, raw) {
   const t = GB.tests.get(tid); if (!t) return;
@@ -2392,14 +2448,14 @@ const XL_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.she
 async function gbXlsx(lop) {
   if (!window.XLSX) await loadScript(XLSX_SRC);
   const T = gbTests(lop), S = gbStudents(lop, T), ixs = T.map(gbIndex);
-  const rows = [['STT', 'SBD', 'Họ và tên', ...T.map(t => `${t.ten} (${KIEU[kieuOf(t)].s} ${fmtD(t.ngay)})`), 'TB môn']];
+  const rows = [['STT', 'SBD', 'Họ và tên', ...T.map(t => `${t.ten}${t.ghi ? ' – ' + t.ghi : ''} (${KIEU[kieuOf(t)].s} ${fmtD(t.ngay)})`), 'TB môn']];
   S.forEach(st => { const v = T.map((t, j) => gbGet(ixs[j], st)?.d ?? null); const a = gbAvg(v, T); rows.push([st.stt || '', st.sbd || '', st.ten || '', ...v.map(x => x == null ? '' : x), a == null ? '' : a]); });
   rows.push(['', '', 'TB lớp', ...T.map(t => { const s = gbStat(t); return s.n ? Math.round(s.avg * 100) / 100 : ''; }), '']);
   const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 5 }, { wch: 10 }, { wch: 26 }, ...T.map(() => ({ wch: 14 })), { wch: 9 }];
-  const info = [['Tên bài', 'Loại điểm', 'Hệ số', 'Ngày', 'Hình thức', 'Số điểm', 'TB', 'Cao nhất', 'Thấp nhất', 'Tỉ lệ ≥ 5']];
-  T.forEach(t => { const s = gbStat(t), k = kieuOf(t); info.push([t.ten, KIEU[k].n, KIEU[k].w, fmtDY(t.ngay), LOAI[t.loai] || '', s.n, s.n ? Math.round(s.avg * 100) / 100 : '', s.n ? s.max : '', s.n ? s.min : '', s.n ? Math.round(s.pass * 100) + '%' : '']); });
+  const info = [['Tên bài', 'Ghi chú', 'Loại điểm', 'Hệ số', 'Ngày', 'Hình thức', 'Số điểm', 'TB', 'Cao nhất', 'Thấp nhất', 'Tỉ lệ ≥ 5']];
+  T.forEach(t => { const s = gbStat(t), k = kieuOf(t); info.push([t.ten, t.ghi || '', KIEU[k].n, KIEU[k].w, fmtDY(t.ngay), LOAI[t.loai] || '', s.n, s.n ? Math.round(s.avg * 100) / 100 : '', s.n ? s.max : '', s.n ? s.min : '', s.n ? Math.round(s.pass * 100) + '%' : '']); });
   info.push([], ['TB môn = (tổng điểm TX + 2 × GK + 3 × CK) / (số bài TX + 2 × số GK + 3 × số CK), theo Thông tư 22; bài thiếu điểm không tính.']);
-  const ws2 = XLSX.utils.aoa_to_sheet(info); ws2['!cols'] = [{ wch: 30 }, { wch: 13 }, { wch: 6 }, { wch: 11 }, { wch: 14 }, { wch: 8 }, { wch: 7 }, { wch: 9 }, { wch: 9 }, { wch: 9 }];
+  const ws2 = XLSX.utils.aoa_to_sheet(info); ws2['!cols'] = [{ wch: 30 }, { wch: 24 }, { wch: 13 }, { wch: 6 }, { wch: 11 }, { wch: 14 }, { wch: 8 }, { wch: 7 }, { wch: 9 }, { wch: 9 }, { wch: 9 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sổ điểm'); XLSX.utils.book_append_sheet(wb, ws2, 'Bài kiểm tra');
   await saveFile(`so-diem-lop-${slug(lop)}-${todayISO()}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), `Đã lưu sổ điểm lớp ${lop}`);
 }
@@ -6673,8 +6729,14 @@ $('#stepClass').addEventListener('click', e => {
   }
   const o = e.target.closest('[data-gopen]'); if (o) { gOpen = gOpen === o.dataset.gopen ? '' : o.dataset.gopen; renderClass(true); return; }
   const s = e.target.closest('[data-gstu]'); if (s) { gSel = s.dataset.gstu; renderClass(true); $('#gSel')?.focus({ preventScroll: true }); $('#gSel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const ct = e.target.closest('[data-gbct]'); if (ct) { const lop = cfg.curClass, H = gbHidden(lop), id = ct.dataset.gbct; if (H.has(id)) H.delete(id); else { H.add(id); if (gCol === id) gCol = ''; } gbSetHidden(lop, H); renderClass(true); return; }
+  const ce = e.target.closest('[data-gbce]'); if (ce) { gCol = gCol === ce.dataset.gbce ? '' : ce.dataset.gbce; renderClass(true); if (gCol) { $('#gbColEd')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => $('#gcf_ghi')?.focus({ preventScroll: true }), 60); } return; }
   const b = e.target.closest('[data-gb]'); if (!b) return;
   const lop = cfg.curClass, act = b.dataset.gb, t = b.dataset.id && GB.tests.get(b.dataset.id);
+  if (act === 'colall') { gbSetHidden(lop, new Set()); renderClass(true); return; }
+  if (act === 'colk') { gbSetHidden(lop, new Set(gbTests(lop).filter(x => kieuOf(x) !== b.dataset.k).map(x => x.id))); gCol = ''; renderClass(true); return; }
+  if (act === 'colx') { gCol = ''; renderClass(true); return; }
+  if (act === 'colhide' && t) { const H = gbHidden(lop); H.add(t.id); gbSetHidden(lop, H); gCol = ''; renderClass(true); toast(`Đã ẩn cột “${t.ten}”`, { label: 'Hoàn tác', fn: () => { const H2 = gbHidden(lop); H2.delete(t.id); gbSetHidden(lop, H2); renderClass(true); } }); return; }
   if (act === 'tay' || act === 'tay2') { gTay = act === 'tay2' ? true : !gTay; gTab = 'bai'; renderClass(true); if (gTay) $('#gtTen')?.focus(); }
   else if (act === 'tayx') { gTay = false; renderClass(true); }
   else if (act === 'tayok') {
@@ -6705,6 +6767,7 @@ $('#stepClass').addEventListener('change', e => {
     setTimeout(() => { const k = document.activeElement?.dataset?.gcell; renderClass(true); if (k) document.querySelector(`[data-gcell="${attrQ(k)}"]`)?.focus(); }, 0);
     return;
   }
+  if (el.dataset?.gbavg !== undefined) { cfg.gbAvgVis = el.checked; saveCfg(); renderClass(true); return; }
   if (el.dataset?.gtf) {
     const t = GB.tests.get(el.dataset.id); if (!t) return;
     const v = el.value.trim(); if (el.dataset.gtf === 'ten' && !v) { el.value = t.ten; return; }
@@ -7894,7 +7957,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.02-0715';
+var APP_VER = '2026.12.02-0741';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
