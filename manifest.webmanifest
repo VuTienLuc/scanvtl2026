@@ -1,7 +1,7 @@
 {
-  "name": "Chấm Phiếu AI – thầy Vũ Tiến Lực",
-  "short_name": "Chấm Phiếu",
-  "description": "Quét và chấm phiếu trắc nghiệm bằng camera, xuất điểm cả lớp.",
+  "name": "Chấm Phiếu VTL – Thầy Vũ Tiến Lực",
+  "short_name": "Phiếu VTL",
+  "description": "Chấm phiếu trắc nghiệm bằng camera, kiểm tra nhanh bằng thẻ giơ tay. Tác giả: Thầy Vũ Tiến Lực, Trường THPT Nguyễn Hữu Cảnh.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",

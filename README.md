@@ -1,4 +1,6 @@
-# Chấm Phiếu AI
+# Chấm Phiếu VTL
+
+Tác giả: Thầy Vũ Tiến Lực – Trường THPT Nguyễn Hữu Cảnh.
 
 Ứng dụng một file HTML của thầy Vũ Tiến Lực (THPT Nguyễn Hữu Cảnh) để chấm bài trên điện thoại:
 

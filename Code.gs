@@ -1,6 +1,6 @@
 /**
- * CHẤM PHIẾU AI – KẾT NỐI GOOGLE SHEET
- * Lưu danh sách lớp và điểm từ app Chấm Phiếu AI vào Google Sheet này.
+ * CHẤM PHIẾU VTL – KẾT NỐI GOOGLE SHEET
+ * Lưu danh sách lớp và điểm từ app Chấm Phiếu VTL (thầy Vũ Tiến Lực) vào Google Sheet này.
  *
  * CÀI ĐẶT (làm 1 lần):
  * 1. Tạo một Google Sheet mới (ví dụ "Sổ điểm Toán").
@@ -31,7 +31,7 @@ const PREFIX = 'Lớp ';
 const HEAD_BG = '#e8ecf9';
 
 function doGet() {
-  return out_({ ok: true, app: 'cham-phieu-ai', msg: 'Kết nối hoạt động. Dán URL này vào app Chấm Phiếu AI.' });
+  return out_({ ok: true, app: 'cham-phieu-ai', msg: 'Kết nối hoạt động. Dán URL này vào app Chấm Phiếu VTL.' });
 }
 
 function doPost(e) {
