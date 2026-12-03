@@ -4226,70 +4226,169 @@ async function downloadTemplate() {
 
 /* ---------- Nhận 4 ô vuông góc phiếu, nắn phẳng ---------- */
 const detCanvas = document.createElement('canvas');
-function detectQuad(src, sw, sh, maxSide) {
-  const k = Math.min(1, (maxSide || 480) / Math.max(sw, sh));
-  const w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k)), N = w * h;
+// Tìm 4 ô vuông đen ở góc phiếu. Chịu được ô in mờ, in sọc, nền bàn sẫm màu, phiếu nhỏ trong khung (máy để xa).
+// So mỗi điểm với độ sáng giấy quanh nó (lọc cực đại cục bộ) thay vì trung bình vùng, nên ô sát mép phiếu, cạnh nền tối vẫn nổi rõ.
+// Thử vài ngưỡng, gom các ô "gần vuông", rồi chọn bộ 4 ô tạo thành tứ giác hợp lý nhất: lồi, các ô cỡ gần nhau,
+// tỉ lệ cạnh đúng khổ phiếu, cỡ ô khớp cỡ phiếu, bên trong là giấy sáng. Trả về null nếu không chắc.
+function detectQuad(src, sw, sh, maxSide, opt) {
+  opt = opt || {};
+  const k = Math.min(1, (maxSide || 640) / Math.max(sw, sh));
+  const w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k)), N = w * h, md0 = Math.min(w, h);
   detCanvas.width = w; detCanvas.height = h;
   const x = detCanvas.getContext('2d', { willReadFrequently: true });
   x.drawImage(src, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data, g = new Uint8Array(N);
   for (let i = 0; i < N; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
-  const W1 = w + 1, I = new Float64Array(W1 * (h + 1));
-  for (let yy = 0; yy < h; yy++) { let row = 0; for (let xx = 0; xx < w; xx++) { row += g[yy * w + xx]; I[(yy + 1) * W1 + xx + 1] = I[yy * W1 + xx + 1] + row; } }
-  const r = Math.max(6, Math.round(Math.min(w, h) / 10)), bin = new Uint8Array(N);
-  for (let yy = 0; yy < h; yy++) {
-    const y1 = Math.max(0, yy - r), y2 = Math.min(h - 1, yy + r);
-    for (let xx = 0; xx < w; xx++) {
-      const x1 = Math.max(0, xx - r), x2 = Math.min(w - 1, xx + r);
-      const sum = I[(y2 + 1) * W1 + x2 + 1] - I[y1 * W1 + x2 + 1] - I[(y2 + 1) * W1 + x1] + I[y1 * W1 + x1];
-      const mean = sum / ((x2 - x1 + 1) * (y2 - y1 + 1)), v = g[yy * w + xx];
-      bin[yy * w + xx] = v < mean * 0.62 && v < 150 ? 1 : 0;
+  // độ sáng giấy quanh mỗi điểm: cực đại trong cửa sổ (2R+1)², tách hàng/cột (van Herk)
+  const R = Math.max(4, Math.round(md0 * 0.055)), Wn = 2 * R + 1;
+  const maxLine = (inp, out, n, stride, off) => {
+    const pre = new Uint8Array(n), suf = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const v = inp[off + i * stride]; pre[i] = i % Wn ? Math.max(pre[i - 1], v) : v; }
+    for (let i = n - 1; i >= 0; i--) { const v = inp[off + i * stride]; suf[i] = (i % Wn === Wn - 1 || i === n - 1) ? v : Math.max(suf[i + 1], v); }
+    for (let i = 0; i < n; i++) { const a = Math.max(0, i - R), b = Math.min(n - 1, i + R); out[off + i * stride] = Math.max(suf[a], pre[b]); }
+  };
+  const tmp = new Uint8Array(N), B = new Uint8Array(N);
+  for (let yy = 0; yy < h; yy++) maxLine(g, tmp, w, 1, yy * w);
+  for (let xx = 0; xx < w; xx++) maxLine(tmp, B, h, w, xx);
+  // mức sáng của giấy trong ảnh: phân vị 95 (giấy là vùng sáng nhất)
+  const hist = new Uint32Array(256); for (let i = 0; i < N; i++) hist[g[i]]++;
+  let acc = 0, pRef = 255; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= N * 0.05) { pRef = v; break; } }
+  const lab = new Int32Array(N), stack = new Int32Array(N), bin = new Uint8Array(N);
+  const minS = Math.max(4, Math.max(w, h) * 0.006), maxS = md0 * 0.1, cands = [];   // ô góc ≈ 3% cạnh dài phiếu; phiếu chiếm từ ~30% khung hình
+  for (const th of [0.55, 0.7, 0.82]) {
+    for (let i = 0; i < N; i++) { const b = B[i], v = g[i]; bin[i] = b > 70 && v < b * th && b - v > 28 ? 1 : 0; }
+    // vá khe 1 điểm ảnh (ô in sọc do máy in thiếu mực)
+    for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) { const i = yy * w + xx; if (!bin[i] && ((bin[i - w] && bin[i + w]) || (bin[i - 1] && bin[i + 1]))) bin[i] = 2; }
+    lab.fill(0); let nl = 0;
+    for (let i = 0; i < N; i++) {
+      if (!bin[i] || lab[i]) continue;
+      nl++; let sp = 0; stack[sp++] = i; lab[i] = nl;
+      let mnx = w, mxx = 0, mny = h, mxy = 0, cnt = 0, sx = 0, sy = 0, sg = 0, sb = 0;
+      while (sp) {
+        const j = stack[--sp], jx = j % w, jy = (j - jx) / w;
+        cnt++; sx += jx; sy += jy; sg += g[j]; sb += B[j];
+        if (jx < mnx) mnx = jx; if (jx > mxx) mxx = jx; if (jy < mny) mny = jy; if (jy > mxy) mxy = jy;
+        if (jx > 0 && bin[j - 1] && !lab[j - 1]) { lab[j - 1] = nl; stack[sp++] = j - 1; }
+        if (jx < w - 1 && bin[j + 1] && !lab[j + 1]) { lab[j + 1] = nl; stack[sp++] = j + 1; }
+        if (jy > 0 && bin[j - w] && !lab[j - w]) { lab[j - w] = nl; stack[sp++] = j - w; }
+        if (jy < h - 1 && bin[j + w] && !lab[j + w]) { lab[j + w] = nl; stack[sp++] = j + w; }
+      }
+      const bw = mxx - mnx + 1, bh = mxy - mny + 1;
+      if (bw < minS || bh < minS || bw > maxS || bh > maxS) continue;
+      const ar = bw / bh; if (ar < 0.6 || ar > 1.65) continue;
+      const fill = cnt / (bw * bh); if (fill < 0.62) continue;
+      // ô vuông: điểm xa nhất cách tâm ≈ 0,71·√diện tích; ô tròn tô ≈ 0,56 (không đổi khi xoay)
+      const cx = sx / cnt, cy = sy / cnt; let m2 = 0;
+      for (let yy = mny; yy <= mxy; yy++) for (let xx = mnx; xx <= mxx; xx++) if (lab[yy * w + xx] === nl) { const dd = (xx - cx) ** 2 + (yy - cy) ** 2; if (dd > m2) m2 = dd; }
+      const sq = (Math.sqrt(m2) + 0.7) / Math.sqrt(cnt);
+      if (sq < 0.64) continue;
+      // vòng ngay ngoài ô phải là giấy trắng (ô góc in trên phiếu), ô tối trên nền bàn thì vòng ngoài cũng tối
+      const s0 = Math.sqrt(cnt), rg = [];
+      for (let t = 0; t < 16; t++) { const an = t * Math.PI / 8, rr = s0 * (t % 2 ? 0.95 : 0.85); rg.push(g[Math.max(0, Math.min(h - 1, Math.round(cy + Math.sin(an) * rr))) * w + Math.max(0, Math.min(w - 1, Math.round(cx + Math.cos(an) * rr)))]); }
+      rg.sort((p, q) => p - q);
+      const c = { x: cx, y: cy, a: cnt, s: s0, dark: sg / cnt, paper: sb / cnt, ring: rg[6], q: Math.min(1, fill) * Math.min(1, sq / 0.7) };
+      if (c.ring - c.dark < 30 || c.ring < pRef * 0.55) continue;
+      const dup = cands.find(o => Math.hypot(o.x - cx, o.y - cy) < Math.max(o.s, c.s) * 0.6);
+      if (dup) { if (c.q > dup.q + 0.02 || (Math.abs(c.q - dup.q) <= 0.02 && c.a > dup.a)) Object.assign(dup, c); continue; }
+      cands.push(c);
     }
-  }
-  const lab = new Int32Array(N), stack = new Int32Array(N), cands = [];
-  const minS = Math.max(4, Math.min(w, h) * 0.012), maxS = Math.min(w, h) * 0.09;
-  let nl = 0;
-  for (let i = 0; i < N; i++) {
-    if (!bin[i] || lab[i]) continue;
-    nl++; let sp = 0; stack[sp++] = i; lab[i] = nl;
-    let mnx = w, mxx = 0, mny = h, mxy = 0, cnt = 0, sx = 0, sy = 0;
-    while (sp) {
-      const j = stack[--sp], jx = j % w, jy = (j - jx) / w;
-      cnt++; sx += jx; sy += jy;
-      if (jx < mnx) mnx = jx; if (jx > mxx) mxx = jx; if (jy < mny) mny = jy; if (jy > mxy) mxy = jy;
-      if (jx > 0 && bin[j - 1] && !lab[j - 1]) { lab[j - 1] = nl; stack[sp++] = j - 1; }
-      if (jx < w - 1 && bin[j + 1] && !lab[j + 1]) { lab[j + 1] = nl; stack[sp++] = j + 1; }
-      if (jy > 0 && bin[j - w] && !lab[j - w]) { lab[j - w] = nl; stack[sp++] = j - w; }
-      if (jy < h - 1 && bin[j + w] && !lab[j + w]) { lab[j + w] = nl; stack[sp++] = j + w; }
-    }
-    const bw = mxx - mnx + 1, bh = mxy - mny + 1;
-    if (bw < minS || bh < minS || bw > maxS || bh > maxS) continue;
-    const ar = bw / bh; if (ar < 0.65 || ar > 1.55) continue;
-    if (cnt / (bw * bh) < 0.5) continue;                // bỏ khung rỗng, nét chữ
-    // Ô vuông: khoảng cách xa nhất tới tâm ≈ 0,71·√diện tích; ô tròn tô ≈ 0,56 (không phụ thuộc góc xoay)
-    const cx = sx / cnt, cy = sy / cnt; let md = 0;
-    for (let yy = mny; yy <= mxy; yy++) for (let xx = mnx; xx <= mxx; xx++) if (lab[yy * w + xx] === nl) { const dd = (xx - cx) ** 2 + (yy - cy) ** 2; if (dd > md) md = dd; }
-    if ((Math.sqrt(md) + 0.7) / Math.sqrt(cnt) < 0.64) continue;   // +0,7: bù kích thước điểm ảnh
-    cands.push({ x: cx, y: cy, a: cnt });
   }
   if (cands.length < 4) return null;
-  const pick = f => cands.reduce((b, c) => (f(c) > f(b) ? c : b));
-  const tl = pick(c => -(c.x + c.y)), br = pick(c => c.x + c.y), tr = pick(c => c.x - c.y), bl = pick(c => c.y - c.x);
-  const q = [tl, tr, br, bl];
-  if (new Set(q).size < 4) return null;
-  const areas = q.map(c => c.a); if (Math.max(...areas) / Math.min(...areas) > 3.2) return null;
-  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const top = dist(tl, tr), bot = dist(bl, br), lef = dist(tl, bl), rig = dist(tr, br);
-  if (top / bot > 1.45 || bot / top > 1.45 || lef / rig > 1.45 || rig / lef > 1.45) return null;
-  let cross = 0, sign = 0, area = 0;
-  for (let i = 0; i < 4; i++) {
-    const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4];
-    const z = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
-    if (!sign) sign = Math.sign(z); else if (Math.sign(z) !== sign) return null;
-    area += a.x * b.y - b.x * a.y; cross++;
+  // giữ tối đa 22 ô "giống ô góc" nhất để thử ghép
+  const C = cands.sort((a, b) => b.q * b.s - a.q * a.s).slice(0, 22), n = C.length;
+  if (opt.debug) opt.debug.cands = C.map(c => ({ ...c, x: c.x / k, y: c.y / k, s: c.s / k }));
+  const [aLo, aHi] = opt.aspect || [1.18, 1.85];
+  const clampI = (px, py) => Math.max(0, Math.min(h - 1, Math.round(py))) * w + Math.max(0, Math.min(w - 1, Math.round(px)));
+  const bAt = (px, py) => B[clampI(px, py)];   // độ sáng giấy quanh điểm, không bị chữ, ô tròn làm tối
+  // ô góc đứng riêng: phía trong phiếu, sát ô là giấy trắng; ô tròn tô thì có các ô tròn khác ngay cạnh
+  const lonely = (p, mx, my) => {
+    const a0 = Math.atan2(my - p.y, mx - p.x); let dk = 0;
+    for (const rr of [1.15, 1.4, 1.65]) for (const da of [-0.7, -0.35, 0, 0.35, 0.7]) {
+      const i = clampI(p.x + Math.cos(a0 + da) * rr * p.s, p.y + Math.sin(a0 + da) * rr * p.s);
+      if (g[i] < B[i] * 0.72 && B[i] - g[i] > 30) dk++;
+    }
+    return dk <= 2;
+  };
+  const big4 = opt.debug ? C.slice().sort((p, q) => q.s - p.s).slice(0, 4) : null;
+  const no = (P, why) => { if (big4 && P.every(p => big4.includes(p) || p.pred)) (opt.debug.why ||= []).push(why); return 0; };
+  const evalQuad = (P, minA) => {
+    const sMin = Math.min(P[0].s, P[1].s, P[2].s, P[3].s), sMax = Math.max(P[0].s, P[1].s, P[2].s, P[3].s);
+    if (sMax / sMin > 1.9) return no(P, 1);
+    const mx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4, my = (P[0].y + P[1].y + P[2].y + P[3].y) / 4;
+    P.sort((u, v) => Math.atan2(u.y - my, u.x - mx) - Math.atan2(v.y - my, v.x - mx));
+    let sign = 0, area = 0;
+    for (let i = 0; i < 4; i++) {
+      const p = P[i], q = P[(i + 1) % 4], r = P[(i + 2) % 4];
+      const z = (q.x - p.x) * (r.y - q.y) - (q.y - p.y) * (r.x - q.x);
+      if (!sign) sign = Math.sign(z); else if (Math.sign(z) !== sign) return no(P, 2);
+      area += p.x * q.y - q.x * p.y;
+    }
+    area = Math.abs(area) / 2;
+    if (area < (opt.minArea ?? 0.012) * N || area <= minA) return no(P, 3);
+    const L = (u, v) => Math.hypot(u.x - v.x, u.y - v.y);
+    const s0 = L(P[0], P[1]), s1 = L(P[1], P[2]), s2 = L(P[2], P[3]), s3 = L(P[3], P[0]);
+    if (Math.max(s0, s2) / Math.min(s0, s2) > 1.5 || Math.max(s1, s3) / Math.min(s1, s3) > 1.5) return no(P, 4);
+    for (let i = 0; i < 4; i++) {   // góc phiếu trong ảnh không lệch quá xa góc vuông (55°–125°)
+      const p = P[i], a = P[(i + 3) % 4], c = P[(i + 1) % 4], ux = a.x - p.x, uy = a.y - p.y, vx = c.x - p.x, vy = c.y - p.y;
+      if (Math.abs(ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy)) > 0.57) return no(P, 10);
+    }
+    const A1 = (s0 + s2) / 2, A2 = (s1 + s3) / 2, lng = Math.max(A1, A2), asp = lng / Math.min(A1, A2);
+    if (asp < aLo || asp > aHi) return no(P, 5);
+    const sAvg = (P[0].s + P[1].s + P[2].s + P[3].s) / 4, rs = sAvg / lng;   // ô góc ≈ 3% cạnh dài phiếu
+    if (rs < (opt.rsLo ?? 0.014) || rs > (opt.rsHi ?? 0.065)) return no(P, 6);
+    // bên trong tứ giác là giấy sáng đều
+    const ins = [];
+    for (const u of [0.12, 0.31, 0.5, 0.69, 0.88]) for (const v of [0.12, 0.31, 0.5, 0.69, 0.88]) {
+      const tx = P[0].x + (P[1].x - P[0].x) * u, ty = P[0].y + (P[1].y - P[0].y) * u, bx2 = P[3].x + (P[2].x - P[3].x) * u, by2 = P[3].y + (P[2].y - P[3].y) * u;
+      ins.push(bAt(tx + (bx2 - tx) * v, ty + (by2 - ty) * v));
+    }
+    ins.sort((p, q) => p - q);
+    const paperIn = ins[22], darkAvg = (P[0].dark + P[1].dark + P[2].dark + P[3].dark) / 4;
+    if (paperIn < 80 || paperIn < darkAvg + 30 || ins[3] < paperIn * 0.62) return no(P, 7);
+    if (Math.min(P[0].ring, P[1].ring, P[2].ring, P[3].ring) < paperIn * 0.72) return no(P, 8);   // ô góc nằm trên giấy, không phải trên nền bàn
+    if (!P.every(p => p.pred || lonely(p, mx, my))) return no(P, 9);
+    return area;
+  };
+  let best = null;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let e = c + 1; e < n; e++) {
+    const P = [C[a], C[b], C[c], C[e]], ar = evalQuad(P, best ? best.area : 0);
+    if (ar) best = { P, area: ar };
   }
-  if (Math.abs(area) / 2 < 0.06 * N) return null;   // phiếu ngang trong ảnh dọc chỉ chiếm ≈ 15–20% khung hình
-  return { quad: q.map(c => [c.x / k, c.y / k]), qs: q.map(c => [c.x, c.y]), g, w, h };
+  // Ô góc thứ tư in quá mờ: đoán vị trí từ 3 ô còn lại (hình bình hành) rồi dò ô sẫm hơn giấy quanh đó
+  if (!best && opt.guess4 !== false) {
+    const probe = (px, py, s) => {   // tìm ô s×s sẫm nhất quanh (px, py)
+      let bx = px, by = py, bv = 1e9; const st = Math.max(1, s / 4), hs = s / 2;
+      for (let dy = -1.2 * s; dy <= 1.2 * s; dy += st) for (let dx = -1.2 * s; dx <= 1.2 * s; dx += st) {
+        let sm = 0, m = 0; for (let yy = -hs; yy <= hs; yy += st) for (let xx = -hs; xx <= hs; xx += st) { sm += g[clampI(px + dx + xx, py + dy + yy)]; m++; }
+        if (sm / m < bv) { bv = sm / m; bx = px + dx; by = py + dy; }
+      }
+      return { x: bx, y: by, v: bv };
+    };
+    let bestA = 0;
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) for (let c = a + 1; c < n; c++) {
+      if (b === a || b === c) continue;
+      const A = C[a], V = C[b], Cc = C[c];   // V là đỉnh góc vuông
+      const ux = A.x - V.x, uy = A.y - V.y, vx = Cc.x - V.x, vy = Cc.y - V.y, lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+      if (!lu || !lv) continue;
+      const cosA = (ux * vx + uy * vy) / (lu * lv); if (Math.abs(cosA) > 0.34) continue;      // gần vuông góc (±20°)
+      const asp = Math.max(lu, lv) / Math.min(lu, lv); if (asp < aLo || asp > aHi) continue;
+      if (lu * lv <= bestA) continue;
+      const s = (A.s + V.s + Cc.s) / 3, px = A.x + Cc.x - V.x, py = A.y + Cc.y - V.y;
+      if (px < s || py < s || px > w - 1 - s || py > h - 1 - s) continue;
+      const pr = probe(px, py, s), paper = bAt(pr.x, pr.y);
+      if (paper - pr.v < 10) continue;   // không thấy dấu vết ô góc
+      const D = { x: pr.x, y: pr.y, s, a: s * s, dark: pr.v, ring: paper, pred: true };
+      const ar = evalQuad([A, V, Cc, D], 0);
+      if (ar) { bestA = lu * lv; best = { P: [A, V, Cc, D].sort((u, v) => 0), area: ar, guess: true }; best.P = [A, V, Cc, D]; }
+    }
+    if (best) { const mx = best.P.reduce((t, p) => t + p.x, 0) / 4, my = best.P.reduce((t, p) => t + p.y, 0) / 4; best.P.sort((u, v) => Math.atan2(u.y - my, u.x - mx) - Math.atan2(v.y - my, v.x - mx)); }
+  }
+  if (!best) return null;
+  // thứ tự: trên trái, trên phải, dưới phải, dưới trái (theo ảnh)
+  let P = best.P; const i0 = P.reduce((bi, p, i) => (p.x + p.y < P[bi].x + P[bi].y ? i : bi), 0);
+  P = [0, 1, 2, 3].map(i => P[(i0 + i) % 4]);
+  if ((P[1].x - P[0].x) * (P[3].y - P[0].y) - (P[1].y - P[0].y) * (P[3].x - P[0].x) < 0) P = [P[0], P[3], P[2], P[1]];   // giữ chiều kim đồng hồ
+  return { quad: P.map(c => [c.x / k, c.y / k]), qs: P.map(c => [c.x, c.y]), size: P.map(c => c.s / k), guess: !!best.guess, guessI: P.findIndex(c => c.pred), g, w, h };
 }
 function homography(P, Q) {   // P: điểm đích, Q: điểm nguồn → H với Q ~ H·P
   const A = [];
@@ -4379,7 +4478,7 @@ async function openScanner(target) {
   $('#scanLast').style.visibility = 'hidden'; scanHud(); scanSay('Đang mở camera…');
   try { scan.audio = scan.audio || new (window.AudioContext || window.webkitAudioContext)(); scan.audio.resume?.(); } catch (e) { scan.audio = null; }
   try {
-    scan.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    scan.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });   // ảnh lớn: để máy xa vẫn đủ nét
   } catch (e) {
     closeScanner();
     const pick = { label: 'Chụp từng phiếu', fn: () => (scan.target === 'van' ? $('#vanCamIn') : $('#camIn')).click() };
@@ -4393,7 +4492,7 @@ async function openScanner(target) {
   const caps = scan.track.getCapabilities?.() || {};
   $('#scanTorch').style.visibility = caps.torch ? 'visible' : 'hidden';
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
-  scanSay(scan.target === 'van' ? 'Đặt trang bài làm vào khung' : 'Đặt phiếu vào khung, thấy đủ 4 ô vuông đen ở góc');
+  scanSay(scan.target === 'van' ? 'Đặt trang bài làm vào khung' : 'Hướng camera vào phiếu, thấy đủ 4 ô vuông đen ở góc');
   scanChips({});
   scan.raf = requestAnimationFrame(scanTick);
 }
@@ -4437,37 +4536,33 @@ function scanLand() {
 }
 function scanGuideText(port) {
   if (scan.target === 'van') return 'Trang bài làm · đặt dọc trong khung';
-  if (cfg.reader === 'omr') return 'Phiếu ngang · đặt ngang, khớp 4 góc vào khung';
-  if (cfg.reader === 'omrd') return 'Phiếu dọc · khớp 4 góc vào khung';
-  if (cfg.reader === 'omr50') return 'Phiếu 50 câu · khớp 4 góc vào khung';
-  if (cfg.reader === 'omrtl') return 'Phiếu A4 · đặt ngang, khớp 4 góc phần trắc nghiệm vào khung';
-  if (cfg.reader === 'auto') return port ? 'Phiếu dọc · khớp 4 góc vào khung' : 'Phiếu ngang · khớp 4 góc vào khung';
-  return 'Phiếu dọc A5 · khớp 4 góc vào khung';
+  const n = { omr: 'Phiếu ngang', omrd: 'Phiếu dọc', omr50: 'Phiếu 50 câu', omrtl: 'Phiếu A4 (phần trắc nghiệm)', auto: 'Phiếu' }[cfg.reader] || 'Phiếu';
+  return `${n} · chỉ cần thấy đủ 4 ô vuông đen`;
 }
-// Đánh giá vị trí phiếu so với khung: cự li, độ nghiêng, bị cắt mép, ánh sáng
+// Đánh giá phiếu trong ảnh: đủ 4 góc, đủ nét (đo bằng điểm ảnh camera, không bắt khớp khung), không quá nghiêng, đủ sáng.
+// Phiếu nằm đâu trong khung hình cũng được, máy cầm cách phiếu 20–40 cm đều quét được.
+const SCAN_PX_MIN = 420, SCAN_PX_OK = 600;   // khoảng cách 2 ô góc theo cạnh dài, tính bằng điểm ảnh camera
 function scanEval(r, G, light) {
   const out = { dist: '', tilt: '', light: light >= 75 ? 'ok' : light >= 45 ? 'warn' : 'bad', still: '', block: '', warn: '' };
   if (out.light === 'bad') out.block = 'Thiếu sáng · bật đèn hoặc ra chỗ sáng hơn';
   if (!r) return out;
-  const P = r.quad.map(G.map), F = G.F, L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  let area = 0; for (let i = 0; i < 4; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4]; area += x1 * y2 - x2 * y1; }
-  const aR = Math.abs(area) / 2 / (F.w * F.h);
-  const t = L(P[0], P[1]), rr = L(P[1], P[2]), bt = L(P[2], P[3]), lf = L(P[3], P[0]);
+  const Q = r.quad, L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const t = L(Q[0], Q[1]), rr = L(Q[1], Q[2]), bt = L(Q[2], Q[3]), lf = L(Q[3], Q[0]);
   const tilt = Math.max(Math.abs(t - bt) / Math.max(t, bt), Math.abs(lf - rr) / Math.max(lf, rr));
-  const m = Math.min(G.vw, G.vh) * 0.012, edge = r.quad.some(([x, y]) => x < m || y < m || x > G.vw - m || y > G.vh - m);   // góc sát mép ảnh camera
-  const qPort = lf + rr > t + bt, rot = qPort !== G.port;
-  if (cfg.reader === 'auto' && scan.target !== 'van' && aR > 0.15) scan.autoLand = !qPort;
-  out.aR = aR; out.tilt = tilt;
-  out.dist = edge || aR < 0.3 ? 'bad' : aR < 0.5 || aR > 1.25 ? 'warn' : 'ok';
-  out.tiltS = tilt > 0.2 ? 'bad' : tilt > 0.1 ? 'warn' : 'ok';
+  const m = Math.min(G.vw, G.vh) * 0.01, edge = Q.some(([x, y]) => x < m || y < m || x > G.vw - m || y > G.vh - m);
+  const qPort = lf + rr > t + bt, px = Math.max((t + bt) / 2, (lf + rr) / 2);
+  if (cfg.reader === 'auto' && scan.target !== 'van') scan.autoLand = !qPort;
+  out.px = px; out.tilt = tilt;
+  out.dist = edge || px < SCAN_PX_MIN ? 'bad' : px < SCAN_PX_OK ? 'warn' : 'ok';
+  out.tiltS = tilt > 0.3 ? 'bad' : tilt > 0.15 ? 'warn' : 'ok';
   if (!out.block) {
-    if (edge) out.block = 'Lùi máy ra một chút · để thấy đủ 4 góc phiếu';
-    else if (aR < 0.3) out.block = rot && scan.target !== 'van' ? 'Xoay phiếu cho vừa khung rồi đưa máy lại gần' : 'Đưa máy lại gần · phiếu còn nhỏ trong khung';
-    else if (tilt > 0.2) out.block = 'Giữ máy song song với mặt phiếu';
+    if (edge) out.block = 'Lùi máy ra một chút · để thấy đủ 4 ô vuông ở góc';
+    else if (px < SCAN_PX_MIN) out.block = 'Đưa máy lại gần hơn · phiếu còn nhỏ';
+    else if (tilt > 0.3) out.block = 'Giữ máy song song với mặt phiếu';
   }
-  if (aR > 1.25) out.warn = 'Lùi ra một chút cho phiếu nằm gọn trong khung';
-  else if (aR < 0.5) out.warn = rot && scan.target !== 'van' ? 'Xoay phiếu cho vừa khung để ảnh rõ hơn' : 'Gần thêm chút nữa cho rõ';
-  else if (tilt > 0.1) out.warn = 'Nghiêng máy cho thẳng hơn';
+  if (px < SCAN_PX_OK) out.warn = 'Gần thêm chút nữa cho rõ';
+  else if (tilt > 0.15) out.warn = 'Nghiêng máy cho thẳng hơn';
+  else if (r.guess) out.warn = 'Một ô góc mờ · máy đang đoán vị trí';
   else if (out.light === 'warn') out.warn = 'Hơi tối · bật đèn nếu có';
   return out;
 }
@@ -4484,17 +4579,13 @@ function drawOverlay(r, q) {
   q = q || {};
   const good = r && !q.block && scan.stable >= 2 && scan.armed, warn = r && (q.block || q.warn);
   const col = good ? '#5fd796' : r ? (q.block ? '#ff7a6b' : '#ffd54a') : '#ffffff';
-  // vùng ngoài khung tối đi
-  x.fillStyle = 'rgba(0,0,0,.38)';
-  x.beginPath(); x.rect(0, 0, cw, ch); x.rect(F.x, F.y, F.w, F.h); x.fill('evenodd');
-  // viền khung mảnh + 4 góc đậm
-  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.setLineDash([6, 6]); x.strokeRect(F.x, F.y, F.w, F.h); x.setLineDash([]);
-  x.strokeStyle = col; x.lineWidth = 5; x.lineCap = 'round';
-  const Lc = Math.min(34, F.w * 0.12);
-  [[F.x, F.y, 1, 1], [F.x + F.w, F.y, -1, 1], [F.x + F.w, F.y + F.h, -1, -1], [F.x, F.y + F.h, 1, -1]].forEach(([px, py, sx, sy]) => {
-    x.beginPath(); x.moveTo(px, py + sy * Lc); x.lineTo(px, py); x.lineTo(px + sx * Lc, py); x.stroke();
-  });
+  // khung chỉ để gợi ý khi chưa thấy phiếu; phiếu nằm đâu trong ảnh cũng quét được
   if (!r) {
+    x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.lineCap = 'round';
+    const Lc = Math.min(30, F.w * 0.1);
+    [[F.x, F.y, 1, 1], [F.x + F.w, F.y, -1, 1], [F.x + F.w, F.y + F.h, -1, -1], [F.x, F.y + F.h, 1, -1]].forEach(([px, py, sx, sy]) => {
+      x.beginPath(); x.moveTo(px, py + sy * Lc); x.lineTo(px, py); x.lineTo(px + sx * Lc, py); x.stroke();
+    });
     // gợi ý 4 ô vuông đen ở góc phiếu
     if (scan.target !== 'van') {
       const long = Math.max(F.w, F.h), sq = Math.max(9, Math.min(16, long * 0.024));
@@ -4513,7 +4604,7 @@ function drawOverlay(r, q) {
   x.fillStyle = good ? 'rgba(95,215,150,.18)' : q.block ? 'rgba(255,122,107,.14)' : 'rgba(255,213,74,.12)';
   x.strokeStyle = col; x.lineWidth = 4;
   x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); x.fill(); x.stroke();
-  x.fillStyle = col; pts.forEach(([px, py]) => { x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill(); });
+  x.fillStyle = col; pts.forEach(([px, py], i) => { x.beginPath(); x.arc(px, py, r.guess && i === r.guessI ? 5 : 8, 0, Math.PI * 2); x.fill(); });
   // tiến trình giữ yên
   if (scan.armed && !q.block && cfg.scanAuto) {
     const k = Math.min(1, scan.stable / 4), cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4;
@@ -4527,20 +4618,21 @@ function scanTick(t) {
   scan.raf = requestAnimationFrame(scanTick);
   const v = $('#scanVid'); if (!v.videoWidth || scan.busy || t - scan.last < 110) return;
   scan.last = t;
-  const G = scanGeom(), side = G.land && v.videoHeight > v.videoWidth ? 640 : 480;
-  let r = null; try { r = detectQuad(v, v.videoWidth, v.videoHeight, side); } catch (e) {}
+  const G = scanGeom();
+  let r = null; try { r = detectQuad(v, v.videoWidth, v.videoHeight, 640, scan.target === 'van' ? { aspect: [1.05, 2.2] } : undefined); } catch (e) {}
   const light = scanLight(v);
   if (!r) {
     scan.lost++; scan.stable = 0; scan.prev = null;
     if (scan.lost >= 2) scan.armed = true;   // phiếu được nhấc ra hoặc che khi đổi phiếu
     const q0 = scanEval(null, G, light); scanChips(q0);
     drawOverlay(null, q0);
-    if (scan.lost >= 3) { scan.res = null; if (q0.block) scanSay(q0.block, 'warn'); else scanSay(scan.n ? 'Đặt phiếu tiếp theo vào khung' : (scan.target === 'van' ? 'Đặt trang bài làm vào khung' : 'Đặt phiếu vào khung, thấy đủ 4 ô vuông đen ở góc')); }
+    if (scan.lost >= 3) { scan.res = null; if (q0.block) scanSay(q0.block, 'warn'); else scanSay(scan.n ? 'Đưa phiếu tiếp theo vào camera' : (scan.target === 'van' ? 'Đặt trang bài làm vào khung' : 'Hướng camera vào phiếu, thấy đủ 4 ô vuông đen ở góc')); }
     return;
   }
   scan.lost = 0;
-  const mv = scan.prev ? Math.max(...r.quad.map((p, i) => Math.hypot(p[0] - scan.prev[i][0], p[1] - scan.prev[i][1]))) / Math.min(v.videoWidth, v.videoHeight) : 1;
-  scan.prev = r.quad; scan.stable = mv < 0.012 ? scan.stable + 1 : 0;
+  const span = Math.max(1, Math.hypot(r.quad[0][0] - r.quad[2][0], r.quad[0][1] - r.quad[2][1]));   // rung tay so với cỡ phiếu (máy để xa thì phiếu nhỏ)
+  const mv = scan.prev ? Math.max(...r.quad.map((p, i) => Math.hypot(p[0] - scan.prev[i][0], p[1] - scan.prev[i][1]))) / span : 1;
+  scan.prev = r.quad; scan.stable = mv < 0.018 ? scan.stable + 1 : 0;
   const dim = Math.min(v.videoWidth, v.videoHeight);
   if (!scan.armed && scan.shotQuad && Math.max(...r.quad.map((p, i) => Math.hypot(p[0] - scan.shotQuad[i][0], p[1] - scan.shotQuad[i][1]))) / dim > 0.06) scan.armed = true;   // phiếu mới đặt lệch chỗ
   const q = scanEval(r, G, light);
@@ -4549,7 +4641,7 @@ function scanTick(t) {
   if (!scan.armed) { if (scan.res) scanSay(scan.res.t, scan.res.c); else scanSay('Đã quét phiếu này · đổi sang phiếu tiếp theo', true); return; }
   if (q.block) { scanSay(q.block, 'warn'); return; }   // chưa đạt thì không tự chụp
   scanSay(q.warn ? q.warn : scan.stable >= 2 ? 'Giữ yên…' : 'Thấy phiếu · giữ máy thẳng và yên', q.warn ? 'warn' : undefined);
-  if (cfg.scanAuto && scan.stable >= 4) scanCapture(r, false);
+  if (cfg.scanAuto && scan.stable >= (r.guess ? 6 : 4)) scanCapture(r, false);
 }
 function scanFeedback() {
   const f = $('#scanFlash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
@@ -4560,7 +4652,7 @@ async function scanCapture(r, manual) {
   if (scan.busy) return; scan.busy = true;
   try {
     const v = $('#scanVid'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
-    if (!r) { try { r = detectQuad(v, vw, vh, 480); } catch (e) { r = null; } }
+    if (!r) { try { r = detectQuad(v, vw, vh, 640); } catch (e) { r = null; } }
     const full = whiteCanvas(vw, vh); full.getContext('2d').drawImage(v, 0, 0, vw, vh);
     if (scan.target !== 'van' && omrOn() && await scanOmr(full, r)) return;
     let fine = null; try { fine = detectQuad(full, vw, vh, 1000); } catch (e) {}
@@ -8185,7 +8277,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.02-2054';
+var APP_VER = '2026.12.03-0924';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
