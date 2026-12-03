@@ -332,7 +332,16 @@ select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line-s
 @media (orientation:landscape) and (max-height:500px){.scan-q{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .scan-bottom{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgb(0 0 0/.65))}
-.scan-last img{width:54px;height:74px;object-fit:cover;object-position:top;border-radius:6px;border:2px solid #fff;display:block}
+.scan-last{justify-self:start;position:relative;padding:0;border:0;background:none;color:#fff;border-radius:8px}
+.scan-last img{width:58px;height:78px;object-fit:cover;object-position:top;border-radius:6px;border:2px solid #fff;display:block}
+.scan-last .sl-tag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff;color:#111;visibility:hidden}
+.scan-last:not(:disabled) .sl-tag{visibility:visible}
+.scan-pop{pointer-events:auto;cursor:pointer}
+.scan-pop .sp-tap{font-size:12px;opacity:.75;margin-top:4px}
+.ov.over-scan{z-index:58}
+.ov-scan{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.ov-scan .grow{flex:1;color:var(--muted);font-size:14px;text-align:center;font-weight:600}
+.ov-scan .btn.nav{min-width:48px;font-size:22px;padding:0 12px}
 .shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:rgb(255 255 255/.22);padding:0;transition:transform .1s ease-out}
 .shutter:active{transform:scale(.92);background:#fff}
 .scan-opts{justify-self:end;display:grid;gap:8px;font-size:14px}
@@ -938,7 +947,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 .tl-in{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px;border-radius:12px;background:var(--accent-soft);margin-bottom:12px}
 .tl-in .field{flex:1;min-width:160px}.tl-in input{font-size:20px;font-weight:700}
 /* Tên và điểm vừa chấm, hiện ~1 giây */
-.scan-pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.92);opacity:0;z-index:5;min-width:min(78vw,320px);max-width:90vw;padding:18px 26px 16px;border-radius:18px;background:rgb(13 92 52/.92);color:#fff;text-align:center;display:grid;gap:2px;pointer-events:none;box-shadow:0 10px 30px rgb(0 0 0/.35)}
+.scan-pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.92);opacity:0;z-index:5;min-width:min(78vw,320px);max-width:90vw;padding:18px 26px 16px;border-radius:18px;background:rgb(13 92 52/.92);color:#fff;text-align:center;display:grid;gap:2px;box-shadow:0 10px 30px rgb(0 0 0/.35)}
 .scan-pop.warn{background:rgb(140 82 0/.94)}
 .scan-pop.in{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .12s,transform .12s}
 .scan-pop.out{opacity:0;transition:opacity .2s}
@@ -1547,7 +1556,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
   <video id="scanVid" playsinline muted autoplay></video>
   <canvas id="scanOv"></canvas>
   <div class="scan-flash" id="scanFlash"></div>
-  <div class="scan-pop" id="scanPop" hidden aria-live="assertive"><span class="sp-no" id="spNo"></span><b class="sp-sc" id="spSc"></b><span class="sp-nm" id="spNm"></span><small class="sp-sub" id="spSub"></small></div>
+  <div class="scan-pop" id="scanPop" hidden aria-live="assertive"><span class="sp-no" id="spNo"></span><b class="sp-sc" id="spSc"></b><span class="sp-nm" id="spNm"></span><small class="sp-sub" id="spSub"></small><span class="sp-tap">Chạm để xem lại, sửa</span></div>
   <div class="scan-top">
     <button class="sbtn" id="scanClose" type="button">Xong</button>
     <div class="scount" id="scanCount" aria-live="polite">0 phiếu</div>
@@ -1556,7 +1565,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
   <div class="scan-msg" id="scanMsg" aria-live="polite">Đang mở camera…</div>
   <div class="scan-q" id="scanQ" aria-hidden="true"><span data-q="dist">Cự li</span><span data-q="tilt">Thẳng</span><span data-q="light">Ánh sáng</span><span data-q="still">Giữ yên</span></div>
   <div class="scan-bottom">
-    <div class="scan-last"><img id="scanLast" alt="Phiếu vừa quét" style="visibility:hidden"></div>
+    <button class="scan-last" id="scanLastBtn" type="button" aria-label="Xem lại, sửa phiếu vừa quét" disabled><img id="scanLast" alt="" style="visibility:hidden"><span class="sl-tag">Sửa</span></button>
     <button class="shutter" id="scanShot" type="button" aria-label="Chụp phiếu"></button>
     <div class="scan-opts">
       <label><input type="checkbox" id="scanAuto"> Tự chụp</label>
@@ -3290,19 +3299,35 @@ function renderAll() { keySummary(); renderClass(); renderSheets(); renderResult
 let curId = null, lastFocus = null;
 function openDetail(id) {
   curId = id; lastFocus = document.activeElement;
-  $('#ov').hidden = false; syncLock();
+  $('#ov').classList.toggle('over-scan', !!scan.on); $('#ov').hidden = false; syncLock();
   renderDetail(); $('#ovBody').scrollTop = 0; $('#ovClose').focus();
 }
 function closeDetail() {
-  $('#ov').hidden = true; curId = null; syncLock();
+  const was = curId; $('#ov').hidden = true; curId = null; syncLock();
   lastFocus?.focus?.();
+  if (scan.on && $('#ov').classList.contains('over-scan')) scanBack(was);
+  $('#ov').classList.remove('over-scan');
 }
+// Đang quét: xem lại phiếu vừa chấm (camera vẫn chạy, chỉ tạm dừng tự chụp), sửa xong quay lại quét tiếp
+function scanReview(id) { if (!id || !byId(id)) return; scanPopHide(); scan.paused = true; openDetail(id); }
+function scanBack(id) {
+  scan.paused = false; scan.armed = false; scan.shotQuad = scan.prev; scan.stable = 0;   // phiếu cũ còn trước camera thì không chụp lại
+  const sh = byId(id), g = sh?.data && grade(sh.data);
+  if (sh) { const img = $('#scanLast'); img.src = sh.thumb; scanKeep(`Phiếu ${scan.ids.indexOf(id) + 1 || ''} · ${sh.data?.ho_ten || (sh.data?.sbd ? 'SBD ' + sh.data.sbd : '')}${g ? ' · ' + fmt(g.total) + ' điểm' : ''} · đổi phiếu tiếp`, true); }
+  scanHud();
+}
+function scanPopHide() { clearTimeout(scan.popT); const el = $('#scanPop'); el.hidden = true; el.classList.remove('in', 'out'); }
 function renderDetail() {
   const sh = byId(curId); if (!sh) { closeDetail(); return; }
   const idx = sheets.indexOf(sh) + 1, d = sh.data;
   $('#ovTitle').textContent = `Phiếu ${idx}${d?.ho_ten ? ' · ' + d.ho_ten : ''}`;
   const zoomBig = $('#zoomBox')?.classList.contains('big');
-  let h = `<div class="zoom${zoomBig ? ' big' : ''}" id="zoomBox"><img src="${sh.url}" alt="Ảnh phiếu ${esc(sh.name)}"></div>
+  let h = '';
+  if (scan.on && scan.ids.includes(sh.id)) {
+    const k = scan.ids.indexOf(sh.id), pv = scan.ids[k - 1], nx = scan.ids[k + 1];
+    h += `<div class="ov-scan"><button class="btn nav" type="button" data-scannav="${pv ?? ''}" ${pv == null ? 'disabled' : ''} aria-label="Phiếu trước">‹</button><span class="grow">Phiếu ${k + 1}/${scan.ids.length}</span><button class="btn nav" type="button" data-scannav="${nx ?? ''}" ${nx == null ? 'disabled' : ''} aria-label="Phiếu sau">›</button><button class="btn primary" type="button" data-scanback>Quét tiếp</button></div>`;
+  }
+  h += `<div class="zoom${zoomBig ? ' big' : ''}" id="zoomBox"><img src="${sh.url}" alt="Ảnh phiếu ${esc(sh.name)}"></div>
     <p class="hint" style="margin-top:-8px">${esc(sh.name)} · chạm ảnh để phóng to</p>`;
   const omrM = omrOn();
   const actions = `<div class="btnrow">
@@ -4467,13 +4492,13 @@ async function scanOmr(full, r) {
     return true;
   }
   const d0 = omrData(res), sig = omrSig(d0);
-  const dup = sheets.find(s => scan.ids.includes(s.id) && s.data && omrSig(s.data) === sig);
-  if (dup) { scanKeep(`Phiếu này đã quét rồi (phiếu ${sheets.indexOf(dup) + 1}) · đổi phiếu tiếp theo`, 'warn'); return true; }
+  const dup = sheets.find(s => scan.ids.includes(s.id) && s.data && (omrSig(s.data) === sig || s.sig0 === sig));   // kể cả phiếu thầy đã sửa tay
+  if (dup) { scan.lastId = dup.id; $('#scanLastBtn').disabled = false; $('#scanLast').src = dup.thumb; $('#scanLast').style.visibility = 'visible'; scanKeep(`Phiếu này đã quét rồi (phiếu ${sheets.indexOf(dup) + 1}) · chạm ảnh nhỏ để xem lại`, 'warn'); return true; }
   scanFeedback();
   await addCanvas(res.canvas, name);
-  const sh = sheets[sheets.length - 1]; await omrApply(sh, res);
+  const sh = sheets[sheets.length - 1]; await omrApply(sh, res); sh.sig0 = sig;
   scan.n++; scan.ids.push(sh.id);
-  const img = $('#scanLast'); img.src = sh.thumb; img.style.visibility = 'visible';
+  const img = $('#scanLast'); img.src = sh.thumb; img.style.visibility = 'visible'; scan.lastId = sh.id; $('#scanLastBtn').disabled = false;
   const g = grade(sh.data), who = sh.data.ho_ten || (sh.data.sbd ? 'SBD ' + sh.data.sbd : 'chưa đọc được SBD');
   const warn = sh.data.low || sh.data.dual?.length || !g || (sh.match && sh.match.how !== 'exact');
   setTimeout(renderAll, 1400);   // cập nhật danh sách sau khi tên, điểm đã hiện xong
@@ -4487,11 +4512,11 @@ async function openScanner(target) {
   const el = $('#scan'); el.hidden = false; syncLock();
   $('#scanAuto').checked = cfg.scanAuto; $('#scanGrade').checked = cfg.scanGrade;
   $('#scanGrade').closest('label').hidden = scan.target !== 'van' && omrOnly();
-  Object.assign(scan, { light: null, autoLand: true, res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false });
-  $('#scanLast').style.visibility = 'hidden'; scanHud(); scanSay('Đang mở camera…');
+  Object.assign(scan, { light: null, autoLand: true, res: null, on: true, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], torch: false, paused: false });
+  $('#scanLast').style.visibility = 'hidden'; $('#scanLastBtn').disabled = true; scan.lastId = null; scanHud(); scanSay('Đang mở camera…');
   try { scan.audio = scan.audio || new (window.AudioContext || window.webkitAudioContext)(); scan.audio.resume?.(); } catch (e) { scan.audio = null; }
   try {
-    scan.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });   // ảnh lớn: để máy xa vẫn đủ nét
+    scan.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
   } catch (e) {
     closeScanner();
     const pick = { label: 'Chụp từng phiếu', fn: () => (scan.target === 'van' ? $('#vanCamIn') : $('#camIn')).click() };
@@ -4510,7 +4535,8 @@ async function openScanner(target) {
   scan.raf = requestAnimationFrame(scanTick);
 }
 function closeScanner() {
-  scan.on = false; cancelAnimationFrame(scan.raf);
+  if (!$('#ov').hidden && $('#ov').classList.contains('over-scan')) { $('#ov').hidden = true; $('#ov').classList.remove('over-scan'); curId = null; }
+  scan.on = false; scan.paused = false; cancelAnimationFrame(scan.raf);
   scan.stream?.getTracks().forEach(t => t.stop()); scan.stream = null; scan.track = null;
   $('#scanVid').srcObject = null; $('#scan').hidden = true;
   syncLock();
@@ -4629,7 +4655,7 @@ function drawOverlay(r, q) {
 function scanTick(t) {
   if (!scan.on) return;
   scan.raf = requestAnimationFrame(scanTick);
-  const v = $('#scanVid'); if (!v.videoWidth || scan.busy || t - scan.last < 110) return;
+  const v = $('#scanVid'); if (!v.videoWidth || scan.busy || scan.paused || t - scan.last < 110) return;
   scan.last = t;
   const G = scanGeom();
   let r = null; try { r = detectQuad(v, v.videoWidth, v.videoHeight, 640, scan.target === 'van' ? { aspect: [1.05, 2.2] } : undefined); } catch (e) {}
@@ -4670,6 +4696,8 @@ function scanPop(sh, g) {
     clearTimeout(scan.popT); scan.popT = setTimeout(() => { el.classList.add('out'); scan.popT = setTimeout(() => { el.hidden = true; el.classList.remove('in', 'out'); }, 220); }, 1100);
   }));
 }
+$('#scanLastBtn').addEventListener('click', () => scanReview(scan.lastId));
+$('#scanPop').addEventListener('click', () => scanReview(scan.lastId));
 function scanFeedback() {
   const f = $('#scanFlash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
   try { navigator.vibrate?.(60); } catch (e) {}
@@ -4699,7 +4727,7 @@ async function scanCapture(r, manual) {
     }
     await addCanvas(out, `Quét ${String(scan.n).padStart(2, '0')}`);
     const sh = sheets[sheets.length - 1]; scan.ids.push(sh.id);
-    const img = $('#scanLast'); img.src = sh.thumb; img.style.visibility = 'visible';
+    const img = $('#scanLast'); img.src = sh.thumb; img.style.visibility = 'visible'; scan.lastId = sh.id; $('#scanLastBtn').disabled = false;
     scanSay(q ? `Đã quét phiếu ${scan.n} · đổi phiếu tiếp theo` : `Đã chụp phiếu ${scan.n} (không thấy đủ 4 góc)`, true);
     renderAll();
     if (cfg.reader === 'auto' && scan.target !== 'van') { const sh = sheets[sheets.length - 1]; if (sh) { sh.viaAi = true; if (engineReady() && !running) runAll([sh.id], false, 'ai'); } }
@@ -5976,7 +6004,7 @@ document.addEventListener('click', e => {
 
 $('#ovClose').addEventListener('click', closeDetail);
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeDetail(); });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#qcScan').hidden) qcClose(); else if (!$('#qcShow').hidden) qcShowClose(); else if (scan.on) closeScanner(); else if (!$('#ovVan').hidden) closeVanDetail(); else if (!$('#ov').hidden) closeDetail(); else if (!$('#ov2').hidden) closeSummary(); else if (openPaneId) closePane(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#qcScan').hidden) qcClose(); else if (!$('#qcShow').hidden) qcShowClose(); else if (scan.on && !$('#ov').hidden) closeDetail(); else if (scan.on) closeScanner(); else if (!$('#ovVan').hidden) closeVanDetail(); else if (!$('#ov').hidden) closeDetail(); else if (!$('#ov2').hidden) closeSummary(); else if (openPaneId) closePane(); });
 $('#ov2Close').addEventListener('click', closeSummary);
 $('#ov2').addEventListener('click', e => { if (e.target.id === 'ov2') closeSummary(); });
 $('#sumBody').addEventListener('click', e => {
@@ -6014,6 +6042,8 @@ $('#ovBody').addEventListener('input', e => {
 $('#ovBody').addEventListener('click', e => {
   const sh = byId(curId); if (!sh) return;
   if (e.target.closest('#zoomBox img')) { $('#zoomBox').classList.toggle('big'); return; }
+  if (e.target.closest('[data-scanback]')) { closeDetail(); return; }
+  const sn = e.target.closest('[data-scannav]'); if (sn && !sn.disabled && sn.dataset.scannav !== '') { curId = Number(sn.dataset.scannav); renderDetail(); $('#ovBody').scrollTop = 0; return; }
   const act = e.target.closest('[data-act]');
   if (act && !act.disabled) {
     if (act.dataset.act === 'reread') { runAll([sh.id], true); return; }
@@ -8318,7 +8348,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.03-1044';
+var APP_VER = '2026.12.03-1057';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
