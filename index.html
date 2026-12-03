@@ -3137,6 +3137,7 @@ function renderShTools() {
        <button class="btn" type="button" data-shact="cancel">Xong</button>`
     : `${err ? `<button class="btn danger-fill" type="button" data-shact="delerr" ${running ? 'disabled' : ''}>Xóa ${err} phiếu lỗi</button>
         <button class="btn" type="button" data-shact="retry" ${running || !engineReady() ? 'disabled' : ''}>Đọc lại ${err} phiếu lỗi</button>` : ''}
+       ${omrOn() && omrRedo().length ? `<button class="btn" type="button" data-shact="omrredo" ${running ? 'disabled' : ''}>Máy đọc lại ${omrRedo().length} phiếu</button>` : ''}
        <button class="btn" type="button" data-shact="sel">Chọn nhiều phiếu để xóa</button>`;
   $('#stepSheets').classList.toggle('selmode', selMode);
 }
@@ -4867,11 +4868,16 @@ function omrRead(src, T = OMR_T) {
   });
   // Độ tô của từng ô: 0 = trắng, 1 = đen kín
   const all = [];
-  fits.forEach(f => { f.fill = f.inner.map(v => Math.max(0, Math.min(1, (f.white - v) / f.white))); all.push(...f.fill); });
-  // Ngưỡng của phiếu: nửa độ đậm điển hình của các ô đã tô (bút chì đậm hay nhạt đều theo được), giới hạn 0,25–0,45
+  fits.forEach(f => {
+    f.fill = f.inner.map(v => Math.max(0, Math.min(1, (f.white - v) / f.white)));
+    // trừ nền của khối (bóng tay, giấy ngả màu): ít nhất một nửa số ô trong khối là ô trống
+    const sv = f.fill.slice().sort((x, y) => x - y), base = sv[Math.floor(sv.length * 0.25)];
+    f.fill = f.fill.map(v => Math.max(0, v - base)); all.push(...f.fill);
+  });
+  // Ngưỡng theo chính phiếu này: nửa độ đậm điển hình của các ô đã tô. Bút chì nhạt (≈0,2) hay bút mực (≈0,6) đều theo được
   const gmax = {}; fits.forEach(f => f.blk.cells.forEach((c, i) => { const key = f.blk.kind + c.g; gmax[key] = Math.max(gmax[key] || 0, f.fill[i]); }));
-  const strong = Object.values(gmax).filter(v => v > 0.3).sort((x, y) => x - y);
-  const Tf = strong.length >= 3 ? Math.max(0.25, Math.min(0.45, strong[strong.length >> 1] * 0.5)) : 0.3;
+  const strong = Object.values(gmax).filter(v => v > 0.1).sort((x, y) => x - y);
+  const Tf = strong.length >= 3 ? Math.max(0.09, Math.min(0.3, strong[strong.length >> 1] * 0.5)) : 0.12;
   // Gom ô theo nhóm (câu, cột) rồi quyết định
   const groups = {};
   fits.forEach(f => f.blk.cells.forEach((c, i) => {
@@ -4882,10 +4888,15 @@ function omrRead(src, T = OMR_T) {
   const pick = (key, label) => {
     const L = (groups[key] || []).slice().sort((x, y) => y.v - x.v); if (!L.length) return { o: -1 };
     const [b1, b2] = L; stat[label] = [+b1.v.toFixed(2), b2 ? +b2.v.toFixed(2) : 0];
-    if (b1.v < Tf) { if (b1.v > Tf * 0.7) { unsure.push(label); marks.push({ ...b1, cls: 'weak' }); } return { o: -1 }; }
+    if (b1.v < Tf) {
+      // ô nhạt hơn hẳn các ô khác trên phiếu nhưng vẫn rõ ràng là được tô (ô còn lại trắng): vẫn chọn, ghi chú để thầy xem
+      if (b1.v >= Math.max(0.1, Tf * 0.6) && (!b2 || b2.v < b1.v * 0.4)) { marks.push({ ...b1, cls: 'weak' }); unsure.push(label); return { o: b1.o }; }
+      if (b1.v > Tf * 0.7) { unsure.push(label); marks.push({ ...b1, cls: 'weak' }); }
+      return { o: -1 };
+    }
     // Hai ô đậm gần như nhau: tô nhiều ô, không tính. Một ô đậm, ô kia mờ hơn rõ: chọn ô đậm hơn và ghi chú
     if (b2 && b2.v >= Tf && b2.v >= b1.v * 0.9) { L.filter(c => c.v >= Tf).forEach(c => marks.push({ ...c, cls: 'multi' })); unsure.push(label); return { o: -2 }; }
-    const weak1 = b1.v < Tf * 1.3, smudge = b2 && b2.v > Tf * 0.7, kind = key.split(':')[0];
+    const weak1 = b1.v < Tf * 1.25 && b1.v < 0.16, smudge = b2 && b2.v > Math.max(0.06, Tf * 0.7), kind = key.split(':')[0];
     marks.push({ ...b1, cls: weak1 ? 'weak' : 'on' });
     if (smudge) { marks.push({ ...b2, cls: 'drop' }); dual.push({ lab: label, pick: chOf(kind, b1.o), drop: chOf(kind, b2.o), dam: b2.v >= Tf, r: +(b2.v / b1.v).toFixed(2) }); }
     if (weak1) unsure.push(label);
@@ -4949,11 +4960,14 @@ async function omrApply(sh, res) {
   sh.url = URL.createObjectURL(blob);
   const t = document.createElement('canvas'); t.width = 220; t.height = Math.round(ann.height * 220 / ann.width); t.getContext('2d').drawImage(ann, 0, 0, t.width, t.height);
   sh.thumb = t.toDataURL('image/jpeg', 0.7);
-  sh.data = omrData(res); sh.manual = false; applyMatch(sh); sh.status = 'done'; sh.err = ''; sh.omrFail = false; sh.ms = res.ms;
+  const keepTl = sh.data?.tl; sh.data = omrData(res); if (keepTl != null) sh.data.tl = keepTl;   // đọc lại không mất điểm tự luận
+  sh.manual = false; applyMatch(sh); sh.status = 'done'; sh.err = ''; sh.omrFail = false; sh.ms = res.ms;
 }
 async function blobCanvas(b) {
   const bmp = await createImageBitmap(b); const c = whiteCanvas(bmp.width, bmp.height); c.getContext('2d').drawImage(bmp, 0, 0); return c;
 }
+// phiếu máy đã chấm, chưa sửa tay: đọc lại được bằng cách nhận ô tô mới (bút chì nhạt)
+const omrRedo = () => sheets.filter(s => s.full && s.data?.omr && !s.edited && !s.viaAi && s.status !== 'busy');
 async function omrRunAll(ids) {
   const todo = ids ? sheets.filter(s => ids.includes(s.id)) : sheets.filter(s => s.status === 'wait' || s.status === 'error');
   let ok = 0, bad = 0; const toAi = [];
@@ -5905,6 +5919,7 @@ $('#shActs').addEventListener('click', e => {
   const a = b.dataset.shact;
   if (a === 'delerr') deleteSheets(sheets.filter(s => s.status === 'error'), 'phiếu lỗi');
   else if (a === 'retry') runAll(sheets.filter(s => s.status === 'error').map(s => s.id), true);
+  else if (a === 'omrredo') { const L = omrRedo(), skip = sheets.filter(s => s.data?.omr && s.edited).length; omrRunAll(L.map(s => s.id)).then(() => { if (skip) toast(`Giữ nguyên ${skip} phiếu thầy đã sửa tay`); }); }
   else if (a === 'sel') { selMode = true; selIds.clear(); renderSheets(); }
   else if (a === 'cancel') { selMode = false; selIds.clear(); renderSheets(); }
   else if (a === 'selall') {
@@ -5979,11 +5994,11 @@ $('#sumBody').addEventListener('change', e => { if (e.target.id === 'sumCode') {
 // Điểm tự luận: nhập ở chi tiết phiếu, Enter để sang phiếu tiếp theo chưa có điểm
 function tlSet(sh, raw) {
   const t = String(raw ?? '').trim().replace(',', '.');
-  if (!t) { sh.data.tl = null; sh.edited = true; renderAll(); return true; }
+  if (!t) { sh.data.tl = null; renderAll(); return true; }
   const v = Number(t);
   if (!isFinite(v) || v < 0) { toast('Điểm tự luận không hợp lệ'); return false; }
   if (v > +cfg.tl + 1e-9) { toast(`Điểm tự luận tối đa ${fmt(cfg.tl)}`); return false; }
-  sh.data.tl = r2(v); sh.edited = true; renderAll(); return true;
+  sh.data.tl = r2(v); renderAll(); return true;
 }
 function tlGo(sh) {
   const inp = $('#dTl'); if (inp && !tlSet(sh, inp.value)) { inp.focus(); return; }
@@ -8303,7 +8318,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.03-0959';
+var APP_VER = '2026.12.03-1044';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
