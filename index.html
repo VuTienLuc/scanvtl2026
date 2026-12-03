@@ -937,6 +937,16 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 @media (max-width:520px){.tl-row{grid-template-columns:1fr}.tl-row .hint{margin:0}}
 .tl-in{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px;border-radius:12px;background:var(--accent-soft);margin-bottom:12px}
 .tl-in .field{flex:1;min-width:160px}.tl-in input{font-size:20px;font-weight:700}
+/* Tên và điểm vừa chấm, hiện ~1 giây */
+.scan-pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.92);opacity:0;z-index:5;min-width:min(78vw,320px);max-width:90vw;padding:18px 26px 16px;border-radius:18px;background:rgb(13 92 52/.92);color:#fff;text-align:center;display:grid;gap:2px;pointer-events:none;box-shadow:0 10px 30px rgb(0 0 0/.35)}
+.scan-pop.warn{background:rgb(140 82 0/.94)}
+.scan-pop.in{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .12s,transform .12s}
+.scan-pop.out{opacity:0;transition:opacity .2s}
+.sp-no{font-size:13px;opacity:.8;letter-spacing:.02em}
+.sp-sc{font:800 64px/1.05 var(--f-mono);letter-spacing:-.02em}
+.sp-nm{font-size:21px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.sp-sub{font-size:13.5px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.scan-pop.in{transition:none;transform:translate(-50%,-50%)}}
 </style>
 
 <header class="wrap top">
@@ -1537,6 +1547,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
   <video id="scanVid" playsinline muted autoplay></video>
   <canvas id="scanOv"></canvas>
   <div class="scan-flash" id="scanFlash"></div>
+  <div class="scan-pop" id="scanPop" hidden aria-live="assertive"><span class="sp-no" id="spNo"></span><b class="sp-sc" id="spSc"></b><span class="sp-nm" id="spNm"></span><small class="sp-sub" id="spSub"></small></div>
   <div class="scan-top">
     <button class="sbtn" id="scanClose" type="button">Xong</button>
     <div class="scount" id="scanCount" aria-live="polite">0 phiếu</div>
@@ -4464,7 +4475,8 @@ async function scanOmr(full, r) {
   const img = $('#scanLast'); img.src = sh.thumb; img.style.visibility = 'visible';
   const g = grade(sh.data), who = sh.data.ho_ten || (sh.data.sbd ? 'SBD ' + sh.data.sbd : 'chưa đọc được SBD');
   const warn = sh.data.low || sh.data.dual?.length || !g || (sh.match && sh.match.how !== 'exact');
-  setTimeout(renderAll, 0);
+  setTimeout(renderAll, 1400);   // cập nhật danh sách sau khi tên, điểm đã hiện xong
+  scanPop(sh, g);
   scanKeep(`Phiếu ${scan.n} · ${who} · ${g ? fmt(g.total) + ' điểm' : 'không khớp mã đề ' + (sh.data.ma_de || '')}${sh.data.dual?.length ? ` · ${sh.data.dual.map(x => x.lab + ' chọn ' + x.pick).join(', ')} (tô 2 ô)` : ''}${sh.data.low ? ' · có ô cần xem lại' : ''} · đổi phiếu tiếp`, warn ? 'warn' : true);
   return true;
 }
@@ -4642,6 +4654,20 @@ function scanTick(t) {
   if (q.block) { scanSay(q.block, 'warn'); return; }   // chưa đạt thì không tự chụp
   scanSay(q.warn ? q.warn : scan.stable >= 2 ? 'Giữ yên…' : 'Thấy phiếu · giữ máy thẳng và yên', q.warn ? 'warn' : undefined);
   if (cfg.scanAuto && scan.stable >= (r.guess ? 6 : 4)) scanCapture(r, false);
+}
+// Hiện to tên và điểm khoảng 1 giây ngay sau khi chấm, để thầy biết phiếu vừa quét là của em nào, bao nhiêu điểm
+function scanPop(sh, g) {
+  const el = $('#scanPop'), d = sh.data, warn = !g || d.low || d.dual?.length || (sh.match && sh.match.how !== 'exact');
+  $('#spNo').textContent = `Phiếu ${scan.n}`;
+  $('#spSc').textContent = g ? fmt(g.total) : '?';
+  $('#spNm').textContent = d.ho_ten || (d.sbd ? 'SBD ' + d.sbd : 'Chưa đọc được SBD');
+  $('#spSub').textContent = [d.ho_ten && d.sbd ? 'SBD ' + d.sbd : '', d.ma_de ? 'Mã đề ' + d.ma_de : '', !g ? 'không khớp mã đề' : g.tl == null && +cfg.tl > 0 ? 'chưa có điểm tự luận' : '', d.dual?.length ? 'có câu tô 2 ô' : ''].filter(Boolean).join(' · ');
+  el.classList.toggle('warn', !!warn); el.hidden = false;
+  el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+  clearTimeout(scan.popT);
+  requestAnimationFrame(() => requestAnimationFrame(() => {   // đếm 1 giây từ lúc thật sự hiện lên màn hình
+    clearTimeout(scan.popT); scan.popT = setTimeout(() => { el.classList.add('out'); scan.popT = setTimeout(() => { el.hidden = true; el.classList.remove('in', 'out'); }, 220); }, 1100);
+  }));
 }
 function scanFeedback() {
   const f = $('#scanFlash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
@@ -8277,7 +8303,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.03-0924';
+var APP_VER = '2026.12.03-0959';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
