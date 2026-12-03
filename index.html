@@ -629,6 +629,50 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .upd-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14.5px}
 .upd-line b{font-family:var(--f-mono)}
 
+/* — Bài cần chấm (màn hình đầu) — */
+.todo{margin-bottom:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.todo-h{display:flex;align-items:center;gap:8px;padding:10px 8px 8px 14px}
+.todo-h h2{margin:0;font:700 16.5px/1.2 var(--f-display);letter-spacing:-.005em;white-space:nowrap}
+.todo-h #todoSum{font:700 12px/1 var(--f-mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.todo-h #todoSum.ok{color:var(--ok);background:var(--ok-soft);font-family:var(--f-body)}
+.todo-h .sp{margin-right:auto}
+.todo-h .btn{min-height:38px;padding:0 11px;font-size:13.5px;white-space:nowrap}
+.todo-lops{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.todo-lops::-webkit-scrollbar{display:none}
+.todo-lops button{flex:none;min-height:34px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13.5px/1 var(--f-body);display:inline-flex;align-items:center;gap:6px}
+.todo-lops button i{font-style:normal;font:600 11.5px/1 var(--f-mono);color:var(--muted)}
+.todo-lops button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.todo-lops button[aria-pressed=true] i{color:inherit;opacity:.75}
+.todo-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.todo-it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px 0 0;border-bottom:1px solid var(--line);position:relative}
+.todo-it:last-child{border-bottom:0}
+.todo-it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+.todo-it[data-st=cur]::before{background:var(--tn-gold)}
+.todo-it[data-st=cur]{background:color-mix(in srgb,var(--tn-gold-s) 45%,var(--surface))}
+.todo-main{display:grid;gap:3px;min-width:0;padding:10px 4px 10px 14px;border:0;background:none;color:var(--ink);text-align:left;min-height:58px;align-content:center;cursor:pointer}
+.todo-main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.todo-t{display:flex;align-items:center;gap:7px;min-width:0}
+.todo-t b{font:650 15px/1.3 var(--f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.todo-lop{flex:none;font:700 12px/1 var(--f-mono);padding:4px 6px;border-radius:5px;background:var(--sunken);color:var(--ink);letter-spacing:.01em}
+.todo-it[data-st=cur] .todo-lop{background:var(--tn-gold);color:var(--surface)}
+.todo-m{font-size:12.5px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo-m .w{color:var(--warn);font-weight:600}
+.todo-m .ok{color:var(--ok);font-weight:600}
+.todo-m .now{color:var(--tn-gold);font-weight:700;letter-spacing:.03em;font-size:11.5px}
+.todo-bar{height:4px;border-radius:2px;background:var(--sunken);overflow:hidden;margin-top:3px;max-width:260px}
+.todo-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.todo-bar i+i{background:color-mix(in srgb,var(--accent) 35%,transparent);margin-top:-4px}
+.todo-it[data-st=done] .todo-bar i{background:var(--ok)}
+.todo-go{min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+.todo-it[data-st=done] .todo-main b{font-weight:500;color:var(--muted)}
+.todo-sep{padding:8px 14px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--paper)}
+.todo-more{width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:600 14px/1 var(--f-body);display:flex;align-items:center;justify-content:center;gap:6px}
+.todo-more svg{transition:transform .15s}
+.todo-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.todo-empty{padding:12px 14px 14px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.todo-more svg{transition:none}}
+.todo[hidden],.todo-lops[hidden],.todo-more[hidden],.baibar[hidden]{display:none}
+
 /* — Bài kiểm tra — */
 .baibar{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-left:4px solid var(--tn-gold);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);text-align:left;color:var(--ink);min-height:64px}
 .baibar.none{border-left-color:var(--line-strong)}
@@ -971,6 +1015,12 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 
 <main class="wrap">
   <button class="baibar" type="button" id="baiBar" data-pane="bai"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bb-txt"><small>Bài đang chấm</small><b id="baiBarT">Chưa tạo bài</b><span id="baiBarS">Tạo bài: tên, lớp, ngày và đáp án riêng</span></span><span class="bb-act" id="baiBarA">Tạo bài</span></button>
+  <section class="todo" id="todo" aria-labelledby="todoH" hidden>
+    <div class="todo-h"><h2 id="todoH">Bài cần chấm</h2><span id="todoSum"></span><span class="sp"></span><button class="btn" type="button" id="todoNew" aria-label="Tạo bài mới">+ Bài mới</button><button class="btn" type="button" data-pane="bai">Tất cả</button></div>
+    <div class="todo-lops" id="todoLops" aria-label="Lọc theo lớp" hidden></div>
+    <ol class="todo-list" id="todoList"></ol>
+    <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
+  </section>
   <section class="hero" aria-label="Thêm phiếu">
     <div class="rdr-h" id="rdrH">Loại phiếu chấm</div>
     <div class="rdr" role="radiogroup" aria-labelledby="rdrH" id="readerSeg">
@@ -5709,7 +5759,7 @@ function closePane() {
   paneOpener?.focus?.({ preventScroll: true }); paneOpener = null;
 }
 function renderTiles() {
-  renderBaiBar();
+  renderBaiBar(); renderTodo();
   const set = (id, text, state) => { const t = $('#t' + id); if (!t) return; $('#t' + id + 'S').textContent = text; t.dataset.state = state || ''; };
   const sample = cfg.keys.some(k => k.sample), full = cfg.keys.every(keyComplete);
   const parts = [cfg.n1 && cfg.n1, cfg.n2 && cfg.n2, cfg.n3 && cfg.n3].filter(Boolean).join(' + ');
@@ -7417,6 +7467,110 @@ function renderBaiBar() {
   $('#baiBarS').textContent = b ? `${baiMeta(b)} · ${(b.keys || []).length} mã đề${baiKeyOk(b) ? '' : ' · thiếu đáp án'}` : 'Tạo bài: tên, lớp, ngày và đáp án riêng';
   $('#baiBarA').textContent = b ? 'Đổi bài' : 'Tạo bài';
 }
+/* — Bài cần chấm: danh sách gọn ở màn hình đầu —
+   Mỗi bài tính: sĩ số lớp, số em đã có điểm trong sổ (các cột gắn với bài), số phiếu đang chấm trong phiên.
+   Thứ tự: bài đang chấm → bài chấm dở (còn ít em nhất lên trước) → bài đã kiểm tra mà chưa chấm (cũ nhất trước)
+   → bài chưa tới ngày kiểm tra. Bài đã đủ điểm gom vào mục "Đã chấm xong". */
+var todoOpen = false, todoLop = (() => { try { return localStorage.getItem('cpv.todoLop') || '*'; } catch { return '*'; } })();
+function baiProg(b) {
+  const R = cfg.classes[b.lop] || [], n = R.length, cur = b.id === cfg.curBai;
+  const T = GB.ready ? [...GB.tests.values()].filter(t => t.loai === 'tn' && t.bai === b.id) : [];
+  const IX = T.map(gbIndex), has = h => h && h.d !== undefined && h.d !== null && h.d !== '';
+  const G = cur ? graded() : [], ses = G.length;
+  const sIx = cur ? gbIndex({ hs: G.map(({ s }) => ({ sbd: String(s.data.sbd || ''), ten: String(s.data.ho_ten || '') })) }) : null;
+  let saved = 0, got = 0, unsaved = 0; const miss = [];
+  if (n) R.forEach(r => {
+    const sv = IX.some(ix => has(gbGet(ix, r))), se = sIx ? !!gbGet(sIx, r) : false;
+    if (sv) saved++; if (sv || se) got++; else miss.push(r.ten);
+    if (se && !sv) unsaved++;
+  });
+  else { saved = Math.max(0, ...T.map(t => (t.hs || []).filter(has).length)); got = Math.max(saved, ses); unsaved = Math.max(0, ses - saved); }
+  const keyOk = baiKeyOk(b), today = todayISO(), later = !!b.ngay && b.ngay > today;
+  const st = n ? (got >= n ? 'done' : got ? 'doing' : 'todo') : (saved && !cur ? 'done' : got ? 'doing' : 'todo');
+  return { b, n, saved, got, ses, unsaved, miss, keyOk, later, st, cur, T };
+}
+function shortDay(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)/); if (!m) return '';
+  return m[1] === todayISO().slice(0, 4) ? `${m[3]}/${m[2]}` : `${m[3]}/${m[2]}/${m[1].slice(2)}`;
+}
+function todoRank(p) {
+  if (p.cur) return [0, 0, ''];
+  if (p.st === 'doing') return [1, p.n ? p.n - p.got : 999, String(p.b.ngay || '')];
+  if (p.st === 'todo') return p.later ? [3, 0, String(p.b.ngay || '')] : [2, 0, String(p.b.ngay || '0')];
+  return [4, 0, ''];
+}
+function todoCmp(a, b) {
+  const x = todoRank(a), y = todoRank(b);
+  if (x[0] !== y[0]) return x[0] - y[0];
+  if (x[1] !== y[1]) return x[1] - y[1];
+  if (x[0] === 4) return String(b.b.ngay || '').localeCompare(String(a.b.ngay || ''));   // đã xong: mới nhất trước
+  return x[2].localeCompare(y[2]) || String(a.b.lop || '').localeCompare(String(b.b.lop || ''), 'vi', { numeric: true });
+}
+function todoRow(p) {
+  const b = p.b, st = p.cur ? 'cur' : p.st, id = esc(b.id);
+  const meta = [];
+  if (p.cur) meta.push('<span class="now">ĐANG CHẤM</span>');
+  if (!p.keyOk) meta.push('<span class="w">thiếu đáp án</span>');
+  if (p.n) meta.push(p.st === 'done' ? `<span class="ok">đủ ${p.n}/${p.n} em</span>` : `${p.got}/${p.n} em`);
+  else if (p.got) meta.push(`${p.got} em đã chấm`);
+  else meta.push(b.lop ? 'lớp chưa có danh sách' : 'chưa gắn lớp');
+  if (p.unsaved) meta.push(`<span class="w">${p.unsaved} chưa lưu sổ</span>`);
+  else if (p.cur && p.ses && !p.n) meta.push(`${p.ses} phiếu trong phiên`);
+  if (p.n && p.miss.length && p.miss.length <= 3 && p.st === 'doing') meta.push('còn ' + p.miss.map(t => esc(lastName(t) || t)).join(', '));
+  const d = shortDay(b.ngay);
+  if (d) meta.push(p.later && p.st === 'todo' ? `KT ngày ${d}` : d);
+  const pct = p.n ? Math.min(1, p.saved / p.n) : 0, pct2 = p.n ? Math.min(1, p.got / p.n) : 0;
+  const bar = p.n && p.st !== 'todo' ? `<span class="todo-bar" aria-hidden="true"><i style="width:${(pct * 100).toFixed(1)}%"></i>${pct2 > pct ? `<i style="width:${(pct2 * 100).toFixed(1)}%"></i>` : ''}</span>` : '';
+  const go = p.cur ? (p.keyOk ? `<button class="btn primary todo-go" type="button" data-todo-scan>Quét</button>` : `<button class="btn primary-soft todo-go" type="button" data-pane="key">Đáp án</button>`)
+    : p.st === 'done' ? '' : `<button class="btn todo-go" type="button" data-todo-use="${id}" aria-label="Chấm ${esc(b.ten || 'bài')}${b.lop ? ' lớp ' + esc(b.lop) : ''}">Chấm</button>`;
+  return `<li class="todo-it" data-st="${st}"><button class="todo-main" type="button" ${p.cur ? 'data-pane="bai"' : `data-todo-use="${id}"`}>
+    <span class="todo-t">${b.lop ? `<span class="todo-lop">${esc(b.lop)}</span>` : ''}<b>${esc(b.ten || 'Bài chưa đặt tên')}</b></span>
+    <span class="todo-m">${meta.join(' · ')}</span>${bar}</button>${go}</li>`;
+}
+function renderTodo() {
+  const box = $('#todo'); if (!box) return;
+  const L = cfg.bais || [];
+  box.hidden = !L.length; $('#baiBar').hidden = !!L.length;
+  if (!L.length) return;
+  const all = L.map(baiProg).sort(todoCmp);
+  const open = all.filter(p => p.st !== 'done' || p.cur), done = all.filter(p => p.st === 'done' && !p.cur);
+  // lọc theo lớp: chỉ hiện khi việc còn lại nằm ở từ 2 lớp trở lên
+  const lops = [...new Set(open.map(p => p.b.lop || ''))].sort((a, c) => a.localeCompare(c, 'vi', { numeric: true }));
+  if (todoLop !== '*' && !lops.includes(todoLop)) todoLop = '*';
+  const lb = $('#todoLops');
+  lb.hidden = lops.length < 2;
+  if (!lb.hidden) lb.innerHTML = [['*', 'Tất cả', open.length], ...lops.map(l => [l, l || 'Chưa có lớp', open.filter(p => (p.b.lop || '') === l).length])]
+    .map(([k, t, c]) => `<button type="button" data-todo-lop="${esc(k)}" aria-pressed="${k === todoLop}">${esc(t)}<i>${c}</i></button>`).join('');
+  const fl = p => todoLop === '*' || (p.b.lop || '') === todoLop || p.cur;
+  const O = open.filter(fl), D = done.filter(fl), LIM = 4;
+  const nLop = new Set(open.filter(p => !p.cur || p.st !== 'done').map(p => p.b.lop || '?')).size;
+  const left = open.filter(p => p.st !== 'done').length;
+  const sum = $('#todoSum'); sum.textContent = left ? String(left) : 'xong hết'; sum.classList.toggle('ok', !left);
+  sum.title = left ? `${left} bài còn phải chấm${nLop > 1 ? ' ở ' + nLop + ' lớp' : ''}` : 'Mọi bài đã đủ điểm';
+  const show = todoOpen ? O : O.slice(0, LIM);
+  let h = show.map(todoRow).join('');
+  if (todoOpen && D.length) h += `<li class="todo-sep">Đã chấm xong (${D.length})</li>` + D.map(todoRow).join('');
+  if (!O.length && !todoOpen) h += `<li class="todo-empty">${D.length ? 'Các bài đều đã đủ điểm. Thầy tạo bài mới cho lần kiểm tra tới.' : 'Không còn bài nào cần chấm.'}</li>`;
+  $('#todoList').innerHTML = h;
+  const more = $('#todoMore'), hid = Math.max(0, O.length - LIM);
+  more.hidden = !hid && !D.length;
+  more.setAttribute('aria-expanded', todoOpen);
+  more.innerHTML = todoOpen ? `Thu gọn <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
+    : `${hid ? `Thêm ${hid} bài cần chấm` : ''}${hid && D.length ? ' · ' : ''}${D.length ? `${D.length} bài đã xong` : ''} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+}
+function todoUse(id) {
+  if (id === cfg.curBai) return;
+  if (sheets.length) openPane('bai');   // có phiếu trong phiên: hỏi lưu/bỏ ở trang Bài kiểm tra
+  baiUse(id);
+  if (!sheets.length) { const b = baiCur(); if (b && b.id === id && !baiKeyOk(b)) openPane('key'); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+$('#todo').addEventListener('click', e => {
+  const u = e.target.closest('[data-todo-use]'); if (u) { todoUse(u.dataset.todoUse); return; }
+  if (e.target.closest('[data-todo-scan]')) { openScanner(); return; }
+  const l = e.target.closest('[data-todo-lop]'); if (l) { todoLop = l.dataset.todoLop; try { localStorage.setItem('cpv.todoLop', todoLop); } catch {} renderTodo(); return; }
+  if (e.target.closest('#todoMore')) { todoOpen = !todoOpen; renderTodo(); return; }
+  if (e.target.closest('#todoNew')) { openPane('bai'); setTimeout(() => { const t = $('#bnTen'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } }, 120); }
+});
 function renderKeyBai() {
   const b = baiCur(), el = $('#keyBai'); if (!el) return;
   el.innerHTML = b ? `<span>Đáp án của bài <b>${esc(b.ten || 'chưa đặt tên')}</b> · ${esc(baiMeta(b))}</span><button class="btn" type="button" data-pane="bai">Đổi bài</button>`
@@ -8348,7 +8502,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.03-1057';
+var APP_VER = '2026.12.03-1224';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
