@@ -1973,8 +1973,9 @@ const fmt = x => (Math.round(x * 100) / 100).toLocaleString('vi-VN', { maximumFr
 let cfg = loadCfg();
 function loadCfg() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS));
-    if (s && Array.isArray(s.keys) && s.keys.length) {
+    const s = JSON.parse(localStorage.getItem(LS)) || JSON.parse(localStorage.getItem(LS + '-bak') || 'null');
+    if (s && typeof s === 'object' && !Array.isArray(s)) {
+      if (!Array.isArray(s.keys) || !s.keys.length) s.keys = JSON.parse(JSON.stringify(DEFAULT.keys));
       const c = { ...DEFAULT, ...s, rep: { ...DEFAULT.rep, ...(s.rep || {}) }, gas: { ...DEFAULT.gas, ...(s.gas || {}) }, sync: { ...DEFAULT.sync, ...(s.sync || {}) }, classes: s.classes || {} };
       if (s.scoreMode === undefined) {   // cấu hình cũ: quy đổi sang tổng điểm tương đương, điểm không đổi
         c.scoreMode = 'part'; c.t1 = r2(c.n1 * c.pt1); c.t2 = c.n2; c.t3 = r2(c.n3 * c.pt3);
@@ -2630,7 +2631,8 @@ async function addCanvas(c, name) {
   t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
   const full = await canvasBlob(c);
   const [top, bot] = await Promise.all([canvasBlob(crop(c, 0, 0.56)), canvasBlob(crop(c, 0.44, 1))]);
-  sheets.push({ id: ++uid, sid: newSid(), name, full, top, bot, url: URL.createObjectURL(full), thumb: t.toDataURL('image/jpeg', 0.7),
+  const url0 = URL.createObjectURL(full);
+  sheets.push({ id: ++uid, sid: newSid(), name, full, top, bot, url: url0, _psFullUrl: url0, thumb: t.toDataURL('image/jpeg', 0.7),
     simg: syncImg(c), status: 'wait', data: null, err: '' });
 }
 function newSid() { try { return crypto.randomUUID().replace(/-/g, '').slice(0, 20); } catch (e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } }
@@ -3343,7 +3345,7 @@ function renderEngine() {
       : 'Lấy key miễn phí tại aistudio.google.com/apikey. Key chỉ lưu trên máy này. Bấm Kiểm tra key để biết key còn dùng được và tốc độ trả lời.';
   }
 }
-function renderAll() { keySummary(); renderClass(); renderSheets(); renderResults(); updateBar(); if (curId != null) renderDetail(); scanHud(); renderTiles(); if (SY.on) renderSync(); syncSoon(); }
+function renderAll() { psSoon(); keySummary(); renderClass(); renderSheets(); renderResults(); updateBar(); if (curId != null) renderDetail(); scanHud(); renderTiles(); if (SY.on) renderSync(); syncSoon(); }
 
 /* ---------- Chi tiết phiếu ---------- */
 let curId = null, lastFocus = null;
@@ -6947,6 +6949,7 @@ async function vanExport(kind, btn) {
 /* ---------- Giao diện ---------- */
 function vanSetTab(t) { vanTab = t; renderVan(); }
 function renderVan() {
+  psSoon();
   renderTiles();
   const box = $('#paneVan'); if (!box) return;
   document.querySelectorAll('#vanTabs [data-vtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vtab === vanTab)));
@@ -8502,7 +8505,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.03-1224';
+var APP_VER = '2026.12.03-1347';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10007,6 +10010,129 @@ document.querySelectorAll('.tiles [data-pane]').forEach(t => {
   if (head && ico && !head.querySelector(':scope>.t-ico')) head.prepend(ico.cloneNode(true));
 });
 
+/* ---------- Giữ phiên chấm qua tải lại / cập nhật bản mới ----------
+   Phiếu trắc nghiệm đang chấm và bài tự luận được ghi vào IndexedDB riêng ("cham-phieu-ai-phien"),
+   tách khỏi kho sổ điểm để không bao giờ phải nâng cấp kho cũ. Cập nhật app chỉ tải lại trang:
+   cấu hình, lớp, bài, sổ điểm, phiếu, bài làm đều còn nguyên. Chỉ khi thầy tự xóa phiếu thì mới xóa ở đây. */
+const PS = { db: null, ready: false, t: 0, busy: false, again: false, sh: new Map(), es: new Map() };
+const PS_BLOB = new Set(['full', 'top', 'bot']), PS_BIG = new Set(['thumb', 'simg']), PS_SKIP = new Set(['url', '_mnewAsk']);
+function psOpen() {
+  return new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open('cham-phieu-ai-phien', 1);
+      r.onupgradeneeded = () => { const d = r.result; ['phieu', 'bailam'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+    } catch (e) { rej(e); }
+  });
+}
+const psPlain = v => { try { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); } catch (e) { return undefined; } };
+function psSheetRec(sh, ord) {
+  const o = { k: sh.sid, ord };
+  for (const [key, v] of Object.entries(sh)) {
+    if (PS_SKIP.has(key) || typeof v === 'function') continue;
+    if (PS_BLOB.has(key)) { if (v instanceof Blob && (key === 'full' || sh.status !== 'done')) o[key] = v; continue; }   // phiếu đã chấm chỉ cần ảnh gốc
+    if (PS_BIG.has(key)) { if (typeof v === 'string') o[key] = v; continue; }
+    const p = psPlain(v); if (p !== undefined) o[key] = p;
+  }
+  if (o.status === 'busy') o.status = 'wait';
+  return o;
+}
+function psSheetSig(sh, ord) {
+  const o = {}; for (const [key, v] of Object.entries(sh)) if (!PS_SKIP.has(key) && !PS_BLOB.has(key) && !PS_BIG.has(key) && typeof v !== 'function') o[key] = v;
+  try { return ord + '|' + (sh.url || '') + '|' + (sh.thumb || '').length + '|' + JSON.stringify(o); } catch (e) { return String(Math.random()); }
+}
+function psEssRec(e, ord) {
+  const o = { k: 'e' + e.id, ord };
+  for (const [key, v] of Object.entries(e)) {
+    if (typeof v === 'function') continue;
+    if (key === 'pages') { o.pages = (v || []).map(p => ({ full: p.full instanceof Blob ? p.full : null, top: p.top instanceof Blob ? p.top : null, bot: p.bot instanceof Blob ? p.bot : null, thumb: p.thumb || '' })); continue; }
+    const p = psPlain(v); if (p !== undefined) o[key] = p;
+  }
+  if (!['done', 'error', 'wait'].includes(o.status)) { o.status = 'wait'; o.step = ''; }
+  return o;
+}
+function psEssSig(e, ord) {
+  const o = {}; for (const [key, v] of Object.entries(e)) if (key !== 'pages' && typeof v !== 'function') o[key] = v;
+  try { return ord + '|' + (e.pages || []).map(p => p.url || '').join(',') + '|' + JSON.stringify(o); } catch (e2) { return String(Math.random()); }
+}
+async function psBlobOf(url) { try { if (url && url.startsWith('blob:')) return await (await fetch(url)).blob(); } catch (e) {} return null; }
+function psSoon() { if (!PS.ready) return; clearTimeout(PS.t); PS.t = setTimeout(psFlush, 600); }
+async function psFlush() {
+  if (!PS.db) return;
+  if (PS.busy) { PS.again = true; return; }
+  PS.busy = true;
+  try {
+    const puts = [], dels = [], seenS = new Set(), seenE = new Set();
+    for (let i = 0; i < sheets.length; i++) {
+      const sh = sheets[i]; if (!sh.sid) sh.sid = newSid();
+      seenS.add(sh.sid);
+      const sig = psSheetSig(sh, i); if (PS.sh.get(sh.sid) === sig) continue;
+      const r = psSheetRec(sh, i);
+      // ảnh đang hiển thị (có thể là ảnh đã khoanh đáp án) khác ảnh gốc thì giữ riêng
+      if (sh.url && sh.url.startsWith('blob:') && !(sh._psFullUrl === sh.url)) { const b = await psBlobOf(sh.url); if (b && b !== sh.full) r.img = b; }
+      else if (sh.url && sh.url.startsWith('data:')) r.imgUrl = sh.url;
+      puts.push(['phieu', r]); PS.sh.set(sh.sid, sig);
+    }
+    for (const k of [...PS.sh.keys()]) if (!seenS.has(k)) { dels.push(['phieu', k]); PS.sh.delete(k); }
+    for (let i = 0; i < essays.length; i++) {
+      const e = essays[i], k = 'e' + e.id; seenE.add(k);
+      const sig = psEssSig(e, i); if (PS.es.get(k) === sig) continue;
+      puts.push(['bailam', psEssRec(e, i)]); PS.es.set(k, sig);
+    }
+    for (const k of [...PS.es.keys()]) if (!seenE.has(k)) { dels.push(['bailam', k]); PS.es.delete(k); }
+    if (!puts.length && !dels.length) return;
+    await new Promise((res, rej) => {
+      const tx = PS.db.transaction(['phieu', 'bailam'], 'readwrite');
+      puts.forEach(([st, r]) => tx.objectStore(st).put(r)); dels.forEach(([st, k]) => tx.objectStore(st).delete(k));
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  } catch (e) {
+    PS.sh.clear(); PS.es.clear();   // lần sau ghi lại toàn bộ
+    console.warn('Chưa lưu được phiên chấm', e);
+  } finally {
+    PS.busy = false; if (PS.again) { PS.again = false; psSoon(); }
+  }
+}
+async function psRestore() {
+  try {
+    PS.db = await psOpen();
+    const all = st => new Promise((res, rej) => { const r = PS.db.transaction(st, 'readonly').objectStore(st).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+    const [S, E] = await Promise.all([all('phieu'), all('bailam')]);
+    const haveS = new Set(sheets.map(x => x.sid)), haveE = new Set(essays.map(x => 'e' + x.id));
+    const RS = S.filter(r => r && r.k && !haveS.has(r.k)).sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0));
+    const old = RS.map(r => {
+      const sh = { ...r }; delete sh.k; delete sh.ord; delete sh.img; delete sh.imgUrl;
+      sh.id = ++uid; sh.sid = r.k;
+      const shown = r.img instanceof Blob ? r.img : r.full instanceof Blob ? r.full : null;
+      sh.url = shown ? URL.createObjectURL(shown) : (r.imgUrl || r.thumb || '');
+      if (!r.img && shown) sh._psFullUrl = sh.url;
+      if (sh.status === 'busy') sh.status = 'wait';
+      if (sh.data) { try { padData(sh.data); } catch (e) {} }   // giữ nguyên tên, SBD đã sửa tay
+      return sh;
+    });
+    const RE = E.filter(r => r && r.k && !haveE.has(r.k)).sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0));
+    const oldE = RE.map(r => {
+      const e = { ...r }; delete e.k; delete e.ord;
+      e.pages = (r.pages || []).map(p => ({ ...p, url: p.full instanceof Blob ? URL.createObjectURL(p.full) : (p.thumb || '') }));
+      if (!(+e.id > 0)) e.id = vuid + 1;
+      vuid = Math.max(vuid, +e.id);
+      return e;
+    });
+    sheets = old.concat(sheets); essays = oldE.concat(essays);
+    old.forEach((sh, i) => PS.sh.set(sh.sid, psSheetSig(sh, i)));
+    oldE.forEach((e, i) => PS.es.set('e' + e.id, psEssSig(e, i)));
+    PS.ready = true;
+    if (old.length || oldE.length) {
+      renderAll(); renderVan();
+      const parts = []; if (old.length) parts.push(`${old.length} phiếu trắc nghiệm`); if (oldE.length) parts.push(`${oldE.length} bài tự luận`);
+      setTimeout(() => toast(`Đã mở lại ${parts.join(' và ')} đang chấm dở`), 900);
+    }
+    psSoon();
+  } catch (e) { PS.db = null; PS.ready = false; console.warn('Không mở được kho phiên chấm', e); }
+}
+addEventListener('pagehide', () => { if (PS.ready) { clearTimeout(PS.t); psFlush(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && PS.ready) { clearTimeout(PS.t); psFlush(); } });
+
 /* ---------- Khởi động ---------- */
 $('#camHint').textContent = camHintText();
 function ensureMonDe() {
@@ -10015,6 +10141,10 @@ function ensureMonDe() {
 }
 { const m0 = cfg.van.mon; for (const m of ['toan', 'van']) { cfg.van.mon = m; ensureMonDe(); } cfg.van.mon = m0 === 'toan' ? 'toan' : 'van'; }
 renderFmt(); renderKeys(); setKeyOpen(cfg.keyOpen !== false); setClsOpen(cfg.clsOpen !== false); renderGas(); renderEngine(); renderAll(); renderVan(); renderSet();
+psRestore();
+try {   // mỗi lần lên bản mới: giữ một bản sao cấu hình (lớp, bài, đáp án) của bản trước
+  if (localStorage.getItem('cham-phieu-ai-ver') !== APP_VER) { const c0 = localStorage.getItem(LS); if (c0) localStorage.setItem(LS + '-bak', c0); localStorage.setItem('cham-phieu-ai-ver', APP_VER); }
+} catch (e) {}
 })();
 </script>
 </body>
