@@ -644,6 +644,20 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .todo-lops button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .todo-lops button[aria-pressed=true] i{color:inherit;opacity:.75}
 .bai-row small .kq{color:var(--ok);font-weight:600}
+.tep{margin:4px 0 12px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.tep-h{margin:0 0 8px;font:700 14.5px/1.3 var(--f-display)}
+.tep-list{display:grid;gap:8px}
+.tep-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}
+.tep-row>svg{color:var(--accent);grid-row:span 2}
+.tep-t{min-width:0}.tep-t b{display:block;font-size:14.5px;line-height:1.3}
+.tep-t small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.tep-t .w{color:var(--warn);font-weight:600}
+.tep-a{display:flex;flex-wrap:wrap;gap:6px}
+.tep-a .btn{min-height:38px;padding:0 12px;font-size:13.5px}
+.tep-a .icon-x{min-width:38px;padding:0;font-size:18px;color:var(--muted)}
+.tep-new{margin-top:10px}
+.gce-tep{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.gce-tep>b{display:block;margin-bottom:6px;font-size:14px}
 .res-bai{display:flex;align-items:center;gap:8px;margin-top:8px}
 .res-bai select{flex:1;min-width:0;min-height:40px;font:600 14.5px/1.2 var(--f-body);padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink)}
 .res-bai span{font-size:13px;color:var(--muted);white-space:nowrap}
@@ -2441,6 +2455,8 @@ function renderBook() {
         <label class="field"><span>Loại điểm</span><select id="gcf_kieu" data-gtf="kieu" data-id="${esc(ed.id)}">${kieuOpts(k)}</select></label>
         <label class="field"><span>Ngày</span><input type="date" id="gcf_ngay" data-gtf="ngay" data-id="${esc(ed.id)}" value="${esc(ed.ngay || '')}"></label>
       </div>
+      ${(() => { const b = ed.bai && (cfg.bais || []).find(x => x.id === ed.bai); if (!b) return ''; const h = tepHtml(b, { noRedo: true });
+        return `<div class="gce-tep"><b>Kết quả chấm của bài này</b>${h || `<p class="hint">Chưa có file PDF nào được lưu cho bài này.</p>`}<div class="btnrow"><button class="btn" type="button" data-gb-kq="${esc(b.id)}">Xem lại phiếu đã chấm</button></div></div>`; })()}
       <div class="btnrow"><button class="btn" type="button" data-gb="colx">Xong</button><button class="btn" type="button" data-gb="colhide" data-id="${esc(ed.id)}">Ẩn cột này</button></div>
     </div>`; })() : '';
   const avgLab = byVis ? 'TB cột hiện' : 'TB môn';
@@ -3231,8 +3247,8 @@ function renderSheets() {
 
 function renderResBai() {
   const L = cfg.bais || [], sel = $('#resBai'); if (!sel) return;
-  const show = L.filter(x => x.id === cfg.curBai || (x.kq && x.kq.g));
-  $('#resBaiL').hidden = !show.length || (show.length === 1 && show[0].id === cfg.curBai && !L.some(x => x.id !== cfg.curBai && x.kq && x.kq.g));
+  const has = x => (x.kq && x.kq.g) || (x.tep && Object.keys(x.tep).length), show = L.filter(x => x.id === cfg.curBai || has(x));
+  $('#resBaiL').hidden = !show.length || (show.length === 1 && show[0].id === cfg.curBai);
   if ($('#resBaiL').hidden) return;
   const lops = [...new Set(show.map(x => x.lop || ''))].sort((a, c) => a.localeCompare(c, 'vi', { numeric: true }));
   const opt = x => { const g = x.id === cfg.curBai ? graded().length : (x.kq?.g || 0); return `<option value="${esc(x.id)}"${x.id === cfg.curBai ? ' selected' : ''}>${x.lop ? esc(x.lop) + ' · ' : ''}${esc(x.ten || 'Bài chưa đặt tên')} · ${g} phiếu${x.ngay ? ' · ' + esc(shortDay(x.ngay)) : ''}</option>`; };
@@ -3241,12 +3257,12 @@ function renderResBai() {
   if (!cfg.curBai) sel.insertAdjacentHTML('afterbegin', '<option value="" selected>Chọn bài…</option>');
 }
 function renderResults() {
-  renderResBai();
+  renderResBai(); setTimeout(renderResTep, 0);
   const B = $('#resBody');
   const rows = sheets.map((s, i) => ({ s, i, g: s.data ? grade(s.data) : null })).filter(x => x.s.status === 'done').sort((a, b) => byOrder(a.s, b.s));
   $('#stepRes').classList.toggle('done', rows.length > 0);
   if (!rows.length) {
-    B.innerHTML = `<div class="empty">Chưa có phiếu nào được chấm. Tải phiếu ở bước 3 rồi bấm <b>Chấm</b> ở thanh dưới cùng.</div>`;
+    B.innerHTML = `<div class="empty">Chưa có phiếu nào được chấm. Tải phiếu ở bước 3 rồi bấm <b>Chấm</b> ở thanh dưới cùng.</div><section class="tep" id="resTep" hidden></section>`;
     return;
   }
   const scored = rows.filter(r => r.g).map(r => r.g.total), mx = maxScore() || 10;
@@ -3274,6 +3290,7 @@ function renderResults() {
       <button class="btn" type="button" id="xlsxBtn">Tải Excel</button>
       <button class="btn" type="button" id="copyBtn">Sao chép bảng điểm</button>
     </div>
+    <section class="tep" id="resTep" hidden></section>
     <div class="list">${rows.map(({ s, i, g }) => `
       <button class="row" type="button" data-open="${s.id}">
         <img src="${s.thumb}" alt="">
@@ -4156,13 +4173,15 @@ async function doExport(kind) {
     }
     else if (kind === 'pdfclass') {
       say('Đang chuẩn bị báo cáo…');
-      const r = await makeClassPdf(t => say(t));
-      await saveFile(`bao-cao-${slug(cfg.rep.bai || baiTitle())}${lopName() ? '-lop-' + slug(lopName()) : ''}.pdf`, r.blob, `Đã lưu báo cáo cả lớp (${r.pages} trang)`);
+      const r = await makeClassPdf(t => say(t)), nm = `bao-cao-${slug(cfg.rep.bai || baiTitle())}${lopName() ? '-lop-' + slug(lopName()) : ''}.pdf`;
+      const kept = await tepPut('pdfclass', nm, r.blob, { pages: r.pages, n: L.length }); renderResTep();
+      await saveFile(nm, r.blob, `Đã lưu báo cáo cả lớp (${r.pages} trang)${kept ? ' · đã cất vào bài này' : ''}`);
     }
     else if (kind === 'pdfall') {
       say('Đang chuẩn bị…');
-      const blob = await makePdf(L.map(x => x.s), (i, n) => say(`Đang tạo trang ${i}/${n}…`));
-      await saveFile(`ket-qua-${slug(cfg.rep.bai || 'bai-kiem-tra')}${cfg.rep.lop ? '-' + slug(cfg.rep.lop) : ''}.pdf`, blob, 'Đã lưu PDF cả lớp');
+      const blob = await makePdf(L.map(x => x.s), (i, n) => say(`Đang tạo trang ${i}/${n}…`)), nm = `ket-qua-${slug(cfg.rep.bai || baiTitle() || 'bai-kiem-tra')}${(cfg.rep.lop || lopName()) ? '-' + slug(cfg.rep.lop || lopName()) : ''}.pdf`;
+      const kept = await tepPut('pdfall', nm, blob, { pages: L.length, n: L.length }); renderResTep();
+      await saveFile(nm, blob, `Đã lưu PDF cả lớp${kept ? ' · đã cất vào bài này' : ''}`);
     } else {
       say('Đang chuẩn bị…');
       if (!window.JSZip) await loadScript(JSZIP_SRC);
@@ -4173,8 +4192,9 @@ async function doExport(kind) {
         zip.file(nm, await makePdf([L[i].s]));
       }
       say('Đang nén…');
-      const z = await zip.generateAsync({ type: 'blob' });
-      await saveFile(`ket-qua-tung-em${cfg.rep.lop ? '-' + slug(cfg.rep.lop) : ''}.zip`, z, `Đã lưu ${L.length} file PDF trong một file nén`);
+      const z = await zip.generateAsync({ type: 'blob' }), nm = `ket-qua-tung-em-${slug(cfg.rep.bai || baiTitle() || 'bai')}${(cfg.rep.lop || lopName()) ? '-' + slug(cfg.rep.lop || lopName()) : ''}.zip`;
+      const kept = await tepPut('pdfzip', nm, z, { n: L.length }); renderResTep();
+      await saveFile(nm, z, `Đã lưu ${L.length} file PDF trong một file nén${kept ? ' · đã cất vào bài này' : ''}`);
     }
   } catch (e) { toast(e?.message || 'Không tạo được file'); }
   finally { if (!keepStatus) say(''); keepStatus = false; busyExp = false; document.querySelectorAll('[data-exp]').forEach(b => { b.disabled = false; }); }
@@ -7294,6 +7314,7 @@ $('#stepClass').addEventListener('click', e => {
   const o = e.target.closest('[data-gopen]'); if (o) { gOpen = gOpen === o.dataset.gopen ? '' : o.dataset.gopen; renderClass(true); return; }
   const s = e.target.closest('[data-gstu]'); if (s) { gSel = s.dataset.gstu; renderClass(true); $('#gSel')?.focus({ preventScroll: true }); $('#gSel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const ct = e.target.closest('[data-gbct]'); if (ct) { const lop = cfg.curClass, H = gbHidden(lop), id = ct.dataset.gbct; if (H.has(id)) H.delete(id); else { H.add(id); if (gCol === id) gCol = ''; } gbSetHidden(lop, H); renderClass(true); return; }
+  const gk = e.target.closest('[data-gb-kq]'); if (gk) { baiUse(gk.dataset.gbKq).then(ok => { if (ok) openPane('res'); }); return; }
   const ce = e.target.closest('[data-gbce]'); if (ce) { gCol = gCol === ce.dataset.gbce ? '' : ce.dataset.gbce; renderClass(true); if (gCol) { $('#gbColEd')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => $('#gcf_ghi')?.focus({ preventScroll: true }), 60); } return; }
   const b = e.target.closest('[data-gb]'); if (!b) return;
   const lop = cfg.curClass, act = b.dataset.gb, t = b.dataset.id && GB.tests.get(b.dataset.id);
@@ -7740,8 +7761,8 @@ function renderBai(full) {
   $('#baiList').innerHTML = V.map(x => {
     const on = x.id === cfg.curBai, ok = baiKeyOk(x);
     return `<div class="bai-row${on ? ' cur' : ''}"><div>${on ? '<span class="tag">ĐANG CHẤM</span>' : ''}<b>${esc(x.ten || 'Bài chưa đặt tên')}</b>
-      <small>${esc(baiMeta(x))} · ${esc(baiStruct(x))} · ${(x.keys || []).length} mã đề${ok ? '' : ' · <span class="no">thiếu đáp án</span>'}${(() => { const k = on ? { g: graded().length } : x.kq; return k && k.g ? ` · <span class="kq">${k.g} phiếu đã chấm${!on && k.avg != null ? ', TB ' + fmt(k.avg) : ''}</span>` : ''; })()}</small></div>
-      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>${graded().length ? `<button class="btn" type="button" data-pane="res">Kết quả</button>` : ''}` : `${x.kq && x.kq.g ? `<button class="btn primary-soft" type="button" data-bai-kq="${esc(x.id)}">Xem kết quả</button>` : ''}<button class="btn${x.kq && x.kq.g ? '' : ' primary-soft'}" type="button" data-bai-use="${esc(x.id)}">${x.kq && x.kq.g ? 'Chấm tiếp' : 'Chấm bài này'}</button>`}
+      <small>${esc(baiMeta(x))} · ${esc(baiStruct(x))} · ${(x.keys || []).length} mã đề${ok ? '' : ' · <span class="no">thiếu đáp án</span>'}${(() => { const k = on ? { g: graded().length } : x.kq; return k && k.g ? ` · <span class="kq">${k.g} phiếu đã chấm${!on && k.avg != null ? ', TB ' + fmt(k.avg) : ''}</span>` : ''; })()}${x.tep && Object.keys(x.tep).length ? ` · ${Object.keys(x.tep).length} file PDF đã lưu` : ''}</small></div>
+      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>${graded().length || x.tep ? `<button class="btn" type="button" data-pane="res">Kết quả</button>` : ''}` : `${(x.kq && x.kq.g) || x.tep ? `<button class="btn primary-soft" type="button" data-bai-kq="${esc(x.id)}">Xem kết quả</button>` : ''}<button class="btn${x.kq && x.kq.g ? '' : ' primary-soft'}" type="button" data-bai-use="${esc(x.id)}">${x.kq && x.kq.g ? 'Chấm tiếp' : 'Chấm bài này'}</button>`}
       <button class="btn" type="button" data-bai-dup="${esc(x.id)}" aria-label="Nhân bản ${esc(x.ten)}">Nhân bản</button>
       <button class="btn" type="button" data-bai-del="${esc(x.id)}" aria-label="Xóa bài ${esc(x.ten)}">Xóa</button></div></div>`;
   }).join('');
@@ -7870,7 +7891,7 @@ function baiDel(id) {
   const b = cfg.bais[i], wasCur = id === cfg.curBai;
   if (wasCur) baiSync();
   if (wasCur && PS.ready) { PS.bai = ''; PS.sh.clear(); psSoon(); }   // phiếu đang mở vẫn giữ, không còn gắn với bài đã xóa
-  setTimeout(() => { if (!(cfg.bais || []).some(x => x.id === id)) psDropBai(id); }, 12000);
+  setTimeout(() => { if (!(cfg.bais || []).some(x => x.id === id)) { psDropBai(id); tepDropBai(id); } }, 12000);
   cfg.bais = cfg.bais.filter(x => x.id !== id); if (wasCur) cfg.curBai = '';
   saveCfg(); renderBai(true); renderTiles();
   toast(`Đã xóa bài “${b.ten}”${wasCur ? '. Đáp án vẫn giữ, chưa gắn với bài nào.' : ''}`, { label: 'Hoàn tác', fn: () => { cfg.bais.splice(i, 0, b); if (wasCur && !cfg.curBai) cfg.curBai = b.id; saveCfg(); renderBai(true); renderTiles(); } });
@@ -8633,7 +8654,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.10-1227';
+var APP_VER = '2026.12.10-1304';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10138,6 +10159,70 @@ document.querySelectorAll('.tiles [data-pane]').forEach(t => {
   if (head && ico && !head.querySelector(':scope>.t-ico')) head.prepend(ico.cloneNode(true));
 });
 
+/* ---------- File PDF đã tạo, cất theo bài ----------
+   Mỗi lần thầy tạo Báo cáo PDF cả lớp, PDF cả lớp hay PDF từng em (.zip), file được cất lại cùng bài (bản mới thay bản cũ cùng loại).
+   Mở lại bài (trong trang Kết quả, danh sách bài, sổ điểm của lớp) là thấy file, mở hoặc tải lại ngay, không phải tạo lại. */
+const TEP_K = { pdfclass: 'Báo cáo PDF cả lớp', pdfall: 'PDF cả lớp (mỗi em một trang)', pdfzip: 'PDF từng em (.zip)' };
+const tepTx = (mode, fn) => new Promise((res, rej) => {
+  if (!PS.db) { rej(new Error('Máy chưa mở được kho lưu trữ')); return; }
+  try { const tx = PS.db.transaction('tep', mode), st = tx.objectStore('tep'); let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; }; tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }
+  catch (e) { rej(e); }
+});
+async function tepPut(kind, name, blob, meta) {
+  const b = baiCur(); if (!b) return false;
+  const rec = { k: b.id + '|' + kind, bai: b.id, kind, name, blob, size: blob.size, at: Date.now(), lop: b.lop || '', ten: b.ten || '', ...meta };
+  try {
+    await tepTx('readwrite', st => st.put(rec));
+    b.tep = { ...(b.tep || {}), [kind]: { at: rec.at, name, n: meta.n || 0, pages: meta.pages || 0, size: blob.size } }; saveCfg();
+    return true;
+  } catch (e) { console.warn(e); return false; }
+}
+const tepGet = (bai, kind) => tepTx('readonly', st => st.get(bai + '|' + kind));
+async function tepDel(bai, kind) {
+  try { await tepTx('readwrite', st => st.delete(bai + '|' + kind)); } catch (e) {}
+  const b = (cfg.bais || []).find(x => x.id === bai); if (b?.tep) { delete b.tep[kind]; if (!Object.keys(b.tep).length) delete b.tep; saveCfg(); }
+}
+async function tepDropBai(bai) { try { const R = await tepTx('readonly', st => st.index('bai').getAll(bai)); for (const r of R || []) await tepTx('readwrite', st => st.delete(r.k)); } catch (e) {} }
+const tepWhen = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const tepSize = n => n > 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+// danh sách file của một bài (dùng ở trang Kết quả và ô sửa cột trong sổ điểm)
+function tepHtml(b, opt = {}) {
+  const T = b?.tep || {}, ks = Object.keys(TEP_K).filter(k => T[k]);
+  if (!ks.length) return opt.empty ? `<p class="hint">${opt.empty}</p>` : '';
+  const stale = k => b.id === cfg.curBai && b.kq?.at && b.kq.at > T[k].at + 1500;
+  return `<div class="tep-list">${ks.map(k => { const f = T[k];
+    return `<div class="tep-row"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 1.5h10l6 6V24a.5.5 0 0 1-.5.5h-15A.5.5 0 0 1 3 24z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 1.5V7.5h6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="11" y="19" text-anchor="middle" font-size="5.6" font-weight="700" fill="currentColor">${k === 'pdfzip' ? 'ZIP' : 'PDF'}</text></svg>
+      <div class="tep-t"><b>${esc(TEP_K[k])}</b><small>${f.n ? f.n + ' em · ' : ''}${f.pages ? f.pages + ' trang · ' : ''}${tepSize(f.size || 0)} · tạo lúc ${tepWhen(f.at)}${stale(k) ? ' · <span class="w">phiếu đã đổi sau khi tạo</span>' : ''}</small></div>
+      <div class="tep-a">${k !== 'pdfzip' ? `<button class="btn primary-soft" type="button" data-tep-open="${esc(b.id)}|${k}">Mở</button>` : ''}<button class="btn" type="button" data-tep-dl="${esc(b.id)}|${k}">Tải</button>${stale(k) && !opt.noRedo ? `<button class="btn" type="button" data-tep-redo="${k}">Tạo lại</button>` : ''}<button class="btn icon-x" type="button" data-tep-del="${esc(b.id)}|${k}" aria-label="Xóa ${esc(TEP_K[k])}">×</button></div></div>`; }).join('')}</div>`;
+}
+function renderResTep() {
+  const el = $('#resTep'); if (!el) return;
+  const b = baiCur(), h = b ? tepHtml(b) : '', g = graded().length;
+  const miss = b && g ? Object.keys(TEP_K).filter(k => !b.tep?.[k]) : [];
+  el.hidden = !h && !miss.length;
+  el.innerHTML = el.hidden ? '' : `<h4 class="tep-h">File PDF của bài này${b?.lop ? ' · lớp ' + esc(b.lop) : ''}</h4>${h || '<p class="hint">Tạo xong, file được cất cùng bài này. Lần sau mở lại bài là có sẵn để mở hoặc gửi.</p>'}
+    ${miss.length ? `<div class="btnrow tep-new">${miss.map(k => `<button class="btn" type="button" data-tep-redo="${k}">${{ pdfclass: 'Tạo báo cáo PDF cả lớp', pdfall: 'Tạo PDF cả lớp, mỗi em một trang', pdfzip: 'Tạo PDF từng em (.zip)' }[k]}</button>`).join('')}</div>` : ''}`;
+}
+async function tepOpen(bai, kind, dl) {
+  let r = null; try { r = await tepGet(bai, kind); } catch (e) {}
+  if (!r?.blob) { toast('Không còn file này trong máy. Thầy tạo lại từ trang Kết quả.'); await tepDel(bai, kind); renderResTep(); renderClass(true); return; }
+  if (!dl && !inClaude) {
+    const u = URL.createObjectURL(r.blob), w = window.open(u, '_blank');
+    setTimeout(() => URL.revokeObjectURL(u), 120000);
+    if (w) return;
+  }
+  await saveFile(r.name, r.blob, `Đã lưu ${r.name}`);
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-tep-open],[data-tep-dl],[data-tep-del],[data-tep-redo]'); if (!o) return;
+  if (o.dataset.tepRedo) { doExport(o.dataset.tepRedo); return; }
+  const [bai, kind] = (o.dataset.tepOpen || o.dataset.tepDl || o.dataset.tepDel).split('|');
+  if (o.dataset.tepDel) {
+    tepDel(bai, kind).then(() => { renderResTep(); renderBai(); renderClass(true); toast(`Đã xóa ${TEP_K[kind] || 'file'} đã lưu`); });
+    return;
+  }
+  tepOpen(bai, kind, !!o.dataset.tepDl);
+});
 /* ---------- Giữ phiên chấm qua tải lại / cập nhật bản mới ----------
    Phiếu trắc nghiệm đang chấm và bài tự luận được ghi vào IndexedDB riêng ("cham-phieu-ai-phien"),
    tách khỏi kho sổ điểm để không bao giờ phải nâng cấp kho cũ. Cập nhật app chỉ tải lại trang:
@@ -10147,10 +10232,11 @@ const PS_BLOB = new Set(['full', 'top', 'bot']), PS_BIG = new Set(['thumb', 'sim
 function psOpen() {
   return new Promise((res, rej) => {
     try {
-      const r = indexedDB.open('cham-phieu-ai-phien', 2);
+      const r = indexedDB.open('cham-phieu-ai-phien', 3);
       r.onupgradeneeded = () => {
-        const d = r.result; ['phieu', 'bailam'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); });
+        const d = r.result; ['phieu', 'bailam', 'tep'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); });
         const st = r.transaction.objectStore('phieu'); if (!st.indexNames.contains('bai')) st.createIndex('bai', 'bai');   // mỗi phiếu thuộc một bài
+        const tp = r.transaction.objectStore('tep'); if (!tp.indexNames.contains('bai')) tp.createIndex('bai', 'bai');    // file PDF đã tạo cho bài
       };
       r.onsuccess = () => { const d = r.result; d.onversionchange = () => { try { d.close(); } catch (e) {} PS.db = null; PS.ready = false; }; res(d); }; r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
     } catch (e) { rej(e); }
@@ -10193,6 +10279,9 @@ async function psFlush() {
   if (PS.busy) { PS.again = true; return false; }
   PS.busy = true;
   try {
+    // bài đang chấm bị đổi trực tiếp (đồng bộ từ máy khác, hoàn tác xóa bài…): phiếu đang mở thuộc bài mới, ghi lại toàn bộ
+    const cb = cfg.curBai || '';
+    if (!PS.switching && PS.bai !== cb) { PS.bai = cb; PS.sh.clear(); }
     psKq();
     const puts = [], dels = [], seenS = new Set(), seenE = new Set();
     for (let i = 0; i < sheets.length; i++) {
