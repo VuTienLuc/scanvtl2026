@@ -629,6 +629,21 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .upd-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14.5px}
 .upd-line b{font-family:var(--f-mono)}
 
+/* — Phiếu mẫu để in — */
+.mau-opt{display:grid;gap:6px;margin-bottom:12px}
+.mau-opt .lbl{font-weight:600;font-size:14px}
+.mau-list{display:grid;gap:10px}
+.mau-it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.mau-th{width:96px;display:flex;justify-content:center;align-items:flex-start}
+.mau-th canvas{max-width:96px;height:auto!important;border:1px solid var(--line);border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mau-ico{width:96px;height:96px;display:grid;place-items:center;color:var(--accent);background:var(--sunken);border-radius:var(--r)}
+.mau-tx h4{margin:0 0 4px;font:700 15px/1.3 var(--f-display)}
+.mau-tx p{margin:0 0 4px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.mau-tx small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.mau-tx .btnrow .btn{min-height:40px}
+.mau-all{margin-top:14px;align-items:center}
+.mau-note{margin-top:12px}
+@media (max-width:380px){.mau-th{width:72px}.mau-th canvas{max-width:72px}.mau-ico{width:72px;height:72px}}
 /* — Bài cần chấm (màn hình đầu) — */
 .todo{margin-bottom:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
 .todo-h{display:flex;align-items:center;gap:8px;padding:10px 8px 8px 14px}
@@ -1066,6 +1081,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     <button class="tile" type="button" id="tKey" data-pane="key"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="t-txt"><b>Đáp án</b><small id="tKeyS"></small></span></button>
     <button class="tile" type="button" id="tCls" data-pane="cls"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="t-txt"><b>Quản lý lớp</b><small id="tClsS"></small></span></button>
     <button class="tile" type="button" id="tQc" data-pane="qc"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h2"/></svg></span><span class="t-txt"><b>Kiểm tra nhanh</b><small id="tQcS"></small></span></button>
+    <button class="tile" type="button" id="tMau" data-pane="mau"><span class="t-ico" data-tone="slate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="1.5"/><path d="M7 14h10v7H7z"/><path d="M17 11.5h.01"/></svg></span><span class="t-txt"><b>Phiếu mẫu để in</b><small>Tải PDF các loại phiếu</small></span></button>
     <button class="tile" type="button" id="tSh" data-pane="sheets"><span class="t-ico" data-tone="orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="t-txt"><b>Phiếu bài làm</b><small id="tShS"></small></span></button>
     <button class="tile" type="button" id="tAi" data-pane="ai"><span class="t-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9.5 9.5h5v5h-5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><span class="t-txt"><b>AI đọc phiếu</b><small id="tAiS"></small></span></button>
     <button class="tile" type="button" id="tGs" data-pane="gs"><span class="t-ico" data-tone="green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="t-txt"><b>Google Sheet</b><small id="tGsS"></small></span></button>
@@ -1597,6 +1613,15 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     <div class="panel-body" id="sumBody"></div>
   </div>
 </div>
+<section class="pane" id="paneMau" data-pane-id="mau" role="dialog" aria-modal="true" aria-labelledby="h_mau">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="grow"><h3 id="h_mau">Phiếu mẫu để in</h3><p class="ph-sub">Tải PDF, in rồi phát cho học sinh. Máy chấm đọc được đúng các mẫu này.</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body" id="mauBody"></div>
+  </div>
+</section>
 <section class="pane" id="paneQc" data-pane-id="qc" role="dialog" aria-modal="true" aria-labelledby="h_qc">
   <div class="panel">
     <div class="panel-head">
@@ -4316,7 +4341,9 @@ async function importExcel(file) {
     toast(`Không nhận ra bảng đáp án trong ${file.name}. Thầy tải file mẫu để xem cách xếp.`);
   } catch (e) { toast('Không mở được file: ' + (e.message || 'định dạng lạ')); }
 }
+let saveCapture = null;   // mảng: gom file lại (tải trọn bộ phiếu mẫu) thay vì lưu từng file
 async function saveFile(name, blob, okMsg) {
+  if (saveCapture) { saveCapture.push({ name, blob }); return; }
   if (downloadsCap) {
     try { await downloadsCap.save({ filename: name, data: blob }); toast(okMsg); }
     catch (e) { if (e?.code !== 'declined') toast('Không lưu được file ở đây.'); }
@@ -5418,7 +5445,7 @@ async function omrPrintPdfTL() {   // 2 trang A4 dọc: in hai mặt
   try {
     if (!window.jspdf) await loadScript(JSPDF_SRC);
     const dpi = 200, pw = Math.round(210 / 25.4 * dpi), ph = Math.round(297 / 25.4 * dpi), k = pw / OMR_TL.W;
-    const title = `${baiTitle()}${cfg.rep.lop ? ' · Lớp ' + cfg.rep.lop : ''}`;
+    const title = printTitle();
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
     [1, 2].forEach(side => {
       const c = whiteCanvas(pw, ph), g = c.getContext('2d'); omrDrawSheetTL(g, k, title, side);
@@ -5434,7 +5461,7 @@ async function omrPrintPdfA5(T, draw, file) {   // A4 ngang, 2 phiếu A5 dọc,
     const dpi = 220, pw = Math.round(297 / 25.4 * dpi), ph = Math.round(210 / 25.4 * dpi);
     const k = Math.min(pw / 2 / T.W, ph / T.H), sw = T.W * k, sh = T.H * k;
     const c = whiteCanvas(pw, ph), g = c.getContext('2d');
-    const title = `${baiTitle()}${cfg.rep.lop ? ' · Lớp ' + cfg.rep.lop : ''}`;
+    const title = printTitle();
     [0, 1].forEach(i => { g.save(); g.translate(i * pw / 2 + (pw / 2 - sw) / 2, (ph - sh) / 2); draw(g, k, title); g.restore(); });
     g.strokeStyle = '#9aa0aa'; g.lineWidth = 2; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(pw / 2, 0); g.lineTo(pw / 2, ph); g.stroke(); g.setLineDash([]);
     g.save(); g.translate(pw / 2 - 8, 60); g.rotate(-Math.PI / 2); g.fillStyle = '#9aa0aa'; g.font = `${Math.round(11 * dpi / 72)}px Arial, sans-serif`; g.textAlign = 'right'; g.fillText('✂ cắt ở đây', 0, 0); g.restore();
@@ -5450,7 +5477,7 @@ async function omrPrintPdf() {
     if (!window.jspdf) await loadScript(JSPDF_SRC);
     const dpi = 220, pw = Math.round(210 / 25.4 * dpi), ph = Math.round(297 / 25.4 * dpi), k = pw / OMR_T.W, sh = Math.round(OMR_T.H * k);
     const c = whiteCanvas(pw, ph), g = c.getContext('2d');
-    const title = `${baiTitle()}${cfg.rep.lop ? ' · Lớp ' + cfg.rep.lop : ''}`;
+    const title = printTitle();
     g.save(); omrDrawSheet(g, k, title); g.restore();
     g.save(); g.translate(0, ph - sh); omrDrawSheet(g, k, title); g.restore();
     g.strokeStyle = '#9aa0aa'; g.lineWidth = 2; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(0, ph / 2); g.lineTo(pw, ph / 2); g.stroke(); g.setLineDash([]);
@@ -5467,6 +5494,8 @@ const normName = v => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').r
 const roster = () => (cfg.curClass && cfg.classes[cfg.curClass]) || [];
 const lopName = () => cfg.curClass || cfg.rep.lop || '';
 const baiTitle = () => cfg.rep.bai || `Bài ${new Date().toLocaleDateString('vi-VN')}`;
+let mauTitle = null;   // khác null: tên in trên phiếu mẫu (chuỗi rỗng = để trống cho học sinh tự ghi)
+const printTitle = () => mauTitle !== null ? mauTitle : `${baiTitle()}${cfg.rep.lop ? ' · Lớp ' + cfg.rep.lop : ''}`;
 const HAS_LETTER = /[a-zà-ỹđ]/iu;
 function rosterFromGrid(aoa) {
   const G = (aoa || []).map(r => (r || []).map(v => String(v ?? '').trim()));
@@ -5875,7 +5904,7 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
   const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#qcScan').hidden || !$('#qcShow').hidden || !$('#ovVan').hidden || !!openPaneId;
@@ -5892,6 +5921,7 @@ function openPane(id) {
   if (id === 'bai') { dupSrc = ''; renderBai(true); }
   if (id === 'key') renderKeyBai();
   if (id === 'qc') renderQc();
+  if (id === 'mau') renderMau();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
@@ -8654,7 +8684,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.10-1304';
+var APP_VER = '2026.12.10-1458';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -9893,6 +9923,82 @@ function qcDrawCard(g, x0, y0, W, H, card) {
   g.font = `400 ${Math.round(H * 0.022)}px Arial, sans-serif`; g.fillStyle = '#a3a8b2'; g.fillText('Chấm Phiếu VTL · Thầy Vũ Tiến Lực', W * 0.955, H * 0.93);
   g.restore();
 }
+/* ---------- Phiếu mẫu để in ----------
+   Mọi mẫu phiếu máy chấm đọc được, tải PDF ngay trong app (không cần mạng ngoài thư viện PDF). Tên bài in trên phiếu: để trống, hoặc theo bài đang chấm. */
+const MAU = [
+  { id: 'omr', t: 'Phiếu ngang 20 · 6 · 6', d: 'Trắc nghiệm 20 câu, Đúng/Sai 6 câu, trả lời ngắn 6 câu, có SBD và mã đề. A4 dọc in 2 phiếu, cắt đôi.', rd: 'Phiếu ngang', fn: () => omrPrintPdf(), T: () => OMR_T, draw: (g, k) => omrDrawSheet(g, k, '') },
+  { id: 'omrd', t: 'Phiếu dọc A5 20 · 6 · 6', d: 'Cùng số câu như phiếu ngang, khổ A5 dọc. A4 ngang in 2 phiếu, cắt đôi.', rd: 'Phiếu dọc', fn: () => omrPrintPdfD(), T: () => OMR_TD, draw: (g, k) => omrDrawSheetD(g, k, '') },
+  { id: 'omr50', t: 'Phiếu A5 50 câu trắc nghiệm', d: 'Chỉ trắc nghiệm ABCD, tối đa 50 câu, có SBD và mã đề. A4 ngang in 2 phiếu, cắt đôi.', rd: 'Phiếu 50 câu', fn: () => omrPrintPdf50(), T: () => OMR_T50, draw: (g, k) => omrDrawSheet50(g, k, '') },
+  { id: 'omrtl', t: 'Phiếu A4 trắc nghiệm + tự luận', d: 'Mặt trước: trắc nghiệm phía trên, khung tự luận phía dưới. Mặt sau: dòng kẻ làm tự luận. In hai mặt.', rd: 'Phiếu A4 TN + TL', fn: () => omrPrintPdfTL(), T: () => OMR_TL, draw: (g, k) => omrDrawSheetTL(g, k, '', 1) },
+  { id: 'ai', t: 'Phiếu dọc A5 12 · 4 · 6 (đọc bằng AI)', d: 'Phiếu viết tay theo cấu trúc đề Toán 12 · 4 · 6, AI đọc được cả chữ viết. A4 ngang in 2 phiếu.', rd: 'Phiếu AI', fn: () => $('#aiPrint').click(), ico: 'doc' },
+  { id: 'van', t: 'Giấy làm bài Ngữ văn', d: 'Giấy thi tự luận có phách, dòng kẻ, dùng cho mục Chấm bài Ngữ văn.', rd: 'Chấm bài Ngữ văn', fn: () => mauBooklet('van'), ico: 'lines' },
+  { id: 'toan', t: 'Giấy làm bài Toán tự luận', d: 'Giấy thi tự luận môn Toán, dùng cho mục Chấm bài Toán tự luận.', rd: 'Chấm Toán tự luận', fn: () => mauBooklet('toan'), ico: 'lines' },
+  { id: 'qc', t: 'Thẻ giơ tay Kiểm tra nhanh', d: 'Thẻ số dùng chung cho mọi lớp, mỗi em một số theo danh sách. Xoay thẻ để chọn A, B, C, D.', rd: 'Kiểm tra nhanh', fn: () => qcPrint('chung'), ico: 'card' }
+];
+let mauBlank = true, mauBusy = false;
+async function mauBooklet(mon) {
+  const m0 = cfg.van.mon; cfg.van.mon = mon;
+  try { ensureMonDe(); const b = await bookletPdf(); cfg.van.mon = m0; await saveFile(`giay-lam-bai-${mon === 'toan' ? 'toan' : 'ngu-van'}.pdf`, b, 'Đã lưu giấy làm bài'); }
+  finally { cfg.van.mon = m0; }
+}
+function mauThumb(m) {
+  if (m.T) {
+    const T = m.T(), TH = T.PH || T.H, H = 132, k = H / Math.max(T.W, TH), c = document.createElement('canvas');
+    c.width = Math.round(T.W * k * 2); c.height = Math.round(TH * k * 2);
+    try { const g = c.getContext('2d'); g.scale(2, 2); m.draw(g, k); } catch (e) {}
+    c.style.width = Math.round(T.W * k) + 'px'; c.style.height = Math.round(TH * k) + 'px';
+    return c;
+  }
+  const d = document.createElement('div'); d.className = 'mau-ico';
+  d.innerHTML = m.ico === 'card' ? '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16h12v12H16zM36 16h12v6H36zM16 36h6v12h-6zM30 36h18v12H30z" fill="currentColor"/><text x="32" y="62" font-size="7" text-anchor="middle" fill="currentColor">A</text></svg>'
+    : m.ico === 'lines' ? '<svg width="52" height="72" viewBox="0 0 52 72" aria-hidden="true"><rect x="1" y="1" width="50" height="70" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 14h40M6 21h40M6 28h40M6 35h40M6 42h40M6 49h40M6 56h40M6 63h40" stroke="currentColor" stroke-width=".9" opacity=".6"/><path d="M6 6h20" stroke="currentColor" stroke-width="2"/></svg>'
+    : '<svg width="52" height="72" viewBox="0 0 52 72" aria-hidden="true"><rect x="1" y="1" width="50" height="70" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 8h24" stroke="currentColor" stroke-width="2"/><g fill="none" stroke="currentColor" stroke-width="1"><path d="M6 16h40v18H6zM6 38h40v12H6zM6 54h40v12H6z"/></g><path d="M10 21h8M10 25h12M10 29h6M10 43h10M10 59h14" stroke="currentColor" stroke-width="1" opacity=".7"/></svg>';
+  return d;
+}
+function renderMau() {
+  const B = $('#mauBody'), cur = baiCur();
+  B.innerHTML = `<div class="mau-opt"><span class="lbl">Tên bài trên phiếu</span><div class="seg" role="radiogroup" aria-label="Tên bài trên phiếu">
+      <button type="button" role="radio" data-mautt="0" aria-checked="${mauBlank}">Để trống</button>
+      <button type="button" role="radio" data-mautt="1" aria-checked="${!mauBlank}">${cur ? 'Theo bài đang chấm' : 'Theo tên bài'}</button></div>
+      <p class="hint">${mauBlank ? 'Học sinh tự ghi tên bài, lớp. Dùng được cho mọi bài.' : `Phiếu in sẵn dòng “${esc(printTitle())}”.`}</p></div>
+    <div class="mau-list">${MAU.map(m => `<article class="mau-it" data-mau="${m.id}">
+      <div class="mau-th" data-mauth="${m.id}"></div>
+      <div class="mau-tx"><h4>${esc(m.t)}</h4><p>${esc(m.d)}</p><small>Loại phiếu chấm: <b>${esc(m.rd)}</b></small>
+        <div class="btnrow"><button class="btn primary-soft" type="button" data-maudl="${m.id}">Tải PDF</button></div></div>
+    </article>`).join('')}</div>
+    <div class="btnrow mau-all"><button class="btn primary" type="button" id="mauAll">Tải trọn bộ (.zip)</button><span class="hint" id="mauSt"></span></div>
+    <p class="hint mau-note">Phiếu mẫu của Bộ (40 · 8 · 6 câu) là phiếu in sẵn của trường, không có bản in ở đây; máy vẫn chấm được khi chọn loại phiếu <b>Phiếu mẫu Bộ</b>. Khi in: chọn khổ A4, tỉ lệ 100% (Thực tế), không “Vừa trang”, để 4 ô vuông góc phiếu đúng vị trí.</p>`;
+  requestAnimationFrame(() => MAU.forEach(m => { const h = B.querySelector(`[data-mauth="${m.id}"]`); if (h) h.appendChild(mauThumb(m)); }));
+}
+async function mauRun(fn) {
+  mauTitle = mauBlank ? '' : null;
+  try { await fn(); } finally { mauTitle = null; }
+}
+$('#mauBody').addEventListener('click', async e => {
+  const t = e.target.closest('[data-mautt]'); if (t) { mauBlank = t.dataset.mautt === '0'; renderMau(); return; }
+  const d = e.target.closest('[data-maudl]');
+  if (d) {
+    if (mauBusy) return; mauBusy = true; d.disabled = true; const t0 = d.textContent; d.textContent = 'Đang tạo…';
+    try { await mauRun(MAU.find(m => m.id === d.dataset.maudl).fn); } catch (err) { toast(err?.message || 'Không tạo được PDF'); }
+    finally { mauBusy = false; d.disabled = false; d.textContent = t0; }
+    return;
+  }
+  if (e.target.closest('#mauAll')) {
+    if (mauBusy) return; mauBusy = true; const st = $('#mauSt'), btn = $('#mauAll'); btn.disabled = true;
+    saveCapture = [];
+    try {
+      for (const [i, m] of MAU.entries()) { st.textContent = `Đang tạo ${i + 1}/${MAU.length}: ${m.t}…`; try { await mauRun(m.fn); } catch (err) { console.warn(m.id, err); } }
+      const F = saveCapture; saveCapture = null;
+      if (!F.length) throw new Error('Không tạo được phiếu nào');
+      if (!window.JSZip) await loadScript(JSZIP_SRC);
+      const zip = new window.JSZip(); F.forEach(f => zip.file(f.name, f.blob));
+      st.textContent = 'Đang nén…';
+      await saveFile('phieu-mau-cham-phieu-vtl.zip', await zip.generateAsync({ type: 'blob' }), `Đã lưu ${F.length} phiếu mẫu trong một file nén`);
+      st.textContent = '';
+    } catch (err) { st.textContent = err?.message || 'Không tạo được bộ phiếu'; }
+    finally { saveCapture = null; mauBusy = false; btn.disabled = false; }
+  }
+});
 async function qcPrint(kind) {
   const lop = qcLop(), C = qcCards(lop), big = cfg.qcSize === 'a4';
   const maxN = Math.min(QC_MAX, Math.max(40, ...Object.values(cfg.classes).map(r => (r || []).length)));
