@@ -643,6 +643,10 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .todo-lops button i{font-style:normal;font:600 11.5px/1 var(--f-mono);color:var(--muted)}
 .todo-lops button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .todo-lops button[aria-pressed=true] i{color:inherit;opacity:.75}
+.bai-row small .kq{color:var(--ok);font-weight:600}
+.res-bai{display:flex;align-items:center;gap:8px;margin-top:8px}
+.res-bai select{flex:1;min-width:0;min-height:40px;font:600 14.5px/1.2 var(--f-body);padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.res-bai span{font-size:13px;color:var(--muted);white-space:nowrap}
 .todo-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .todo-it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px 0 0;border-bottom:1px solid var(--line);position:relative}
 .todo-it:last-child{border-bottom:0}
@@ -1541,7 +1545,8 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 <section class="pane" id="stepRes" data-pane-id="res" role="dialog" aria-modal="true" aria-labelledby="h_res">
   <div class="panel">
     <div class="panel-head">
-      <div class="grow"><h3 id="h_res">Kết quả</h3><p class="ph-sub" id="resSummary">Chạm từng phiếu để xem chi tiết và sửa nếu AI đọc nhầm</p></div>
+      <div class="grow"><h3 id="h_res">Kết quả</h3><p class="ph-sub" id="resSummary">Chạm từng phiếu để xem chi tiết và sửa nếu AI đọc nhầm</p>
+        <label class="res-bai" id="resBaiL" hidden><span>Bài</span><select id="resBai" aria-label="Xem kết quả của bài"></select></label></div>
       <button class="btn" type="button" data-close>Xong</button>
     </div>
     <div class="panel-body">
@@ -3222,7 +3227,19 @@ function renderSheets() {
   $('#stepSheets').classList.toggle('done', sheets.length > 0 && done === sheets.length);
 }
 
+function renderResBai() {
+  const L = cfg.bais || [], sel = $('#resBai'); if (!sel) return;
+  const show = L.filter(x => x.id === cfg.curBai || (x.kq && x.kq.g));
+  $('#resBaiL').hidden = !show.length || (show.length === 1 && show[0].id === cfg.curBai && !L.some(x => x.id !== cfg.curBai && x.kq && x.kq.g));
+  if ($('#resBaiL').hidden) return;
+  const lops = [...new Set(show.map(x => x.lop || ''))].sort((a, c) => a.localeCompare(c, 'vi', { numeric: true }));
+  const opt = x => { const g = x.id === cfg.curBai ? graded().length : (x.kq?.g || 0); return `<option value="${esc(x.id)}"${x.id === cfg.curBai ? ' selected' : ''}>${x.lop ? esc(x.lop) + ' · ' : ''}${esc(x.ten || 'Bài chưa đặt tên')} · ${g} phiếu${x.ngay ? ' · ' + esc(shortDay(x.ngay)) : ''}</option>`; };
+  const byDate = (a, c) => String(c.ngay || '').localeCompare(String(a.ngay || ''));
+  sel.innerHTML = lops.map(l => `<optgroup label="${l ? 'Lớp ' + esc(l) : 'Chưa có lớp'}">${show.filter(x => (x.lop || '') === l).sort(byDate).map(opt).join('')}</optgroup>`).join('');
+  if (!cfg.curBai) sel.insertAdjacentHTML('afterbegin', '<option value="" selected>Chọn bài…</option>');
+}
 function renderResults() {
+  renderResBai();
   const B = $('#resBody');
   const rows = sheets.map((s, i) => ({ s, i, g: s.data ? grade(s.data) : null })).filter(x => x.s.status === 'done').sort((a, b) => byOrder(a.s, b.s));
   $('#stepRes').classList.toggle('done', rows.length > 0);
@@ -7470,6 +7487,7 @@ function renderBaiBar() {
   $('#baiBarS').textContent = b ? `${baiMeta(b)} · ${(b.keys || []).length} mã đề${baiKeyOk(b) ? '' : ' · thiếu đáp án'}` : 'Tạo bài: tên, lớp, ngày và đáp án riêng';
   $('#baiBarA').textContent = b ? 'Đổi bài' : 'Tạo bài';
 }
+$('#resBai').addEventListener('change', e => { const id = e.target.value; if (id) baiUse(id).then(ok => { if (!ok) renderResBai(); }); });
 /* — Bài cần chấm: danh sách gọn ở màn hình đầu —
    Mỗi bài tính: sĩ số lớp, số em đã có điểm trong sổ (các cột gắn với bài), số phiếu đang chấm trong phiên.
    Thứ tự: bài đang chấm → bài chấm dở (còn ít em nhất lên trước) → bài đã kiểm tra mà chưa chấm (cũ nhất trước)
@@ -7479,8 +7497,8 @@ function baiProg(b) {
   const R = cfg.classes[b.lop] || [], n = R.length, cur = b.id === cfg.curBai;
   const T = GB.ready ? [...GB.tests.values()].filter(t => t.loai === 'tn' && t.bai === b.id) : [];
   const IX = T.map(gbIndex), has = h => h && h.d !== undefined && h.d !== null && h.d !== '';
-  const G = cur ? graded() : [], ses = G.length;
-  const sIx = cur ? gbIndex({ hs: G.map(({ s }) => ({ sbd: String(s.data.sbd || ''), ten: String(s.data.ho_ten || '') })) }) : null;
+  const W = cur ? graded().map(({ s }) => [String(s.data.sbd || ''), String(s.data.ho_ten || '')]) : (b.kq?.who || []), ses = W.length;
+  const sIx = W.length ? gbIndex({ hs: W.map(([sbd, ten]) => ({ sbd, ten })) }) : null;
   let saved = 0, got = 0, unsaved = 0; const miss = [];
   if (n) R.forEach(r => {
     const sv = IX.some(ix => has(gbGet(ix, r))), se = sIx ? !!gbGet(sIx, r) : false;
@@ -7518,15 +7536,15 @@ function todoRow(p) {
   else if (p.got) meta.push(`${p.got} em đã chấm`);
   else meta.push(b.lop ? 'lớp chưa có danh sách' : 'chưa gắn lớp');
   if (p.unsaved) meta.push(`<span class="w">${p.unsaved} chưa lưu sổ</span>`);
-  else if (p.cur && p.ses && !p.n) meta.push(`${p.ses} phiếu trong phiên`);
+  else if (p.ses && !p.n) meta.push(`${p.ses} phiếu đã chấm`);
   if (p.n && p.miss.length && p.miss.length <= 3 && p.st === 'doing') meta.push('còn ' + p.miss.map(t => esc(lastName(t) || t)).join(', '));
   const d = shortDay(b.ngay);
   if (d) meta.push(p.later && p.st === 'todo' ? `KT ngày ${d}` : d);
   const pct = p.n ? Math.min(1, p.saved / p.n) : 0, pct2 = p.n ? Math.min(1, p.got / p.n) : 0;
   const bar = p.n && p.st !== 'todo' ? `<span class="todo-bar" aria-hidden="true"><i style="width:${(pct * 100).toFixed(1)}%"></i>${pct2 > pct ? `<i style="width:${(pct2 * 100).toFixed(1)}%"></i>` : ''}</span>` : '';
   const go = p.cur ? (p.keyOk ? `<button class="btn primary todo-go" type="button" data-todo-scan>Quét</button>` : `<button class="btn primary-soft todo-go" type="button" data-pane="key">Đáp án</button>`)
-    : p.st === 'done' ? '' : `<button class="btn todo-go" type="button" data-todo-use="${id}" aria-label="Chấm ${esc(b.ten || 'bài')}${b.lop ? ' lớp ' + esc(b.lop) : ''}">Chấm</button>`;
-  return `<li class="todo-it" data-st="${st}"><button class="todo-main" type="button" ${p.cur ? 'data-pane="bai"' : `data-todo-use="${id}"`}>
+    : p.st === 'done' ? (p.ses ? `<button class="btn todo-go" type="button" data-todo-kq="${id}" aria-label="Xem kết quả ${esc(b.ten || 'bài')}">Xem</button>` : '') : `<button class="btn todo-go" type="button" data-todo-use="${id}" aria-label="Chấm ${esc(b.ten || 'bài')}${b.lop ? ' lớp ' + esc(b.lop) : ''}">Chấm</button>`;
+  return `<li class="todo-it" data-st="${st}"><button class="todo-main" type="button" ${p.cur ? 'data-pane="bai"' : p.st === 'done' && p.ses ? `data-todo-kq="${id}"` : `data-todo-use="${id}"`}>
     <span class="todo-t">${b.lop ? `<span class="todo-lop">${esc(b.lop)}</span>` : ''}<b>${esc(b.ten || 'Bài chưa đặt tên')}</b></span>
     <span class="todo-m">${meta.join(' · ')}</span>${bar}</button>${go}</li>`;
 }
@@ -7561,14 +7579,16 @@ function renderTodo() {
   more.innerHTML = todoOpen ? `Thu gọn <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
     : `${hid ? `Thêm ${hid} bài cần chấm` : ''}${hid && D.length ? ' · ' : ''}${D.length ? `${D.length} bài đã xong` : ''} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 }
-function todoUse(id) {
+async function todoUse(id) {
   if (id === cfg.curBai) return;
-  if (sheets.length) openPane('bai');   // có phiếu trong phiên: hỏi lưu/bỏ ở trang Bài kiểm tra
-  baiUse(id);
-  if (!sheets.length) { const b = baiCur(); if (b && b.id === id && !baiKeyOk(b)) openPane('key'); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  const kho = PS.ready && PS.db;
+  if (sheets.length && !kho) openPane('bai');   // không có kho trong máy: hỏi lưu/bỏ ở trang Bài kiểm tra
+  const ok = await baiUse(id);
+  if (ok) { const b = baiCur(); if (b && b.id === id && !baiKeyOk(b)) openPane('key'); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
 }
 $('#todo').addEventListener('click', e => {
   const u = e.target.closest('[data-todo-use]'); if (u) { todoUse(u.dataset.todoUse); return; }
+  const kq = e.target.closest('[data-todo-kq]'); if (kq) { baiUse(kq.dataset.todoKq).then(ok => { if (ok) openPane('res'); }); return; }
   if (e.target.closest('[data-todo-scan]')) { openScanner(); return; }
   const l = e.target.closest('[data-todo-lop]'); if (l) { todoLop = l.dataset.todoLop; try { localStorage.setItem('cpv.todoLop', todoLop); } catch {} renderTodo(); return; }
   if (e.target.closest('#todoMore')) { todoOpen = !todoOpen; renderTodo(); return; }
@@ -7612,12 +7632,12 @@ function renderBai(full) {
   $('#baiFilter').innerHTML = `<option value="*">Tất cả lớp (${L.length})</option>` + lops.map(l => `<option value="${esc(l)}"${l === baiFilter ? ' selected' : ''}>${l ? 'Lớp ' + esc(l) : 'Chưa có lớp'} (${L.filter(x => (x.lop || '') === l).length})</option>`).join('');
   $('#baiFilter').closest('.bai-filter').hidden = lops.length < 2;
   const V = baiSorted().filter(x => baiFilter === '*' || (x.lop || '') === baiFilter);
-  $('#baiListSub').textContent = L.length ? 'Bấm Chấm bài này để chuyển sang đáp án của bài đó' : 'Chưa có bài nào';
+  $('#baiListSub').textContent = L.length ? 'Phiếu đã chấm được cất theo từng bài. Đổi bài không mất phiếu, mở lại lúc nào cũng được.' : 'Chưa có bài nào';
   $('#baiList').innerHTML = V.map(x => {
     const on = x.id === cfg.curBai, ok = baiKeyOk(x);
     return `<div class="bai-row${on ? ' cur' : ''}"><div>${on ? '<span class="tag">ĐANG CHẤM</span>' : ''}<b>${esc(x.ten || 'Bài chưa đặt tên')}</b>
-      <small>${esc(baiMeta(x))} · ${esc(baiStruct(x))} · ${(x.keys || []).length} mã đề${ok ? '' : ' · <span class="no">thiếu đáp án</span>'}</small></div>
-      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>` : `<button class="btn primary-soft" type="button" data-bai-use="${esc(x.id)}">Chấm bài này</button>`}
+      <small>${esc(baiMeta(x))} · ${esc(baiStruct(x))} · ${(x.keys || []).length} mã đề${ok ? '' : ' · <span class="no">thiếu đáp án</span>'}${(() => { const k = on ? { g: graded().length } : x.kq; return k && k.g ? ` · <span class="kq">${k.g} phiếu đã chấm${!on && k.avg != null ? ', TB ' + fmt(k.avg) : ''}</span>` : ''; })()}</small></div>
+      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>${graded().length ? `<button class="btn" type="button" data-pane="res">Kết quả</button>` : ''}` : `${x.kq && x.kq.g ? `<button class="btn primary-soft" type="button" data-bai-kq="${esc(x.id)}">Xem kết quả</button>` : ''}<button class="btn${x.kq && x.kq.g ? '' : ' primary-soft'}" type="button" data-bai-use="${esc(x.id)}">${x.kq && x.kq.g ? 'Chấm tiếp' : 'Chấm bài này'}</button>`}
       <button class="btn" type="button" data-bai-dup="${esc(x.id)}" aria-label="Nhân bản ${esc(x.ten)}">Nhân bản</button>
       <button class="btn" type="button" data-bai-del="${esc(x.id)}" aria-label="Xóa bài ${esc(x.ten)}">Xóa</button></div></div>`;
   }).join('');
@@ -7635,8 +7655,9 @@ function renderBaiWarn() {
   w.scrollIntoView({ block: 'nearest' });
 }
 function baiSwitch(fn) {
-  if (!sheets.length) { fn(); return; }
-  baiPending = fn; renderBaiWarn();
+  if (PS.ready && PS.db) return psSwap(fn);   // phiếu ở lại với bài của nó
+  if (!sheets.length) { fn(); return Promise.resolve(true); }
+  baiPending = fn; renderBaiWarn(); return Promise.resolve(false);
 }
 async function baiPendingGo(mode) {
   const fn = baiPending; if (!fn) return;
@@ -7651,8 +7672,8 @@ async function baiPendingGo(mode) {
   if (mode === 'drop') toast(`Đã bỏ ${old.length} phiếu của bài trước`, { label: 'Hoàn tác', fn: () => { sheets = old.concat(sheets); renderAll(); } });
 }
 function baiUse(id) {
-  const b = (cfg.bais || []).find(x => x.id === id); if (!b || id === cfg.curBai) return;
-  baiSwitch(() => {
+  const b = (cfg.bais || []).find(x => x.id === id); if (!b) return Promise.resolve(false); if (id === cfg.curBai) return Promise.resolve(true);
+  return baiSwitch(() => {
     baiSync(); cfg.curBai = b.id; baiApply(b); renderBai(true);
     toast(`Đang chấm “${b.ten}”${b.lop ? ' · lớp ' + b.lop : ''}`);
   });
@@ -7744,12 +7765,15 @@ function baiDel(id) {
   const i = (cfg.bais || []).findIndex(x => x.id === id); if (i < 0) return;
   const b = cfg.bais[i], wasCur = id === cfg.curBai;
   if (wasCur) baiSync();
+  if (wasCur && PS.ready) { PS.bai = ''; PS.sh.clear(); psSoon(); }   // phiếu đang mở vẫn giữ, không còn gắn với bài đã xóa
+  setTimeout(() => { if (!(cfg.bais || []).some(x => x.id === id)) psDropBai(id); }, 12000);
   cfg.bais = cfg.bais.filter(x => x.id !== id); if (wasCur) cfg.curBai = '';
   saveCfg(); renderBai(true); renderTiles();
   toast(`Đã xóa bài “${b.ten}”${wasCur ? '. Đáp án vẫn giữ, chưa gắn với bài nào.' : ''}`, { label: 'Hoàn tác', fn: () => { cfg.bais.splice(i, 0, b); if (wasCur && !cfg.curBai) cfg.curBai = b.id; saveCfg(); renderBai(true); renderTiles(); } });
 }
 $('#paneBai').addEventListener('click', e => {
   const u = e.target.closest('[data-bai-use]'); if (u) { baiUse(u.dataset.baiUse); return; }
+  const kq = e.target.closest('[data-bai-kq]'); if (kq) { baiUse(kq.dataset.baiKq).then(ok => { if (ok) openPane('res'); }); return; }
   const d = e.target.closest('[data-bai-dup]'); if (d) { baiDup(d.dataset.baiDup); return; }
   const x = e.target.closest('[data-bai-del]'); if (x) { baiDel(x.dataset.baiDel); return; }
   const w = e.target.closest('[data-bw]'); if (w) { baiPendingGo(w.dataset.bw); return; }
@@ -8505,7 +8529,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.03-1347';
+var APP_VER = '2026.12.10-1208';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10014,22 +10038,25 @@ document.querySelectorAll('.tiles [data-pane]').forEach(t => {
    Phiếu trắc nghiệm đang chấm và bài tự luận được ghi vào IndexedDB riêng ("cham-phieu-ai-phien"),
    tách khỏi kho sổ điểm để không bao giờ phải nâng cấp kho cũ. Cập nhật app chỉ tải lại trang:
    cấu hình, lớp, bài, sổ điểm, phiếu, bài làm đều còn nguyên. Chỉ khi thầy tự xóa phiếu thì mới xóa ở đây. */
-const PS = { db: null, ready: false, t: 0, busy: false, again: false, sh: new Map(), es: new Map() };
+const PS = { db: null, ready: false, t: 0, busy: false, again: false, sh: new Map(), es: new Map(), bai: '', switching: false };
 const PS_BLOB = new Set(['full', 'top', 'bot']), PS_BIG = new Set(['thumb', 'simg']), PS_SKIP = new Set(['url', '_mnewAsk']);
 function psOpen() {
   return new Promise((res, rej) => {
     try {
-      const r = indexedDB.open('cham-phieu-ai-phien', 1);
-      r.onupgradeneeded = () => { const d = r.result; ['phieu', 'bailam'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); }); };
-      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+      const r = indexedDB.open('cham-phieu-ai-phien', 2);
+      r.onupgradeneeded = () => {
+        const d = r.result; ['phieu', 'bailam'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); });
+        const st = r.transaction.objectStore('phieu'); if (!st.indexNames.contains('bai')) st.createIndex('bai', 'bai');   // mỗi phiếu thuộc một bài
+      };
+      r.onsuccess = () => { const d = r.result; d.onversionchange = () => { try { d.close(); } catch (e) {} PS.db = null; PS.ready = false; }; res(d); }; r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
     } catch (e) { rej(e); }
   });
 }
 const psPlain = v => { try { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); } catch (e) { return undefined; } };
 function psSheetRec(sh, ord) {
-  const o = { k: sh.sid, ord };
+  const o = { k: sh.sid, ord, bai: PS.bai || '' };
   for (const [key, v] of Object.entries(sh)) {
-    if (PS_SKIP.has(key) || typeof v === 'function') continue;
+    if (PS_SKIP.has(key) || key === 'bai' || typeof v === 'function') continue;
     if (PS_BLOB.has(key)) { if (v instanceof Blob && (key === 'full' || sh.status !== 'done')) o[key] = v; continue; }   // phiếu đã chấm chỉ cần ảnh gốc
     if (PS_BIG.has(key)) { if (typeof v === 'string') o[key] = v; continue; }
     const p = psPlain(v); if (p !== undefined) o[key] = p;
@@ -10058,10 +10085,11 @@ function psEssSig(e, ord) {
 async function psBlobOf(url) { try { if (url && url.startsWith('blob:')) return await (await fetch(url)).blob(); } catch (e) {} return null; }
 function psSoon() { if (!PS.ready) return; clearTimeout(PS.t); PS.t = setTimeout(psFlush, 600); }
 async function psFlush() {
-  if (!PS.db) return;
-  if (PS.busy) { PS.again = true; return; }
+  if (!PS.db) return false;
+  if (PS.busy) { PS.again = true; return false; }
   PS.busy = true;
   try {
+    psKq();
     const puts = [], dels = [], seenS = new Set(), seenE = new Set();
     for (let i = 0; i < sheets.length; i++) {
       const sh = sheets[i]; if (!sh.sid) sh.sid = newSid();
@@ -10080,36 +10108,102 @@ async function psFlush() {
       puts.push(['bailam', psEssRec(e, i)]); PS.es.set(k, sig);
     }
     for (const k of [...PS.es.keys()]) if (!seenE.has(k)) { dels.push(['bailam', k]); PS.es.delete(k); }
-    if (!puts.length && !dels.length) return;
+    if (!puts.length && !dels.length) return true;
     await new Promise((res, rej) => {
       const tx = PS.db.transaction(['phieu', 'bailam'], 'readwrite');
       puts.forEach(([st, r]) => tx.objectStore(st).put(r)); dels.forEach(([st, k]) => tx.objectStore(st).delete(k));
       tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
     });
+    return true;
   } catch (e) {
     PS.sh.clear(); PS.es.clear();   // lần sau ghi lại toàn bộ
     console.warn('Chưa lưu được phiên chấm', e);
+    return false;
   } finally {
     PS.busy = false; if (PS.again) { PS.again = false; psSoon(); }
   }
+}
+function psRecsOf(bai) {
+  return new Promise((res, rej) => {
+    try { const r = PS.db.transaction('phieu', 'readonly').objectStore('phieu').index('bai').getAll(bai || ''); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  });
+}
+function psBuild(recs) {
+  return recs.sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0)).map(r => {
+    const sh = { ...r }; delete sh.k; delete sh.ord; delete sh.img; delete sh.imgUrl; delete sh.bai;
+    sh.id = ++uid; sh.sid = r.k;
+    const shown = r.img instanceof Blob ? r.img : r.full instanceof Blob ? r.full : null;
+    sh.url = shown ? URL.createObjectURL(shown) : (r.imgUrl || r.thumb || '');
+    if (!r.img && shown) sh._psFullUrl = sh.url;
+    if (sh.status === 'busy') sh.status = 'wait';
+    if (sh.data) { try { padData(sh.data); } catch (e) {} }   // giữ nguyên tên, SBD đã sửa tay
+    return sh;
+  });
+}
+// tóm tắt kết quả của bài (để danh sách bài biết bài nào đã chấm bao nhiêu phiếu mà không phải mở kho)
+function psKq() {
+  const b = (cfg.bais || []).find(x => x.id === PS.bai); if (!b) return;
+  const G = graded(), sc = G.map(({ g }) => g && g.total).filter(v => typeof v === 'number');
+  const kq = { n: sheets.length, g: G.length, avg: sc.length ? r2(sc.reduce((a, c) => a + c, 0) / sc.length) : null,
+    who: G.map(({ s }) => [String(s.data.sbd || ''), String(s.data.ho_ten || '')]) };
+  const o = b.kq || {};
+  if (o.n === kq.n && o.g === kq.g && o.avg === kq.avg && JSON.stringify(o.who) === JSON.stringify(kq.who)) return;
+  b.kq = { ...kq, at: Date.now() }; saveCfg();
+}
+async function psFlushWait() {
+  clearTimeout(PS.t);
+  for (let i = 0; i < 200 && PS.busy; i++) await new Promise(r => setTimeout(r, 40));
+  return await psFlush();
+}
+// đổi bài: cất phiếu của bài đang chấm vào kho, mở phiếu đã chấm của bài mới
+async function psSwap(fn) {
+  if (PS.switching) return false;
+  PS.switching = true;
+  const from = (cfg.bais || []).find(x => x.id === PS.bai), n = sheets.length;
+  try {
+    if (n && !(await psFlushWait())) { toast('Chưa cất được phiếu của bài này vào máy. Thầy thử lại.'); return false; }
+    if (curId != null) { $('#ov').hidden = true; curId = null; syncLock(); }
+    PS.ready = false;
+    sheets.forEach(x => { try { if (String(x.url).startsWith('blob:')) URL.revokeObjectURL(x.url); } catch (e) {} });
+    sheets = []; PS.sh.clear(); if (SY.on) SY.lastSig.clear();
+    fn();
+    PS.bai = cfg.curBai || '';
+    let L = []; try { L = psBuild(await psRecsOf(PS.bai)); } catch (e) { console.warn(e); }
+    sheets = L.concat(sheets);
+    L.forEach((x, i) => PS.sh.set(x.sid, psSheetSig(x, i)));
+    PS.ready = true; renderAll(); renderBai();
+    const b = baiCur(), msg = [];
+    if (n) msg.push(`Đã cất ${n} phiếu của “${from?.ten || 'bài trước'}”`);
+    msg.push(b ? `${L.length ? `Mở ${L.length} phiếu đã chấm của` : 'Đang chấm'} “${b.ten}”${b.lop ? ' · ' + b.lop : ''}` : 'Chưa chọn bài');
+    toast(msg.join('. '));
+    return true;
+  } catch (e) {
+    console.warn(e); PS.ready = true; return false;
+  } finally { PS.switching = false; }
+}
+async function psDropBai(id) {
+  if (!PS.db || !id) return;
+  try {
+    const R = await psRecsOf(id); if (!R.length) return;
+    await new Promise((res, rej) => { const tx = PS.db.transaction('phieu', 'readwrite'); R.forEach(r => tx.objectStore('phieu').delete(r.k)); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  } catch (e) { console.warn(e); }
 }
 async function psRestore() {
   try {
     PS.db = await psOpen();
     const all = st => new Promise((res, rej) => { const r = PS.db.transaction(st, 'readonly').objectStore(st).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
-    const [S, E] = await Promise.all([all('phieu'), all('bailam')]);
+    PS.bai = cfg.curBai || '';
+    // bản trước chưa gắn phiếu với bài: các phiếu đó thuộc bài đang chấm
+    let mig = false; try { mig = localStorage.getItem('cpv.psBai') === '1'; } catch (e) {}
+    if (!mig) {
+      const A = await all('phieu'), fix = A.filter(r => r && r.bai === undefined);
+      if (fix.length) await new Promise((res, rej) => { const tx = PS.db.transaction('phieu', 'readwrite'); fix.forEach(r => { r.bai = PS.bai; tx.objectStore('phieu').put(r); }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      try { localStorage.setItem('cpv.psBai', '1'); } catch (e) {}
+    }
+    const [S, E] = await Promise.all([psRecsOf(PS.bai), all('bailam')]);
     const haveS = new Set(sheets.map(x => x.sid)), haveE = new Set(essays.map(x => 'e' + x.id));
-    const RS = S.filter(r => r && r.k && !haveS.has(r.k)).sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0));
-    const old = RS.map(r => {
-      const sh = { ...r }; delete sh.k; delete sh.ord; delete sh.img; delete sh.imgUrl;
-      sh.id = ++uid; sh.sid = r.k;
-      const shown = r.img instanceof Blob ? r.img : r.full instanceof Blob ? r.full : null;
-      sh.url = shown ? URL.createObjectURL(shown) : (r.imgUrl || r.thumb || '');
-      if (!r.img && shown) sh._psFullUrl = sh.url;
-      if (sh.status === 'busy') sh.status = 'wait';
-      if (sh.data) { try { padData(sh.data); } catch (e) {} }   // giữ nguyên tên, SBD đã sửa tay
-      return sh;
-    });
+    const old = psBuild(S.filter(r => r && r.k && !haveS.has(r.k)));
     const RE = E.filter(r => r && r.k && !haveE.has(r.k)).sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0));
     const oldE = RE.map(r => {
       const e = { ...r }; delete e.k; delete e.ord;
