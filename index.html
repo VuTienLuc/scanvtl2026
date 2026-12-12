@@ -653,7 +653,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .k12-t sup{font-size:9.5px;color:var(--muted);margin-left:1px}
 .k12-vp{font-style:normal;font-size:10px;font-weight:800;color:var(--warn);margin-left:2px;vertical-align:super}
 .k12-no{color:var(--muted);background:var(--sunken)!important}
-.k12-stt{display:inline-block;min-width:1.8em;color:var(--muted);font:500 12px var(--f-mono)}
+.k12-stt{display:inline-block;min-width:2.5em;color:var(--muted);font:500 12px var(--f-mono)}
 .k12-t .c-ten small{display:block;font-size:11.5px;color:var(--warn)}
 .k12-out td{background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
 .k12-warn{color:var(--warn)}
@@ -710,6 +710,11 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .k12-b.low{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
 .k12-b.vp{color:var(--muted)}
 .k12-nr .btnrow .btn{min-height:40px}
+.k12-sort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.k12-sort span{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+.k12-sort button{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13px/1 var(--f-body)}
+.k12-sort button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.k12-sumx{margin-top:12px}.k12-sumx h4{margin:0 0 4px;font-size:14.5px}
 .btn.danger-soft{color:var(--bad)}
 /* — Phiếu mẫu để in — */
 .mau-opt{display:grid;gap:6px;margin-bottom:12px}
@@ -8779,7 +8784,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.12-1007';
+var APP_VER = '2026.12.12-1153';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10244,7 +10249,9 @@ function k12ClassHtml(lop) {
   const head = `<tr><th class="c-ten">${R.length ? `Họ và tên <small>(${R.length} em)</small>` : 'Họ và tên'}</th>${dots.map((d, j) => `<th class="c-t"><button type="button" class="k12-th" data-k12d="${esc(d.k)}"><span class="th-n">${esc(d.ten)}</span><small>${esc(d.range || '')}</small><small>${res[j].did}${R.length ? '/' + R.length : ''} em</small></button></th>`).join('')}<th class="c-avg">TB</th></tr>`;
   const cell = o => { if (!o) return `<td class="k12-no">—</td>`; const v = o.best.d; return `<td class="k12-sc ${k12Cls(v, o.best.max)}" title="${o.all.length} lần làm">${k12Sc(v)}${o.all.length > 1 ? '<sup>' + o.all.length + '</sup>' : ''}${o.all.some(r => r.vp) ? '<i class="k12-vp" title="Có vi phạm">!</i>' : ''}</td>`; };
   const avgOf = arr => { const v = arr.filter(o => o && o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-  const body = R.map((r, i) => { const arr = res.map(x => x.by.get('r' + i)); const a = avgOf(arr); return `<tr><td class="c-ten"><span class="k12-stt">${esc(r.stt || i + 1)}</span>${esc(r.ten)}</td>${arr.map(cell).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('')
+  const SM = k12Summary(lop), srt = K12.sort || 'stt', idx = R.map((_, i) => i);
+  if (srt !== 'stt') idx.sort((a, b) => { const A = SM.rows[a], Bv = SM.rows[b]; return srt === 'hq' ? ((A.rank || 1e9) - (Bv.rank || 1e9)) : ((Bv.tbAll ?? -1) - (A.tbAll ?? -1)) || a - b; });
+  const body = idx.map(i => { const r = R[i], arr = res.map(x => x.by.get('r' + i)); const a = avgOf(arr); return `<tr><td class="c-ten"><span class="k12-stt">${srt === 'stt' ? esc(r.stt || i + 1) : (SM.rows[i].rank ? '#' + SM.rows[i].rank : '–')}</span>${esc(r.ten)}</td>${arr.map(cell).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('')
     + [...extra.values()].map(e => { const a = avgOf(e.sc); return `<tr class="k12-out"><td class="c-ten">${esc(e.row.ten)}<small>${R.length ? 'không khớp danh sách' : esc(e.row.acc || '')}</small></td>${dots.map((_, j) => cell(e.sc[j])).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('');
   const foot = `<tr><td class="c-ten">Điểm TB đợt</td>${res.map(x => { const v = [...x.by.values()].filter(o => o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return `<td>${v.length ? fmt(v.reduce((a, b) => a + b, 0) / v.length) : ''}</td>`; }).join('')}<td></td></tr>`;
   const outAll = [...extra.values()];
@@ -10252,9 +10259,12 @@ function k12ClassHtml(lop) {
     <p class="hint">Chọn đúng tên trong danh sách lớp. Máy nhớ theo tài khoản K12, các đợt sau tự ghép.</p>
     ${outAll.map(e => `<label class="k12-mrow"><span><b>${esc(e.row.ten)}</b><small>${esc(e.row.acc || '')}${e.row.ns ? ' · ' + esc(e.row.ns) : ''}</small></span><select data-k12map="${esc(e.row.acc || e.row.ten)}"><option value="">— Chọn học sinh —</option>${R.map(r => `<option value="${esc(r.ten)}">${esc(r.stt || '')}. ${esc(r.ten)}</option>`).join('')}</select></label>`).join('')}</details>` : '';
   const note = !R.length ? `<p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh trong app nên chưa biết em nào chưa làm. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b>.</p>` : '';
-  return `${note}<div class="gb-wrap k12-wrap"><table class="gb k12-t"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
+  const sortUi = R.length ? `<div class="k12-sort" role="radiogroup" aria-label="Thứ tự học sinh"><span>Thứ tự</span>${[['stt', 'Theo STT'], ['tb', 'Điểm TB cao → thấp'], ['hq', 'Hiệu quả']].map(([k, t]) => `<button type="button" role="radio" data-k12sort="${k}" aria-checked="${srt === k}">${t}</button>`).join('')}</div>` : '';
+  return `${note}${sortUi}<div class="gb-wrap k12-wrap"><table class="gb k12-t"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
     <p class="hint">Chạm tên đợt để xem chi tiết làm bài. Số nhỏ cạnh điểm: số lần làm (lấy lần cao nhất). Dấu <b>!</b>: có vi phạm. <b>—</b>: chưa làm.</p>
-    ${mapUi}<div class="btnrow"><button class="btn primary-soft" type="button" data-k12="nhan" data-id="*">Lọc em chưa làm, điểm kém để nhắn tin</button><button class="btn" type="button" data-k12="xls">Xuất Excel lớp ${esc(lop)}</button></div>`;
+    ${mapUi}<div class="btnrow"><button class="btn primary-soft" type="button" data-k12="nhan" data-id="*">Lọc em chưa làm, điểm kém để nhắn tin</button><button class="btn" type="button" data-k12="xls">Xuất Excel lớp ${esc(lop)}</button></div>
+    <section class="card k12-sumx"><h4>Excel thống kê tổng hợp các đợt</h4><p class="hint">Mỗi em: điểm từng đợt, điểm TB, thời gian làm bài, số lần vi phạm, nhận xét và xếp hạng hiệu quả. Có sheet theo STT, sheet xếp hạng từ cao xuống thấp và sheet thống kê từng đợt.</p>
+      <div class="btnrow"><button class="btn primary" type="button" data-k12="sumx">Tải thống kê lớp ${esc(lop)}</button>${k12Lops().length > 1 ? `<button class="btn" type="button" data-k12="sumxall">Tải thống kê tất cả ${k12Lops().length} lớp</button>` : ''}</div></section>`;
 }
 function k12DetailHtml(d, lop) {
   const lops = [...new Set(d.rows.map(r => r.lop))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
@@ -10311,6 +10321,8 @@ $('#k12Body').addEventListener('click', async e => {
   if (act === 'up') { $('#k12In').click(); return; }
   if (act === 'back') { K12.view = ''; renderK12(); return; }
   if (act === 'xls') { k12Xls(K12.lop).catch(err => toast(err.message)); return; }
+  if (act === 'sumx' || act === 'sumxall') { k12XlsSum(act === 'sumxall' ? '*' : K12.lop).catch(err => toast(err.message || 'Không tạo được file')); return; }
+  const so = e.target.closest('[data-k12sort]'); if (so) { K12.sort = so.dataset.k12sort; renderK12(); return; }
   if (act === 'dxls') { k12Xls(a.dataset.lop, a.dataset.id).catch(err => toast(err.message)); return; }
   if (act === 'gb') { k12ToGb(a.dataset.id, a.dataset.lop); return; }
   if (act === 'nhan') { const N = k12N(); N.dot = a.dataset.id || '*'; if (a.dataset.lop) K12.lop = a.dataset.lop; K12.back = K12.view; K12.view = '#nhan'; saveCfg(); renderK12(); $('#k12Body').scrollTop = 0; return; }
@@ -10334,6 +10346,79 @@ $('#k12Body').addEventListener('change', async e => {
   k12NhanChange(t);
 });
 $('#k12Body').addEventListener('input', e => k12NhanInput(e.target));
+/* — Tổng hợp các đợt của một lớp: điểm TB, thời gian, vi phạm, nhận xét, xếp hạng hiệu quả —
+   Điểm mỗi đợt: lần làm cao nhất (quy về thang 10). Điểm TB chung: tính cả bài chưa làm là 0 (để em làm đủ bài được xếp trên).
+   Điểm hiệu quả = Điểm TB chung − 0,05 × lượt vi phạm (trừ tối đa 2 điểm). Xếp hạng theo điểm hiệu quả; bằng nhau thì ít vi phạm hơn,
+   làm đủ bài hơn, thời gian TB ngắn hơn xếp trên. */
+const k12Ten10 = o => o && o.best.d != null ? o.best.d / (o.best.max || 10) * 10 : null;
+function k12Summary(lop) {
+  const dots = k12Dots().filter(d => d.rows.some(r => r.lop === lop)), R = cfg.classes[lop] || [], res = dots.map(d => k12Of(d, lop));
+  const mk = (stt, ten, arr, out) => {
+    const sc = arr.map(k12Ten10), done = sc.filter(v => v != null), all = arr.filter(Boolean).flatMap(o => o.all);
+    const t = all.map(r => r.phut).filter(v => v != null), vp = all.reduce((a, r) => a + (r.vp || 0), 0);
+    const tb = done.length ? done.reduce((a, b) => a + b, 0) / done.length : null, tbAll = dots.length ? done.reduce((a, b) => a + b, 0) / dots.length : null;
+    const tBest = arr.filter(Boolean).map(o => o.best.phut).filter(v => v != null);
+    return { stt, ten, acc: all[0]?.acc || '', sc, did: done.length, n: dots.length, tb, tbAll, max: done.length ? Math.max(...done) : null, min: done.length ? Math.min(...done) : null,
+      tsum: t.length ? t.reduce((a, b) => a + b, 0) : null, tavg: tBest.length ? tBest.reduce((a, b) => a + b, 0) / tBest.length : null, vp, lan: all.length, out,
+      hq: tbAll == null || !done.length ? null : Math.round((tbAll - Math.min(2, vp * 0.05)) * 100) / 100 };
+  };
+  const rows = R.map((r, i) => mk(r.stt || String(i + 1), r.ten, res.map(x => x.by.get('r' + i)), false));
+  const ex = new Map(); res.forEach((x, j) => x.out.forEach(o => { const k = o.row.acc || normName(o.row.ten); const e = ex.get(k) || { ten: o.row.ten, arr: [] }; e.arr[j] = o; ex.set(k, e); }));
+  ex.forEach(e => rows.push(mk('', e.ten, dots.map((_, j) => e.arr[j]), true)));
+  const T = rows.map(r => r.tavg).filter(v => v != null).sort((a, b) => a - b), med = T.length ? T[T.length >> 1] : null;
+  const rk = rows.filter(r => !r.out && r.did).sort((a, b) => (b.hq - a.hq) || (a.vp - b.vp) || (b.did - a.did) || ((a.tavg ?? 1e9) - (b.tavg ?? 1e9)));
+  rk.forEach((r, i) => { const p = rk[i - 1]; r.rank = p && p.hq === r.hq && p.vp === r.vp && p.did === r.did && p.tavg === r.tavg ? p.rank : i + 1; });
+  rows.forEach(r => { r.nx = k12Nx(r, med); });
+  return { dots, res, rows, med, R };
+}
+function k12Nx(r, med) {
+  if (!r.did) return r.n ? `Chưa làm bài nào (${r.n} đợt)` : '';
+  const v = r.tbAll, L = [v >= 9 ? 'Xuất sắc' : v >= 8 ? 'Giỏi' : v >= 6.5 ? 'Khá' : v >= 5 ? 'Trung bình' : v >= 3.5 ? 'Yếu, cần cố gắng' : 'Kém, cần kèm thêm'];
+  if (r.did < r.n) L.push(`chưa làm ${r.n - r.did}/${r.n} bài`);
+  if (r.did >= 2 && r.max - r.min >= 3) L.push(`điểm chưa ổn định (${fmt(r.min)}–${fmt(r.max)})`);
+  const lastTwo = r.sc.filter(x => x != null); if (lastTwo.length >= 2) { const a = lastTwo[lastTwo.length - 2], b = lastTwo[lastTwo.length - 1]; if (b - a >= 1.5) L.push('tiến bộ ở bài gần nhất'); else if (a - b >= 1.5) L.push('bài gần nhất giảm điểm'); }
+  if (r.vp) L.push(`${r.vp} lượt vi phạm`);
+  if (med && r.tavg != null && r.tavg < med * 0.35 && v >= 8) L.push(`làm nhanh bất thường (TB ${fmt(r.tavg)} phút, lớp ${fmt(med)} phút)`);
+  return L.join('; ');
+}
+async function k12XlsSum(scope) {
+  if (!window.XLSX) await loadScript(XLSX_SRC);
+  const lops = scope === '*' ? k12Lops().map(x => x[0]) : [K12.lop], wb = XLSX.utils.book_new(), used = new Set();
+  const sheetName = n => { let b = n.replace(/[\\/?*[\]:]/g, '-').slice(0, 31), x = b, i = 2; while (used.has(x)) x = b.slice(0, 28) + ' ' + i++; used.add(x); return x; };
+  const r1 = v => v == null ? '' : Math.round(v * 10) / 10, r2v = v => v == null ? '' : Math.round(v * 100) / 100;
+  const dotRows = [['Lớp', 'Đợt', 'Thời gian', 'Đã làm', 'Sĩ số', 'Tỉ lệ làm bài (%)', 'Điểm TB', 'Cao nhất', 'Thấp nhất', 'Dưới 5', '5 – dưới 6,5', '6,5 – dưới 8', 'Từ 8', 'TB phút làm bài', 'Lượt vi phạm']];
+  for (const lop of lops) {
+    const S = k12Summary(lop); if (!S.dots.length) continue;
+    const H = ['Hạng', 'STT', 'Họ và tên', 'Tài khoản', ...S.dots.map(d => d.ten), 'Số bài đã làm', 'Điểm TB (bài đã làm)', 'Điểm TB chung (chưa làm = 0)', 'Cao nhất', 'Thấp nhất', 'Tổng phút làm bài', 'TB phút mỗi bài', 'Số lần làm', 'Lượt vi phạm', 'Điểm hiệu quả', 'Nhận xét'];
+    const line = r => [r.rank || '', r.out ? '' : (/^\d+$/.test(r.stt) ? +r.stt : r.stt), r.ten + (r.out ? ' (ngoài danh sách)' : ''), r.acc, ...r.sc.map(v => v == null ? 'chưa làm' : r2v(v)), `${r.did}/${r.n}`, r2v(r.tb), r2v(r.tbAll), r2v(r.max), r2v(r.min), r1(r.tsum), r1(r.tavg), r.lan, r.vp, r2v(r.hq), r.nx];
+    const cols = [{ wch: 5 }, { wch: 5 }, { wch: 26 }, { wch: 13 }, ...S.dots.map(() => ({ wch: 13 })), { wch: 9 }, { wch: 11 }, { wch: 13 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 8 }, { wch: 9 }, { wch: 10 }, { wch: 46 }];
+    const add = (name, rows) => { const aoa = [[`Thống kê K12Online · Lớp ${lop} · ${S.dots.length} đợt · ${S.R.length || rows.length} em`], H, ...rows.map(line)]; const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = cols; ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 1, c: 0 }, e: { r: aoa.length - 1, c: H.length - 1 } }) }; ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: Math.min(H.length - 1, 8) } }]; XLSX.utils.book_append_sheet(wb, ws, sheetName(name)); };
+    const inR = S.rows.filter(r => !r.out), outR = S.rows.filter(r => r.out);
+    add(`${lop} theo STT`, [...inR, ...outR]);
+    add(`${lop} xếp hạng`, [...inR.filter(r => r.rank).sort((a, b) => a.rank - b.rank), ...inR.filter(r => !r.rank), ...outR]);
+    S.dots.forEach((d, j) => {
+      const x = S.res[j], V = [...x.by.values()].map(k12Ten10).filter(v => v != null), T = [...x.by.values()].map(o => o.best.phut).filter(v => v != null);
+      const vp = d.rows.filter(r => r.lop === lop).reduce((a, r) => a + (r.vp || 0), 0), n = S.R.length;
+      dotRows.push([lop, d.ten, d.range || '', n ? x.did : x.did + x.out.length, n || '', n ? Math.round(x.did / n * 1000) / 10 : '', V.length ? r2v(V.reduce((a, b) => a + b, 0) / V.length) : '', V.length ? r2v(Math.max(...V)) : '', V.length ? r2v(Math.min(...V)) : '',
+        V.filter(v => v < 5).length, V.filter(v => v >= 5 && v < 6.5).length, V.filter(v => v >= 6.5 && v < 8).length, V.filter(v => v >= 8).length, T.length ? r1(T.reduce((a, b) => a + b, 0) / T.length) : '', vp]);
+    });
+  }
+  if (dotRows.length < 2) { toast('Chưa có đợt nào để thống kê'); return; }
+  const wd = XLSX.utils.aoa_to_sheet(dotRows); wd['!cols'] = [{ wch: 7 }, { wch: 26 }, { wch: 20 }, { wch: 7 }, { wch: 6 }, { wch: 9 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 7 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 10 }, { wch: 10 }];
+  wd['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: dotRows.length - 1, c: dotRows[0].length - 1 } }) };
+  XLSX.utils.book_append_sheet(wb, wd, sheetName('Các đợt'));
+  const guide = XLSX.utils.aoa_to_sheet([['Cách tính'],
+    ['Điểm mỗi đợt: lần làm có điểm cao nhất của em, quy về thang điểm 10.'],
+    ['Điểm TB (bài đã làm): trung bình các đợt em đã làm.'],
+    ['Điểm TB chung: tổng điểm chia cho số đợt của lớp, bài chưa làm tính 0 điểm.'],
+    ['Điểm hiệu quả = Điểm TB chung − 0,05 × lượt vi phạm (trừ tối đa 2 điểm). Ví dụ TB 9,8 với 20 lượt vi phạm còn 8,8.'],
+    ['Xếp hạng: điểm hiệu quả cao hơn xếp trên; bằng nhau thì ít vi phạm hơn, làm đủ bài hơn, thời gian TB ngắn hơn xếp trên.'],
+    ['TB phút mỗi bài: thời gian của lần làm được lấy điểm. Tổng phút: cộng mọi lần làm.'],
+    ['Nhận xét: Xuất sắc ≥ 9 · Giỏi ≥ 8 · Khá ≥ 6,5 · Trung bình ≥ 5 · Yếu ≥ 3,5 · Kém dưới 3,5 (theo Điểm TB chung), kèm bài chưa làm, điểm dao động, tiến bộ hay giảm ở bài gần nhất, vi phạm, làm nhanh bất thường (dưới 35% thời gian TB của lớp mà điểm từ 8).'],
+    ['Sheet “theo STT” giữ thứ tự danh sách lớp; sheet “xếp hạng” sắp từ cao xuống thấp. Hàng tiêu đề có nút lọc để sắp lại theo cột bất kỳ.']]);
+  guide['!cols'] = [{ wch: 120 }]; XLSX.utils.book_append_sheet(wb, guide, sheetName('Cách tính'));
+  await saveFile(`thong-ke-k12-${scope === '*' ? 'tat-ca-lop' : 'lop-' + slug(K12.lop)}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), `Đã lưu thống kê tổng hợp ${scope === '*' ? lops.length + ' lớp' : 'lớp ' + K12.lop}`);
+}
 /* — Lọc em chưa làm, điểm kém theo lớp, theo đợt → nhắn tin (chép cho Zalo, mở Gmail, hoặc gửi thẳng qua Google Sheet đã kết nối) — */
 function k12N() {
   const N = (cfg.k12nhan ||= {});
