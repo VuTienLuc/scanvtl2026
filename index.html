@@ -715,6 +715,33 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .k12-sort button{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13px/1 var(--f-body)}
 .k12-sort button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .k12-sumx{margin-top:12px}.k12-sumx h4{margin:0 0 4px;font-size:14.5px}
+.care .todo-it[data-st=care]::before{background:var(--bad)}
+.care .todo-it[data-st=warn]::before{background:var(--warn)}
+.care-a{display:flex;gap:6px;align-items:center}
+.care-ok{min-height:40px;min-width:40px;padding:0;font-size:16px;color:var(--ok)}
+.care-more{text-transform:none;letter-spacing:0;padding:2px 10px;background:none}
+.k12-hsb{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.k12-hsb:hover,.k12-hsb:focus-visible{color:var(--accent);text-decoration:underline}
+.k12-tools{margin-top:6px}
+.k12-hsh h4{margin:0;font:700 20px/1.25 var(--f-display)}.k12-hsh p{margin:2px 0 0}
+.k12-stats6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.k12-fig{margin:0;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.k12-ch{width:100%;height:auto;display:block}
+.k12-ch .g{stroke:var(--line);stroke-width:1}.k12-ch .g5{stroke:var(--bad);stroke-dasharray:4 4;opacity:.5}
+.k12-ch .ax{font:500 10px var(--f-mono);fill:var(--muted)}.k12-ch .ax2{font:500 8.5px var(--f-mono);fill:var(--muted)}
+.k12-ch .avg{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+.k12-ch .me{fill:none;stroke:var(--accent);stroke-width:2.4}
+.k12-ch .p{fill:var(--accent)}.k12-ch .v{font:700 10px var(--f-mono);fill:var(--ink)}.k12-ch .miss{font:700 14px var(--f-body);fill:var(--bad)}
+.k12-fig figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:4px}
+.k12-fig .lg{display:inline-block;width:18px;height:0;border-top:2.5px solid var(--accent);margin-right:-6px}
+.k12-fig .lg.avg{border-top:2px dashed var(--muted)}.k12-fig .lg.x{width:auto;border:0;color:var(--bad);font-weight:700;margin-right:-8px}
+.k12-nx{padding:10px 12px;border-radius:var(--r);background:var(--sunken);font-size:14px;line-height:1.5}
+.k12-hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:84px;align-items:end}
+.k12-hours div{display:grid;grid-template-rows:1fr auto;height:100%;text-align:center}
+.k12-hours i{align-self:end;display:block;background:var(--accent);border-radius:2px 2px 0 0;min-height:1px}
+.k12-hours .late i{background:var(--bad)}
+.k12-hours small{font:500 10px var(--f-mono);color:var(--muted);min-height:12px}
+.k12-dt .k12-fl1{color:var(--warn);font-weight:700}
 .btn.danger-soft{color:var(--bad)}
 /* — Phiếu mẫu để in — */
 .mau-opt{display:grid;gap:6px;margin-bottom:12px}
@@ -1140,6 +1167,10 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     <div class="todo-lops" id="todoLops" aria-label="Lọc theo lớp" hidden></div>
     <ol class="todo-list" id="todoList"></ol>
     <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
+  </section>
+  <section class="todo care" id="care" aria-labelledby="careH" hidden>
+    <div class="todo-h"><h2 id="careH">Em cần quan tâm</h2><span id="careSum"></span><span class="sp"></span><button class="btn" type="button" id="careAll">Tất cả</button></div>
+    <ol class="todo-list" id="careList"></ol>
   </section>
   <section class="hero" aria-label="Thêm phiếu">
     <div class="rdr-h" id="rdrH">Loại phiếu chấm</div>
@@ -6031,7 +6062,7 @@ function closePane() {
   paneOpener?.focus?.({ preventScroll: true }); paneOpener = null;
 }
 function renderTiles() {
-  renderBaiBar(); renderTodo();
+  renderBaiBar(); renderTodo(); try { renderCare(); } catch (e) {}
   try { if ($('#tK12S') && K12.ready) $('#tK12S').textContent = K12.list.length ? `${K12.list.length} đợt · ${k12Lops().length} lớp` : 'Điểm các đợt làm bài theo lớp'; } catch (e) {}
   const set = (id, text, state) => { const t = $('#t' + id); if (!t) return; $('#t' + id + 'S').textContent = text; t.dataset.state = state || ''; };
   const sample = cfg.keys.some(k => k.sample), full = cfg.keys.every(keyComplete);
@@ -8784,7 +8815,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.12-1153';
+var APP_VER = '2026.12.12-2312';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10238,6 +10269,9 @@ function renderK12() {
   if (!lops.some(x => x[0] === K12.lop)) K12.lop = lops[0][0];
   const chips = `<div class="k12-lops" role="tablist" aria-label="Chọn lớp">${lops.map(([l, n]) => `<button type="button" role="tab" data-k12lop="${esc(l)}" aria-selected="${l === K12.lop}">${esc(l)}<i>${n}</i></button>`).join('')}</div>`;
   if (K12.view === '#nhan') { B.innerHTML = chips + k12NhanHtml(K12.lop); return; }
+  if (K12.view === '#care') { B.innerHTML = k12CareHtml(); return; }
+  if (K12.view === '#cach') { B.innerHTML = chips + k12CachHtml(K12.lop); return; }
+  if (String(K12.view).startsWith('#hs:')) { B.innerHTML = chips + k12HsHtml(K12.lop, +K12.view.slice(4)); return; }
   const D = K12.view && K12.list.find(d => d.k === K12.view);
   B.innerHTML = up + msg + chips + (D ? k12DetailHtml(D, K12.lop) : k12ClassHtml(K12.lop));
 }
@@ -10251,7 +10285,8 @@ function k12ClassHtml(lop) {
   const avgOf = arr => { const v = arr.filter(o => o && o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const SM = k12Summary(lop), srt = K12.sort || 'stt', idx = R.map((_, i) => i);
   if (srt !== 'stt') idx.sort((a, b) => { const A = SM.rows[a], Bv = SM.rows[b]; return srt === 'hq' ? ((A.rank || 1e9) - (Bv.rank || 1e9)) : ((Bv.tbAll ?? -1) - (A.tbAll ?? -1)) || a - b; });
-  const body = idx.map(i => { const r = R[i], arr = res.map(x => x.by.get('r' + i)); const a = avgOf(arr); return `<tr><td class="c-ten"><span class="k12-stt">${srt === 'stt' ? esc(r.stt || i + 1) : (SM.rows[i].rank ? '#' + SM.rows[i].rank : '–')}</span>${esc(r.ten)}</td>${arr.map(cell).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('')
+  const careN = k12Care().filter(c => c.lop === lop && !k12CareHid(c)).length;
+  const body = idx.map(i => { const r = R[i], arr = res.map(x => x.by.get('r' + i)); const a = avgOf(arr); return `<tr><td class="c-ten"><span class="k12-stt">${srt === 'stt' ? esc(r.stt || i + 1) : (SM.rows[i].rank ? '#' + SM.rows[i].rank : '–')}</span><button type="button" class="k12-hsb" data-k12hs="${i}">${esc(r.ten)}</button></td>${arr.map(cell).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('')
     + [...extra.values()].map(e => { const a = avgOf(e.sc); return `<tr class="k12-out"><td class="c-ten">${esc(e.row.ten)}<small>${R.length ? 'không khớp danh sách' : esc(e.row.acc || '')}</small></td>${dots.map((_, j) => cell(e.sc[j])).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('');
   const foot = `<tr><td class="c-ten">Điểm TB đợt</td>${res.map(x => { const v = [...x.by.values()].filter(o => o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return `<td>${v.length ? fmt(v.reduce((a, b) => a + b, 0) / v.length) : ''}</td>`; }).join('')}<td></td></tr>`;
   const outAll = [...extra.values()];
@@ -10261,7 +10296,8 @@ function k12ClassHtml(lop) {
   const note = !R.length ? `<p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh trong app nên chưa biết em nào chưa làm. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b>.</p>` : '';
   const sortUi = R.length ? `<div class="k12-sort" role="radiogroup" aria-label="Thứ tự học sinh"><span>Thứ tự</span>${[['stt', 'Theo STT'], ['tb', 'Điểm TB cao → thấp'], ['hq', 'Hiệu quả']].map(([k, t]) => `<button type="button" role="radio" data-k12sort="${k}" aria-checked="${srt === k}">${t}</button>`).join('')}</div>` : '';
   return `${note}${sortUi}<div class="gb-wrap k12-wrap"><table class="gb k12-t"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
-    <p class="hint">Chạm tên đợt để xem chi tiết làm bài. Số nhỏ cạnh điểm: số lần làm (lấy lần cao nhất). Dấu <b>!</b>: có vi phạm. <b>—</b>: chưa làm.</p>
+    <p class="hint">Chạm tên đợt để xem chi tiết làm bài, chạm tên học sinh để xem phiếu theo dõi của em. Số nhỏ cạnh điểm: số lần làm (lấy lần cao nhất). Dấu <b>!</b>: có vi phạm. <b>—</b>: chưa làm.</p>
+    ${R.length ? `<div class="btnrow k12-tools"><button class="btn${careN ? ' primary-soft' : ''}" type="button" data-k12="care" data-lop="${esc(lop)}">Em cần quan tâm${careN ? ` (${careN})` : ''}</button><button class="btn" type="button" data-k12="cach">Phân tích cách làm bài</button><button class="btn" type="button" data-k12="pdfall">Phiếu theo dõi cả lớp (PDF)</button><button class="btn" type="button" data-k12="pdfzip">Phiếu từng em (.zip)</button></div>` : ''}
     ${mapUi}<div class="btnrow"><button class="btn primary-soft" type="button" data-k12="nhan" data-id="*">Lọc em chưa làm, điểm kém để nhắn tin</button><button class="btn" type="button" data-k12="xls">Xuất Excel lớp ${esc(lop)}</button></div>
     <section class="card k12-sumx"><h4>Excel thống kê tổng hợp các đợt</h4><p class="hint">Mỗi em: điểm từng đợt, điểm TB, thời gian làm bài, số lần vi phạm, nhận xét và xếp hạng hiệu quả. Có sheet theo STT, sheet xếp hạng từ cao xuống thấp và sheet thống kê từng đợt.</p>
       <div class="btnrow"><button class="btn primary" type="button" data-k12="sumx">Tải thống kê lớp ${esc(lop)}</button>${k12Lops().length > 1 ? `<button class="btn" type="button" data-k12="sumxall">Tải thống kê tất cả ${k12Lops().length} lớp</button>` : ''}</div></section>`;
@@ -10283,6 +10319,7 @@ function k12DetailHtml(d, lop) {
   return `<div class="k12-det">
     <button class="btn link" type="button" data-k12="back">← Các đợt của lớp ${esc(lop)}</button>
     <label class="k12-name"><span>Tên đợt</span><input type="text" id="k12Ten" value="${esc(d.ten)}" data-k12ten="${esc(d.k)}" maxlength="80"></label>
+    <label class="k12-name"><span>Hạn nộp (để biết em nộp trễ, nộp sát hạn)</span><input type="datetime-local" value="${esc(d.han || '')}" data-k12han="${esc(d.k)}"></label>
     <p class="hint">${esc(d.range || '')} · ${d.rows.length} bài, ${lops.length} lớp (${lops.map(esc).join(', ')}) · đã nhận ${d.files.length} file: ${d.files.map(f => esc(f.name)).join(', ')}</p>
     ${lops.length > 1 ? `<div class="k12-lops sm">${lops.map(l => `<button type="button" data-k12dlop="${esc(l)}" aria-selected="${l === lop}">${esc(l)}</button>`).join('')}</div>` : ''}
     <div class="k12-stats"><div><b>${x.did}${R.length ? '/' + R.length : ''}</b><small>đã làm</small></div><div><b>${avg == null ? '–' : fmt(avg)}</b><small>điểm TB</small></div><div><b>${V.length ? fmt(Math.max(...V)) : '–'}</b><small>cao nhất</small></div><div><b>${R.length ? miss : (V.length ? fmt(Math.min(...V)) : '–')}</b><small>${R.length ? 'chưa làm' : 'thấp nhất'}</small></div></div>
@@ -10327,6 +10364,7 @@ $('#k12Body').addEventListener('click', async e => {
   if (act === 'gb') { k12ToGb(a.dataset.id, a.dataset.lop); return; }
   if (act === 'nhan') { const N = k12N(); N.dot = a.dataset.id || '*'; if (a.dataset.lop) K12.lop = a.dataset.lop; K12.back = K12.view; K12.view = '#nhan'; saveCfg(); renderK12(); $('#k12Body').scrollTop = 0; return; }
   if (act === 'nback') { K12.view = K12.back && K12.back !== '#nhan' ? K12.back : ''; renderK12(); return; }
+  if (await k12MoreClick(e, a)) return;
   if (await k12NhanClick(e, a)) return;
   if (act === 'del') {
     const d = K12.list.find(x => x.k === a.dataset.id); if (!d) return;
@@ -10335,7 +10373,7 @@ $('#k12Body').addEventListener('click', async e => {
     toast(`Đã xóa đợt “${d.ten}”`, { label: 'Hoàn tác', fn: async () => { K12.list.push(d); await k12Save(d); renderK12(); renderTiles(); } });
     return;
   }
-  const l = e.target.closest('[data-k12lop]'); if (l) { K12.lop = l.dataset.k12lop; if (K12.view !== '#nhan') K12.view = ''; else k12N().dot = '*'; renderK12(); return; }
+  const l = e.target.closest('[data-k12lop]'); if (l) { K12.lop = l.dataset.k12lop; if (K12.view === '#nhan') k12N().dot = '*'; else if (K12.view !== '#cach') K12.view = ''; renderK12(); return; }
   const dl = e.target.closest('[data-k12dlop]'); if (dl) { K12.lop = dl.dataset.k12dlop; renderK12(); return; }
   const th = e.target.closest('[data-k12d]'); if (th) { K12.view = th.dataset.k12d; renderK12(); $('#k12Body').scrollTop = 0; return; }
 });
@@ -10343,6 +10381,10 @@ $('#k12Body').addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.k12ten) { const d = K12.list.find(x => x.k === t.dataset.k12ten); if (!d) return; d.ten = t.value.trim() || d.ten; await k12Save(d); toast('Đã đổi tên đợt'); renderK12(); return; }
   if (t.dataset.k12map !== undefined) { ((cfg.k12map ||= {})[K12.lop] ||= {})[t.dataset.k12map] = t.value; saveCfg(); renderK12(); }
+  if (t.dataset.carehid !== undefined) { K12.careHid = t.checked; renderK12(); return; }
+  if (t.dataset.cc) { k12CC()[t.dataset.cc] = t.checked; saveCfg(); renderK12(); renderCare(); return; }
+  if (t.dataset.ccn) { const v = num(t.value); if (!isNaN(v) && v >= 0) k12CC()[t.dataset.ccn] = v; saveCfg(); renderK12(); renderCare(); return; }
+  if (t.dataset.k12han) { const d = K12.list.find(x => x.k === t.dataset.k12han); if (!d) return; d.han = t.value || ''; await k12Save(d); toast(d.han ? 'Đã đặt hạn nộp' : 'Đã bỏ hạn nộp'); renderK12(); renderTiles(); return; }
   k12NhanChange(t);
 });
 $('#k12Body').addEventListener('input', e => k12NhanInput(e.target));
@@ -10403,6 +10445,14 @@ async function k12XlsSum(scope) {
         V.filter(v => v < 5).length, V.filter(v => v >= 5 && v < 6.5).length, V.filter(v => v >= 6.5 && v < 8).length, V.filter(v => v >= 8).length, T.length ? r1(T.reduce((a, b) => a + b, 0) / T.length) : '', vp]);
     });
   }
+  for (const lop of lops) {
+    const C = k12Cach(lop); if (!C.S.dots.length) continue;
+    const keys = Object.keys(K12FS), rows = [['STT', 'Họ và tên', ...keys.map(k => K12F[k] + (k === 'vp' ? ' (lượt)' : ' (số bài)')), 'Tổng dấu hiệu']];
+    C.stu.filter(s => !s.r.out).forEach(s => rows.push([/^\d+$/.test(s.r.stt) ? +s.r.stt : s.r.stt, s.r.ten, ...keys.map(k => s.c[k] || ''), s.tot || '']));
+    const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 5 }, { wch: 26 }, ...keys.map(() => ({ wch: 13 })), { wch: 10 }];
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length - 1, c: rows[0].length - 1 } }) };
+    XLSX.utils.book_append_sheet(wb, ws, sheetName(`${lop} cách làm bài`));
+  }
   if (dotRows.length < 2) { toast('Chưa có đợt nào để thống kê'); return; }
   const wd = XLSX.utils.aoa_to_sheet(dotRows); wd['!cols'] = [{ wch: 7 }, { wch: 26 }, { wch: 20 }, { wch: 7 }, { wch: 6 }, { wch: 9 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 7 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 10 }, { wch: 10 }];
   wd['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: dotRows.length - 1, c: dotRows[0].length - 1 } }) };
@@ -10418,6 +10468,287 @@ async function k12XlsSum(scope) {
     ['Sheet “theo STT” giữ thứ tự danh sách lớp; sheet “xếp hạng” sắp từ cao xuống thấp. Hàng tiêu đề có nút lọc để sắp lại theo cột bất kỳ.']]);
   guide['!cols'] = [{ wch: 120 }]; XLSX.utils.book_append_sheet(wb, guide, sheetName('Cách tính'));
   await saveFile(`thong-ke-k12-${scope === '*' ? 'tat-ca-lop' : 'lop-' + slug(K12.lop)}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), `Đã lưu thống kê tổng hợp ${scope === '*' ? lops.length + ' lớp' : 'lớp ' + K12.lop}`);
+}
+/* ---------- Cách làm bài, em cần quan tâm, phiếu theo dõi từng em (K12Online) ---------- */
+const k12Sec = t => { const p = String(t || '').split(':').map(Number); return p.length >= 2 ? p[0] * 3600 + p[1] * 60 + (p[2] || 0) : null; };
+const k12Hour = t => { const v = k12Sec(t); return v == null ? null : Math.floor(v / 3600); };
+function k12At(r) {   // thời điểm nộp bài
+  if (!r.ngay || !r.t1) return null;
+  const [y, m, d] = r.ngay.split('-').map(Number), s1 = k12Sec(r.t1), s0 = k12Sec(r.t0);
+  const t = new Date(y, m - 1, d, 0, 0, 0); t.setSeconds(s1 + (s0 != null && s1 < s0 ? 86400 : 0)); return t;
+}
+// dấu hiệu cách làm bài của từng em trong một đợt: nộp khuya, làm nhanh bất thường, làm nhiều lần, hệ thống tự nộp, nộp trễ / sát hạn, vi phạm
+function k12Flags(d, lop, x) {
+  x = x || k12Of(d, lop);
+  const P = [...x.by.values()].map(o => o.best.phut).filter(v => v != null).sort((a, b) => a - b), med = P.length ? P[P.length >> 1] : null;
+  const han = d.han ? new Date(d.han) : null, F = new Map();
+  for (const [k, o] of x.by) {
+    const f = {}, v = k12Ten10(o);
+    if (o.all.some(r => { const h = k12Hour(r.t1); return h != null && (h >= 23 || h < 5); })) f.khuya = 1;
+    if (med && o.best.phut != null && o.best.phut < med * 0.35 && v != null && v >= 8) f.nhanh = o.best.phut;
+    if (o.all.length >= 2) f.nhieu = o.all.length;
+    if (o.all.some(r => /hệ thống|hết giờ|tự động|tự nộp|hết thời gian/i.test(r.tt))) f.tunop = 1;
+    if (han && !isNaN(han)) { const ts = o.all.map(k12At).filter(Boolean).map(Number); if (ts.length) { const first = Math.min(...ts); if (first > +han) f.tre = 1; else if (+han - first <= 2 * 3600e3) f.sat = 1; } }
+    const vp = o.all.reduce((a, r) => a + (r.vp || 0), 0); if (vp) f.vp = vp;
+    F.set(k, f);
+  }
+  return { F, med, han };
+}
+const K12F = { khuya: 'Nộp khuya (23h–5h)', nhanh: 'Làm nhanh bất thường', nhieu: 'Làm nhiều lần', tunop: 'Hết giờ, hệ thống tự nộp', tre: 'Nộp trễ hạn', sat: 'Nộp sát hạn (2 giờ cuối)', vp: 'Có vi phạm' };
+const K12FS = { khuya: 'Khuya', nhanh: 'Nhanh', nhieu: 'Nhiều lần', tunop: 'Tự nộp', tre: 'Trễ', sat: 'Sát hạn', vp: 'Vi phạm' };
+function k12Cach(lop) {
+  const S = k12Summary(lop), per = S.dots.map((d, j) => k12Flags(d, lop, S.res[j])), hours = Array(24).fill(0);
+  S.dots.forEach(d => d.rows.filter(r => r.lop === lop).forEach(r => { const h = k12Hour(r.t1); if (h != null) hours[h]++; }));
+  const stu = S.rows.map((r, i) => {
+    const key = r.out ? null : 'r' + i, c = { khuya: 0, nhanh: 0, nhieu: 0, tunop: 0, tre: 0, sat: 0, vp: 0 }, byDot = [];
+    per.forEach((p, j) => { const f = key ? p.F.get(key) : null; byDot[j] = f || null; if (f) Object.keys(c).forEach(k => { if (f[k]) c[k] += k === 'vp' ? f.vp : 1; }); });
+    return { i, r, c, byDot, tot: c.khuya + c.nhanh + c.nhieu + c.tunop + c.tre + c.sat + (c.vp ? 1 : 0) };
+  });
+  return { S, per, stu, hours };
+}
+// em cần quan tâm: chưa làm 2 bài gần nhất, điểm giảm 2 đợt liền, điểm TB dưới 5, vi phạm nhiều
+const K12C = { miss: 0, low: 1, down: 2, vp: 3 };
+const k12CC = () => { const c = (cfg.k12careCfg ||= {}); c.miss ??= true; c.down ??= true; c.low ??= true; c.vp ??= true; c.lowTh ??= 5; c.vpTh ??= 10; return c; };
+function k12Care() {
+  const CC = k12CC();
+  const out = [];
+  for (const [lop] of k12Lops()) {
+    const R = cfg.classes[lop] || []; if (!R.length) continue;
+    const S = k12Summary(lop), n = S.dots.length; if (!n) continue;
+    S.rows.forEach((r, i) => {
+      if (r.out) return;
+      const why = [];
+      if (CC.miss && n >= 2 && r.sc[n - 1] == null && r.sc[n - 2] == null) { let k = 0; while (k < n && r.sc[n - 1 - k] == null) k++; why.push({ c: 'miss', t: k >= n ? `Chưa làm bài nào (${n} bài)` : `Chưa làm ${k} bài gần nhất`, dots: S.dots.filter((_, j) => r.sc[j] == null) }); }
+      if (CC.down && n >= 3) { const [a, b, c] = r.sc.slice(-3); if (a != null && b != null && c != null && a > b && b > c && a - c >= 1.5) why.push({ c: 'down', t: `Điểm giảm 2 đợt liền: ${fmt(a)} → ${fmt(b)} → ${fmt(c)}`, v: [a, b, c] }); }
+      if (CC.low && r.did && r.tb < +CC.lowTh) why.push({ c: 'low', t: `Điểm TB ${fmt(r.tb)}` });
+      const lastVp = (S.res[n - 1].by.get('r' + i)?.all || []).reduce((a, q) => a + (q.vp || 0), 0);
+      if (CC.vp && (lastVp >= +CC.vpTh || r.vp >= 2 * CC.vpTh)) why.push({ c: 'vp', t: lastVp >= +CC.vpTh ? `${lastVp} lượt vi phạm ở bài gần nhất` : `${r.vp} lượt vi phạm`, n: r.vp });
+      if (why.length) out.push({ lop, i, r, st: R[i], S, why, key: `${lop}|${normName(r.ten)}`, sig: why.map(w => w.c).join(',') + '@' + S.dots[n - 1].k });
+    });
+  }
+  return out.sort((a, b) => b.why.length - a.why.length || K12C[a.why[0].c] - K12C[b.why[0].c] || a.lop.localeCompare(b.lop, 'vi', { numeric: true }));
+}
+const k12CareHid = c => (cfg.k12care || {})[c.key] === c.sig;
+function k12CareMsg(c) {
+  const L = [`Chào em ${lastName(c.r.ten) || c.r.ten} (${c.r.ten}, lớp ${c.lop}),`, 'Thầy xem kết quả các bài K12Online gần đây của em:'];
+  c.why.forEach(w => {
+    if (w.c === 'miss') L.push(`- Em chưa làm: ${w.dots.map(k12Dotname).join('; ')}.`);
+    if (w.c === 'down') L.push(`- Điểm 3 bài gần nhất giảm dần: ${w.v.map(fmt).join(' → ')}.`);
+    if (w.c === 'low') L.push(`- Điểm trung bình các bài em đã làm: ${fmt(c.r.tb)}.`);
+    if (w.c === 'vp') L.push(`- Trong lúc làm bài, hệ thống ghi nhận ${w.n} lượt vi phạm (rời màn hình bài làm).`);
+  });
+  L.push('', c.why.some(w => w.c === 'miss') ? 'Em sắp xếp thời gian làm đủ các bài còn thiếu nhé.' : 'Em xem lại các câu làm sai, chỗ nào chưa hiểu thì hỏi bạn hoặc hỏi thầy nhé.');
+  if (c.why.some(w => w.c === 'vp')) L.push('Khi làm bài em giữ nguyên màn hình bài làm, không chuyển sang ứng dụng khác.');
+  L.push('', mailSign());
+  return { subject: `Nhắc học tập K12Online – lớp ${c.lop}`, body: L.join('\n') };
+}
+function renderCare() {
+  const box = $('#care'); if (!box) return;
+  if (!K12.ready || !K12.list.length) { box.hidden = true; return; }
+  const C = k12Care().filter(c => !k12CareHid(c));
+  box.hidden = !C.length; if (!C.length) return;
+  $('#careSum').textContent = String(C.length);
+  $('#careList').innerHTML = C.slice(0, 4).map(c => `<li class="todo-it" data-st="${c.why[0].c === 'miss' || c.why[0].c === 'low' ? 'care' : 'warn'}">
+    <button class="todo-main" type="button" data-carehs="${esc(c.lop)}|${c.i}"><span class="todo-t"><span class="todo-lop">${esc(c.lop)}</span><b>${esc(c.r.ten)}</b></span><span class="todo-m">${c.why.map(w => esc(w.t)).join(' · ')}</span></button>
+    <span class="care-a"><button class="btn todo-go" type="button" data-caremsg="${esc(c.key)}">Nhắn</button><button class="btn care-ok" type="button" data-careok="${esc(c.key)}" aria-label="Đã nhắc ${esc(c.r.ten)}, ẩn khỏi danh sách">✓</button></span></li>`).join('')
+    + (C.length > 4 ? `<li class="todo-sep care-more"><button type="button" class="btn link" id="careMore">Xem thêm ${C.length - 4} em</button></li>` : '');
+}
+async function k12CareCopy(key) {
+  const c = k12Care().find(x => x.key === key); if (!c) return;
+  toast(await copyPlain(k12CareMsg(c).body) ? `Đã chép tin nhắn cho ${c.r.ten}, dán vào Zalo hoặc Messenger` : 'Không chép được');
+}
+function k12CareOk(key, on = true) {
+  const c = k12Care().find(x => x.key === key); if (!c) return;
+  const M = (cfg.k12care ||= {}); if (on) M[key] = c.sig; else delete M[key]; saveCfg(); renderCare(); if (openPaneId === 'k12') renderK12();
+  if (on) toast(`Đã ẩn ${c.r.ten}. Em sẽ hiện lại khi có đợt mới mà vẫn cần nhắc.`, { label: 'Hoàn tác', fn: () => k12CareOk(key, false) });
+}
+async function k12GoHs(lop, i) { K12.lop = lop; K12.view = '#hs:' + i; if (openPaneId !== 'k12') openPane('k12'); else { if (!K12.ready) await k12Load(); renderK12(); } $('#k12Body').scrollTop = 0; }
+$('#care').addEventListener('click', e => {
+  const h = e.target.closest('[data-carehs]'); if (h) { const [l, i] = h.dataset.carehs.split('|'); k12GoHs(l, +i); return; }
+  const m = e.target.closest('[data-caremsg]'); if (m) { k12CareCopy(m.dataset.caremsg); return; }
+  const o = e.target.closest('[data-careok]'); if (o) { k12CareOk(o.dataset.careok); return; }
+  if (e.target.closest('#careAll,#careMore')) { K12.view = '#care'; K12.careLop = '*'; openPane('k12'); }
+});
+function k12CareHtml() {
+  const CC = k12CC(), all = k12Care(), show = K12.careHid ? all : all.filter(c => !k12CareHid(c)), lops = [...new Set(all.map(c => c.lop))];
+  const fl = K12.careLop && K12.careLop !== '*' ? show.filter(c => c.lop === K12.careLop) : show, direct = gasOK();
+  const nHid = all.filter(k12CareHid).length;
+  return `<div class="k12-nhan">
+    <button class="btn link" type="button" data-k12="back">← Bảng điểm các lớp</button>
+    <h4 class="k12-nt">Em cần quan tâm</h4>
+    <div class="k12-fl" role="group" aria-label="Điều kiện">
+      <label class="pchip"><input type="checkbox" data-cc="miss" ${CC.miss ? 'checked' : ''}> Chưa làm 2 bài gần nhất</label>
+      <label class="pchip"><input type="checkbox" data-cc="down" ${CC.down ? 'checked' : ''}> Điểm giảm 2 đợt liền</label>
+      <label class="pchip"><input type="checkbox" data-cc="low" ${CC.low ? 'checked' : ''}> Điểm TB dưới <input type="number" data-ccn="lowTh" min="0" max="10" step="0.5" value="${esc(CC.lowTh)}" inputmode="decimal" aria-label="Ngưỡng điểm TB"></label>
+      <label class="pchip"><input type="checkbox" data-cc="vp" ${CC.vp ? 'checked' : ''}> Vi phạm từ <input type="number" data-ccn="vpTh" min="1" max="50" step="1" value="${esc(CC.vpTh)}" inputmode="numeric" aria-label="Số lượt vi phạm"> lượt ở bài gần nhất</label>
+    </div>
+    <p class="hint">Điểm giảm: 3 bài gần nhất giảm liên tiếp, tổng giảm từ 1,5 điểm. Vi phạm: đủ số lượt ở bài gần nhất, hoặc gấp đôi số đó cộng dồn các bài. Bấm ✓ khi đã nhắc: em sẽ hiện lại nếu đợt mới vẫn còn vấn đề.</p>
+    ${lops.length > 1 ? `<div class="k12-lops sm">${[['*', 'Tất cả lớp']].concat(lops.map(l => [l, l])).map(([k, t]) => `<button type="button" data-carelop="${esc(k)}" aria-selected="${(K12.careLop || '*') === k}">${esc(t)}<i>${k === '*' ? show.length : show.filter(c => c.lop === k).length}</i></button>`).join('')}</div>` : ''}
+    ${nHid ? `<label class="check"><input type="checkbox" data-carehid ${K12.careHid ? 'checked' : ''}> Hiện cả ${nHid} em đã nhắc</label>` : ''}
+    ${fl.length ? `<div class="k12-nl">${fl.map(c => { const m = k12CareMsg(c), em = c.st.email, hid = k12CareHid(c);
+      return `<article class="k12-nr${hid ? ' off' : ''}"><div class="k12-nh"><span><b><span class="todo-lop">${esc(c.lop)}</span> ${esc(c.r.ten)}</b><small>${em ? esc(em) : '<span class="bad-t">chưa có email</span>'} · đã làm ${c.r.did}/${c.r.n} bài${c.r.tb != null ? ' · TB ' + fmt(c.r.tb) : ''}</small></span></div>
+        <div class="k12-bs">${c.why.map(w => `<span class="k12-b ${w.c === 'miss' ? 'miss' : w.c === 'vp' ? 'vp' : 'low'}">${esc(w.t)}</span>`).join('')}</div>
+        <details class="mbox"><summary>Xem tin nhắn</summary><pre class="k12-pre">${esc(m.body)}</pre></details>
+        <div class="btnrow"><button class="btn" type="button" data-carehs="${esc(c.lop)}|${c.i}">Phiếu theo dõi</button><button class="btn" type="button" data-caremsg="${esc(c.key)}">Chép tin nhắn</button>${em ? (direct ? `<button class="btn primary-soft" type="button" data-caresend="${esc(c.key)}">Gửi email</button>` : `<a class="btn primary-soft" target="_blank" rel="noopener" href="${esc(gmailUrl(em, m.subject, m.body))}">Mở Gmail</a>`) : ''}${hid ? `<button class="btn" type="button" data-careun="${esc(c.key)}">Hiện lại</button>` : `<button class="btn" type="button" data-careok="${esc(c.key)}">✓ Đã nhắc</button>`}</div></article>`; }).join('')}</div>`
+      : `<div class="empty">${all.length ? 'Các em đều đã được nhắc.' : 'Hiện không có em nào cần quan tâm. Máy cần danh sách lớp và ít nhất 2 đợt để thấy em bỏ bài, 3 đợt để thấy điểm giảm.'}</div>`}
+  </div>`;
+}
+// biểu đồ điểm qua các đợt (SVG trong app)
+function k12ChartSvg(dots, sc, avg) {
+  const W = 340, H = 176, L = 30, Rr = 24, T = 20, B = 34, n = dots.length, X = j => n < 2 ? (L + W - Rr) / 2 : L + j * (W - L - Rr) / (n - 1), Y = v => T + (10 - v) * (H - T - B) / 10;
+  const grid = [0, 5, 8, 10].map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" class="g${v === 5 ? ' g5' : ''}"/><text x="${L - 6}" y="${Y(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join('');
+  const path = arr => { let d = '', pen = false; arr.forEach((v, j) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(j).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; }); return d; };
+  const lab = dots.map((d, j) => `<text x="${X(j)}" y="${H - 18}" class="ax" text-anchor="middle">Đ${j + 1}</text><text x="${X(j)}" y="${H - 5}" class="ax2" text-anchor="middle">${esc((d.rows.map(r => r.ngay).filter(Boolean).sort()[0] || '').slice(5).split('-').reverse().join('/'))}</text>`).join('');
+  const pts = sc.map((v, j) => v == null ? `<text x="${X(j)}" y="${Y(0) - 4}" class="miss" text-anchor="middle">×</text>` : `<circle cx="${X(j)}" cy="${Y(v)}" r="4" class="p"/><text x="${X(j)}" y="${Y(v) - 8}" class="v" text-anchor="middle">${fmt(v)}</text>`).join('');
+  return `<svg class="k12-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Điểm qua các đợt">${grid}<path d="${path(avg)}" class="avg"/><path d="${path(sc)}" class="me"/>${pts}${lab}</svg>`;
+}
+function k12Hs(lop, i) {
+  const C = k12Cach(lop), S = C.S, r = S.rows[i], st = S.R[i] || {}, avg = S.res.map(x => { const v = [...x.by.values()].map(k12Ten10).filter(q => q != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+  const nRank = S.rows.filter(q => q.rank).length, flags = C.stu[i];
+  const cachTxt = Object.keys(K12F).filter(k => flags.c[k]).map(k => k === 'vp' ? `${flags.c.vp} lượt vi phạm` : `${K12FS[k].toLowerCase()} ${flags.c[k]} bài`);
+  return { C, S, r, st, avg, nRank, flags, cachTxt };
+}
+function k12HsHtml(lop, i) {
+  const S0 = k12Summary(lop); if (!S0.rows[i]) { K12.view = ''; return k12ClassHtml(lop); }
+  const { S, r, st, avg, nRank, flags, cachTxt } = k12Hs(lop, i);
+  const tb = r.tb, tbL = (() => { const v = S.rows.filter(q => !q.out && q.tb != null).map(q => q.tb); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; })();
+  const rows = S.dots.map((d, j) => { const o = S.res[j].by.get('r' + i), f = flags.byDot[j] || {}, v = k12Ten10(o);
+    return `<tr${o ? '' : ' class="k12-miss"'}><td class="k12-n">${esc(d.ten)}<small>${esc(d.range || '')}</small></td><td class="k12-sc ${k12Cls(v)}"><b>${v == null ? '—' : fmt(v)}</b></td><td>${avg[j] == null ? '' : fmt(avg[j])}</td>
+      <td>${o ? o.all.length : ''}</td><td>${o && o.best.phut != null ? fmt(o.best.phut) + "'" : ''}</td><td>${o ? esc(o.best.t1 || '') + `<small>${o.best.ngay ? fmtDY(o.best.ngay).slice(0, 5) : ''}</small>` : ''}</td><td${f.vp ? ' class="k12-vpc"' : ''}>${f.vp || ''}</td>
+      <td class="k12-tt">${o ? Object.keys(K12FS).filter(k => k !== 'vp' && f[k]).map(k => K12FS[k]).join(', ') : 'chưa làm'}</td></tr>`; }).join('');
+  return `<div class="k12-det k12-hs">
+    <button class="btn link" type="button" data-k12="back">← Bảng điểm lớp ${esc(lop)}</button>
+    <div class="k12-hsh"><h4>${esc(r.ten)}</h4><p class="hint">Lớp ${esc(lop)} · STT ${esc(st.stt || i + 1)}${r.acc ? ' · tài khoản ' + esc(r.acc) : ''}${st.email ? ' · ' + esc(st.email) : ''}</p></div>
+    <div class="k12-stats k12-stats6"><div><b>${r.did}/${r.n}</b><small>bài đã làm</small></div><div><b>${tb == null ? '–' : fmt(tb)}</b><small>điểm TB</small></div><div><b>${tbL == null ? '–' : fmt(tbL)}</b><small>TB của lớp</small></div>
+      <div><b>${r.rank ? r.rank + '/' + nRank : '–'}</b><small>hạng hiệu quả</small></div><div><b>${r.tavg == null ? '–' : fmt(Math.round(r.tavg * 10) / 10) + "'"}</b><small>TB phút/bài</small></div><div><b>${r.vp}</b><small>lượt vi phạm</small></div></div>
+    <figure class="k12-fig">${k12ChartSvg(S.dots, r.sc, avg)}<figcaption><span class="lg me"></span>Điểm của em <span class="lg avg"></span>TB lớp <span class="lg x">×</span> chưa làm</figcaption></figure>
+    <div class="k12-nx"><b>Nhận xét:</b> ${esc(r.nx || '—')}${cachTxt.length ? `<br><b>Cách làm bài:</b> ${esc(cachTxt.join('; '))}.` : ''}</div>
+    <div class="gb-wrap"><table class="k12-dt"><thead><tr><th>Đợt</th><th>Điểm</th><th>TB lớp</th><th>Lần</th><th>Phút</th><th>Nộp lúc</th><th>Vi phạm</th><th>Ghi chú</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="btnrow"><button class="btn primary" type="button" data-k12="hspdf" data-i="${i}">Tải phiếu theo dõi (PDF)</button><button class="btn" type="button" data-k12="hsph" data-i="${i}">Chép tin gửi phụ huynh</button><button class="btn" type="button" data-k12="hsem" data-i="${i}">Chép tin gửi em</button></div>
+  </div>`;
+}
+function k12PhMsg(lop, i) {
+  const { S, r, avg, cachTxt } = k12Hs(lop, i), R = cfg.rep;
+  const L = [`Kính gửi phụ huynh em ${r.ten} (lớp ${lop}),`, `Giáo viên bộ môn${R.gv ? ' ' + R.gv : ''} xin gửi kết quả các bài kiểm tra trên K12Online của em${S.dots.length ? ` (${k12Range(S.dots.flatMap(d => d.rows))})` : ''}:`,
+    `- Đã làm ${r.did}/${r.n} bài.`];
+  S.dots.forEach((d, j) => L.push(`- ${d.ten}: ${r.sc[j] == null ? 'chưa làm' : fmt(r.sc[j]) + ' điểm'}${avg[j] != null ? ` (TB lớp ${fmt(avg[j])})` : ''}.`));
+  if (r.tb != null) L.push(`- Điểm trung bình: ${fmt(r.tb)}.`);
+  if (r.nx) L.push(`- Nhận xét: ${r.nx}.`);
+  if (cachTxt.length) L.push(`- Cách làm bài: ${cachTxt.join('; ')}.`);
+  L.push('', r.did < r.n || (r.tb != null && r.tb < 6.5) ? 'Kính mong gia đình nhắc em làm bài đầy đủ và dành thêm thời gian ôn tập.' : 'Em đang học tốt, kính mong gia đình tiếp tục động viên em.', '', `Trân trọng,\n${R.gv ? 'GV ' + R.gv : mailSign()}${R.truong ? ' – ' + R.truong : ''}`);
+  return L.join('\n');
+}
+function k12EmMsg(lop, i) {
+  const c = k12Care().find(x => x.lop === lop && x.i === i); if (c) return k12CareMsg(c).body;
+  const { S, r } = k12Hs(lop, i), j = S.dots.length - 1, v = r.sc[j];
+  return [`Chào em ${lastName(r.ten) || r.ten} (${r.ten}, lớp ${lop}),`, v == null ? `Em chưa làm ${k12Dotname(S.dots[j])}, em vào làm sớm nhé.` : `Bài gần nhất (${S.dots[j].ten}) em được ${fmt(v)} điểm. Điểm TB các bài của em là ${fmt(r.tb)}.`, v != null && v >= 8 ? 'Em làm tốt lắm, giữ phong độ nhé.' : 'Em xem lại phần làm sai, chỗ nào chưa hiểu thì hỏi thầy nhé.', '', mailSign()].join('\n');
+}
+// phiếu theo dõi A4 (vẽ trên canvas, mỗi em một trang)
+function k12HsPage(lop, i) {
+  const { S, r, st, avg, nRank, flags, cachTxt } = k12Hs(lop, i), R = cfg.rep, W = RW - 2 * RM;
+  const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, RW, RH); let y = RM;
+  x.fillStyle = PC.muted; x.font = `600 19px ${FB}`; x.fillText(R.truong || '', RM, y); x.textAlign = 'right'; x.fillText(`GV: ${R.gv || mailSign()}`, RW - RM, y); x.textAlign = 'left';
+  y += 52; x.fillStyle = PC.ink; x.font = `700 34px ${FB}`; x.textAlign = 'center'; x.fillText('PHIẾU THEO DÕI KẾT QUẢ HỌC TẬP K12ONLINE', RW / 2, y);
+  y += 34; x.font = `500 21px ${FB}`; x.fillStyle = PC.muted; x.fillText(`${S.dots.length} đợt kiểm tra · ${k12Range(S.dots.flatMap(d => d.rows))}`, RW / 2, y); x.textAlign = 'left';
+  y += 44; x.fillStyle = PC.ink; x.font = `700 30px ${FB}`; x.fillText(r.ten, RM, y); x.font = `500 22px ${FB}`; x.fillStyle = PC.muted;
+  x.textAlign = 'right'; x.fillText(`Lớp ${lop} · STT ${st.stt || i + 1}${r.acc ? ' · ' + r.acc : ''}`, RW - RM, y); x.textAlign = 'left';
+  y += 24;
+  const tbL = (() => { const v = S.rows.filter(q => !q.out && q.tb != null).map(q => q.tb); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; })();
+  const box = [[`${r.did}/${r.n}`, 'bài đã làm'], [r.tb == null ? '–' : fmt(r.tb), 'điểm TB'], [tbL == null ? '–' : fmt(tbL), 'TB của lớp'], [r.rank ? `${r.rank}/${nRank}` : '–', 'hạng hiệu quả'], [r.tavg == null ? '–' : fmt(Math.round(r.tavg * 10) / 10) + "'", 'TB phút/bài'], [String(r.vp), 'lượt vi phạm']];
+  const bw = (W - 5 * 14) / 6; box.forEach(([v, t], k) => { const bx = RM + k * (bw + 14); x.fillStyle = PC.band; rrect(x, bx, y, bw, 92, 10); x.fill(); cell(x, v, bx + bw / 2, y + 48, bw, k === 1 ? PC.acc : PC.ink, `700 32px ${FM}`); cell(x, t, bx + bw / 2, y + 78, bw, PC.muted, `500 18px ${FB}`); });
+  y += 120;
+  // biểu đồ
+  const cx0 = RM + 60, cw = W - 100, ch = 280, cy0 = y + 64, n = S.dots.length, X = j => n < 2 ? cx0 + cw / 2 : cx0 + j * cw / (n - 1), Y = v => cy0 + (10 - v) * ch / 10;
+  x.fillStyle = PC.ink; x.font = `700 23px ${FB}`; x.fillText('Điểm qua các đợt', RM, y + 22);
+  x.lineWidth = 1.2; [0, 2, 4, 5, 6, 8, 10].forEach(v => { x.strokeStyle = v === 5 ? '#e2a8a8' : PC.line; x.setLineDash(v === 5 ? [6, 6] : []); x.beginPath(); x.moveTo(cx0, Y(v) + 14); x.lineTo(cx0 + cw, Y(v) + 14); x.stroke(); x.setLineDash([]); x.fillStyle = PC.muted; x.font = `500 17px ${FM}`; x.textAlign = 'right'; x.fillText(String(v), cx0 - 10, Y(v) + 20); x.textAlign = 'left'; });
+  const line = (arr, col, dash, wdt) => { x.strokeStyle = col; x.lineWidth = wdt; x.setLineDash(dash); x.beginPath(); let pen = false; arr.forEach((v, j) => { if (v == null) { pen = false; return; } const px = X(j), py = Y(v) + 14; if (pen) x.lineTo(px, py); else x.moveTo(px, py); pen = true; }); x.stroke(); x.setLineDash([]); };
+  line(avg, '#9aa1ad', [10, 8], 3); line(r.sc, PC.acc, [], 4.5);
+  r.sc.forEach((v, j) => { if (v == null) { x.fillStyle = PC.bad; x.font = `700 26px ${FB}`; x.textAlign = 'center'; x.fillText('×', X(j), Y(0) + 8); x.textAlign = 'left'; return; } x.fillStyle = PC.acc; x.beginPath(); x.arc(X(j), Y(v) + 14, 7, 0, 7); x.fill(); cell(x, fmt(v), X(j), Y(v) - 2, 80, PC.ink, `700 19px ${FM}`); });
+  S.dots.forEach((d, j) => cell(x, `Đ${j + 1}`, X(j), cy0 + ch + 44, 90, PC.muted, `600 17px ${FB}`));
+  y = cy0 + ch + 70;
+  x.font = `500 17px ${FB}`; x.fillStyle = PC.acc; x.fillRect(RM, y - 6, 30, 5); x.fillStyle = PC.muted; x.fillText('Điểm của em', RM + 40, y); x.fillStyle = '#9aa1ad'; x.fillRect(RM + 180, y - 6, 30, 4); x.fillStyle = PC.muted; x.fillText('TB lớp', RM + 220, y); x.fillStyle = PC.bad; x.fillText('×', RM + 320, y); x.fillStyle = PC.muted; x.fillText('chưa làm', RM + 340, y);
+  y += 30;
+  // bảng
+  const cols = [70, 330, 90, 90, 70, 90, 150, 196], heads = ['Đợt', 'Tên đợt', 'Điểm', 'TB lớp', 'Lần', 'Phút', 'Nộp lúc', 'Ghi chú'], hh = 40;
+  x.fillStyle = PC.band; x.fillRect(RM, y, W, hh); let cx = RM; heads.forEach((t, k) => { cell(x, t, cx + cols[k] / 2, y + 27, cols[k], PC.muted, `600 17px ${FB}`); cx += cols[k]; }); y += hh;
+  const rh = Math.min(44, Math.max(32, (RH - 470 - y) / Math.max(1, n)));
+  S.dots.forEach((d, j) => {
+    if (y + rh > RH - 430) return;
+    const o = S.res[j].by.get('r' + i), f = flags.byDot[j] || {}, v = r.sc[j]; cx = RM;
+    const vals = [`Đ${j + 1}`, d.ten, v == null ? 'chưa làm' : fmt(v), avg[j] == null ? '' : fmt(avg[j]), o ? String(o.all.length) : '', o && o.best.phut != null ? fmt(o.best.phut) : '', o ? `${o.best.t1 || ''} ${o.best.ngay ? fmtDY(o.best.ngay).slice(0, 5) : ''}` : '', [f.vp ? f.vp + ' vi phạm' : '', ...Object.keys(K12FS).filter(k => k !== 'vp' && f[k]).map(k => K12FS[k])].filter(Boolean).join(', ')];
+    vals.forEach((t, k) => { const col = k === 2 ? (v == null ? PC.bad : v < 5 ? PC.bad : v >= 8 ? PC.ok : PC.ink) : k === 1 ? PC.ink : PC.muted; if (k === 1) { x.font = `500 17px ${FB}`; x.fillStyle = col; x.fillText(fitText(x, t, cols[k] - 14), cx + 8, y + rh / 2 + 6); } else cell(x, t, cx + cols[k] / 2, y + rh / 2 + 6, cols[k], col, k === 2 ? `700 18px ${FM}` : `500 16px ${FB}`); cx += cols[k]; });
+    x.strokeStyle = PC.line; x.lineWidth = 1; x.beginPath(); x.moveTo(RM, y + rh); x.lineTo(RM + W, y + rh); x.stroke(); y += rh;
+  });
+  // nhận xét
+  y = Math.max(y + 26, RH - 420);
+  x.fillStyle = PC.note; rrect(x, RM, y, W, 170, 12); x.fill();
+  x.fillStyle = PC.ink; x.font = `700 21px ${FB}`; x.fillText('Nhận xét', RM + 20, y + 34); x.font = `400 19px ${FB}`;
+  let ly = y + 66; [...wrapLines(x, r.nx || '—', W - 40), ...(cachTxt.length ? wrapLines(x, 'Cách làm bài: ' + cachTxt.join('; ') + '.', W - 40) : [])].slice(0, 4).forEach(t => { x.fillText(t, RM + 20, ly); ly += 28; });
+  y += 196;
+  x.font = `700 20px ${FB}`; x.fillStyle = PC.ink; x.fillText('Ý kiến của phụ huynh', RM, y); x.textAlign = 'right'; x.fillText('Giáo viên bộ môn', RW - RM - 60, y); x.textAlign = 'left';
+  x.strokeStyle = PC.line; x.lineWidth = 1.2; x.setLineDash([3, 5]); for (let k = 1; k <= 3; k++) { x.beginPath(); x.moveTo(RM, y + k * 40); x.lineTo(RM + W * 0.55, y + k * 40); x.stroke(); } x.setLineDash([]);
+  x.font = `600 20px ${FB}`; x.textAlign = 'right'; x.fillText(R.gv || '', RW - RM - 60, y + 130); x.textAlign = 'left';
+  cell(x, `${R.truong ? R.truong + '  ·  ' : ''}Phiếu tạo bằng Chấm Phiếu VTL  ·  ${new Date().toLocaleDateString('vi-VN')}`, RW / 2, RH - 36, RW - 2 * RM, PC.muted, `400 16px ${FB}`);
+  return c;
+}
+async function k12HsPdf(lop, idx, mode) {
+  if (!window.jspdf) await loadScript(JSPDF_SRC);
+  await ensureFonts();
+  const R = cfg.classes[lop] || [];
+  if (mode === 'zip') {
+    if (!window.JSZip) await loadScript(JSZIP_SRC);
+    const zip = new window.JSZip();
+    for (const [k, i] of idx.entries()) { toastProg(`Đang tạo phiếu ${k + 1}/${idx.length}…`); const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); doc.addImage(k12HsPage(lop, i).toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST'); zip.file(`${String(R[i]?.stt || i + 1).padStart(2, '0')}-${slug(R[i]?.ten || 'hs')}.pdf`, doc.output('blob')); await new Promise(r => setTimeout(r, 0)); }
+    await saveFile(`phieu-theo-doi-k12-lop-${slug(lop)}.zip`, await zip.generateAsync({ type: 'blob' }), `Đã lưu ${idx.length} phiếu theo dõi trong một file nén`);
+    return;
+  }
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  for (const [k, i] of idx.entries()) { if (idx.length > 1) toastProg(`Đang tạo phiếu ${k + 1}/${idx.length}…`); if (k) doc.addPage(); doc.addImage(k12HsPage(lop, i).toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST'); await new Promise(r => setTimeout(r, 0)); }
+  const one = idx.length === 1 ? R[idx[0]] : null;
+  await saveFile(one ? `phieu-theo-doi-k12-${slug(lop)}-${slug(one.ten)}.pdf` : `phieu-theo-doi-k12-lop-${slug(lop)}.pdf`, doc.output('blob'), one ? `Đã lưu phiếu theo dõi của ${one.ten}` : `Đã lưu phiếu theo dõi ${idx.length} em`);
+}
+const toastProg = t => { try { toast(t); } catch (e) {} };
+function k12CachHtml(lop) {
+  const C = k12Cach(lop), S = C.S, R = S.R;
+  if (!S.dots.length) return '<p class="hint">Lớp chưa có đợt nào.</p>';
+  const hm = Math.max(1, ...C.hours), anyHan = S.dots.some(d => d.han);
+  const keys = ['khuya', 'nhanh', 'nhieu', 'tunop', ...(anyHan ? ['tre', 'sat'] : []), 'vp'];
+  const dotRows = S.dots.map((d, j) => { const p = C.per[j], cnt = k => [...p.F.values()].filter(f => f[k]).length;
+    return `<tr><td class="k12-n"><button type="button" class="k12-hsb" data-k12d="${esc(d.k)}">${esc(d.ten)}</button><small>${d.han ? 'hạn ' + esc(d.han.replace('T', ' ')) : 'chưa đặt hạn nộp'}${p.med ? ' · lớp làm TB ' + fmt(p.med) + ' phút' : ''}</small></td>${keys.map(k => `<td>${k === 'vp' ? [...p.F.values()].reduce((a, f) => a + (f.vp || 0), 0) || '' : (d.han || !['tre', 'sat'].includes(k) ? cnt(k) || '' : '–')}</td>`).join('')}</tr>`; }).join('');
+  const stu = C.stu.filter(s => !s.r.out && s.tot).sort((a, b) => b.tot - a.tot || b.c.vp - a.c.vp);
+  return `<div class="k12-det">
+    <button class="btn link" type="button" data-k12="back">← Bảng điểm lớp ${esc(lop)}</button>
+    <h4 class="k12-nt">Phân tích cách làm bài · lớp ${esc(lop)}</h4>
+    <p class="hint">Máy chỉ đánh dấu để thầy để ý, không kết luận gì về em. Làm nhanh bất thường: dưới 35% thời gian làm bài trung bình của lớp mà vẫn được từ 8 điểm. Muốn biết em nộp trễ hay sát hạn, thầy đặt hạn nộp trong trang chi tiết của từng đợt.</p>
+    <section class="card"><h4>Giờ nộp bài trong ngày</h4><div class="k12-hours" aria-label="Số bài nộp theo giờ">${C.hours.map((n, h) => `<div class="${h >= 23 || h < 5 ? 'late' : ''}"><i style="height:${Math.round(n / hm * 100)}%" title="${n} bài nộp lúc ${h} giờ"></i><small>${h % 3 === 0 ? h : ''}</small></div>`).join('')}</div>
+      <p class="hint">Cột đỏ: nộp từ 23 giờ đến 5 giờ sáng (${C.hours.filter((_, h) => h >= 23 || h < 5).reduce((a, b) => a + b, 0)} bài).</p></section>
+    <div class="gb-wrap"><table class="k12-dt"><thead><tr><th>Đợt</th>${keys.map(k => `<th>${K12FS[k]}</th>`).join('')}</tr></thead><tbody>${dotRows}</tbody></table></div>
+    <h4 class="k12-nt">Học sinh có dấu hiệu (${stu.length}/${R.length || C.stu.length} em)</h4>
+    ${stu.length ? `<div class="gb-wrap"><table class="k12-dt"><thead><tr><th>Họ và tên</th>${keys.map(k => `<th>${K12FS[k]}</th>`).join('')}</tr></thead><tbody>${stu.map(s => `<tr><td class="k12-n"><button type="button" class="k12-hsb" data-k12hs="${s.i}">${esc(s.r.ten)}</button></td>${keys.map(k => `<td${s.c[k] ? ' class="k12-fl1"' : ''}>${s.c[k] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="hint">Số trong ô: số bài có dấu hiệu đó (cột Vi phạm: tổng lượt).</p>` : '<div class="empty">Không em nào có dấu hiệu bất thường.</div>'}
+  </div>`;
+}
+async function k12MoreClick(e, a) {
+  const act = a?.dataset.k12, lop = K12.lop;
+  const hs = e.target.closest('[data-k12hs]'); if (hs) { K12.view = '#hs:' + hs.dataset.k12hs; renderK12(); $('#k12Body').scrollTop = 0; return true; }
+  const ch = e.target.closest('[data-carehs]'); if (ch) { const [l, i] = ch.dataset.carehs.split('|'); k12GoHs(l, +i); return true; }
+  const cm = e.target.closest('[data-caremsg]'); if (cm) { await k12CareCopy(cm.dataset.caremsg); return true; }
+  const co = e.target.closest('[data-careok]'); if (co) { k12CareOk(co.dataset.careok); return true; }
+  const cu = e.target.closest('[data-careun]'); if (cu) { k12CareOk(cu.dataset.careun, false); return true; }
+  const cl = e.target.closest('[data-carelop]'); if (cl) { K12.careLop = cl.dataset.carelop; renderK12(); return true; }
+  const cs = e.target.closest('[data-caresend]'); if (cs) {
+    const c = k12Care().find(x => x.key === cs.dataset.caresend); if (!c) return true; const m = k12CareMsg(c); cs.disabled = true; cs.textContent = 'Đang gửi…';
+    try { await gasCall('sendMail', { to: c.st.email, subject: m.subject, body: m.body, name: mailSign() }); toast(`Đã gửi cho ${c.r.ten}`); k12CareOk(c.key); } catch (er) { toast(er.message || 'Không gửi được'); renderK12(); }
+    return true;
+  }
+  if (act === 'care') { K12.view = '#care'; K12.careLop = a.dataset.lop || '*'; renderK12(); $('#k12Body').scrollTop = 0; return true; }
+  if (act === 'cach') { K12.view = '#cach'; renderK12(); $('#k12Body').scrollTop = 0; return true; }
+  if (act === 'pdfall' || act === 'pdfzip') { const R = cfg.classes[lop] || []; a.disabled = true; try { await k12HsPdf(lop, R.map((_, i) => i), act === 'pdfzip' ? 'zip' : 'pdf'); } catch (er) { toast(er.message || 'Không tạo được PDF'); } a.disabled = false; return true; }
+  if (act === 'hspdf') { a.disabled = true; try { await k12HsPdf(lop, [+a.dataset.i], 'pdf'); } catch (er) { toast(er.message || 'Không tạo được PDF'); } a.disabled = false; return true; }
+  if (act === 'hsph') { toast(await copyPlain(k12PhMsg(lop, +a.dataset.i)) ? 'Đã chép tin gửi phụ huynh, dán vào Zalo' : 'Không chép được'); return true; }
+  if (act === 'hsem') { toast(await copyPlain(k12EmMsg(lop, +a.dataset.i)) ? 'Đã chép tin gửi em, dán vào Zalo' : 'Không chép được'); return true; }
+  return false;
 }
 /* — Lọc em chưa làm, điểm kém theo lớp, theo đợt → nhắn tin (chép cho Zalo, mở Gmail, hoặc gửi thẳng qua Google Sheet đã kết nối) — */
 function k12N() {
