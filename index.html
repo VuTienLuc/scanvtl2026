@@ -742,6 +742,22 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .k12-hours .late i{background:var(--bad)}
 .k12-hours small{font:500 10px var(--f-mono);color:var(--muted);min-height:12px}
 .k12-dt .k12-fl1{color:var(--warn);font-weight:700}
+.k12-top{position:sticky;top:-16px;z-index:3;background:var(--paper);margin:-16px -16px 10px;padding:12px 16px 0;border-bottom:1px solid var(--line)}
+.k12-top .k12-lops{margin-bottom:6px;padding-bottom:2px}
+.k12-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:0 -6px;justify-content:space-between}
+.k12-tabs::-webkit-scrollbar{display:none}
+.k12-tabs button{flex:none;min-height:44px;padding:0 7px;border:0;border-bottom:2.5px solid transparent;background:none;color:var(--muted);font:600 14px/1 var(--f-body);display:inline-flex;align-items:center;gap:6px}
+.k12-tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+.k12-tabs button i{font:700 10.5px/1 var(--f-mono);font-style:normal;color:#fff;background:var(--bad);border-radius:999px;padding:3px 5px;margin-left:-2px}
+.k12-msgw{position:relative;margin-bottom:10px}.k12-msgw .k12-msg{margin:0;padding-right:36px}
+.k12-x{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
+.k12-main{display:grid;gap:10px}
+.k12-cond{padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.k12-cond summary{cursor:pointer;font-weight:600;font-size:14px;min-height:30px;display:flex;align-items:center}
+.k12-cond .k12-fl{margin:8px 0 4px}
+.k12-xuat{display:grid;gap:10px}
+.k12-xi{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.k12-xi h4{margin:0 0 2px;font-size:15px}.k12-xi p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
 .btn.danger-soft{color:var(--bad)}
 /* — Phiếu mẫu để in — */
 .mau-opt{display:grid;gap:6px;margin-bottom:12px}
@@ -1167,10 +1183,6 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     <div class="todo-lops" id="todoLops" aria-label="Lọc theo lớp" hidden></div>
     <ol class="todo-list" id="todoList"></ol>
     <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
-  </section>
-  <section class="todo care" id="care" aria-labelledby="careH" hidden>
-    <div class="todo-h"><h2 id="careH">Em cần quan tâm</h2><span id="careSum"></span><span class="sp"></span><button class="btn" type="button" id="careAll">Tất cả</button></div>
-    <ol class="todo-list" id="careList"></ol>
   </section>
   <section class="hero" aria-label="Thêm phiếu">
     <div class="rdr-h" id="rdrH">Loại phiếu chấm</div>
@@ -1735,7 +1747,8 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 <section class="pane" id="paneK12" data-pane-id="k12" role="dialog" aria-modal="true" aria-labelledby="h_k12">
   <div class="panel">
     <div class="panel-head">
-      <div class="grow"><h3 id="h_k12">Thống kê K12Online</h3><p class="ph-sub" id="k12Sub">Tải file thống kê điểm, xem từng đợt theo lớp</p></div>
+      <div class="grow"><h3 id="h_k12">K12Online</h3><p class="ph-sub" id="k12Sub">Tải file thống kê điểm, xem từng đợt theo lớp</p></div>
+      <button class="btn" type="button" id="k12UpBtn" aria-label="Tải file thống kê điểm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Tải file</button>
       <button class="btn" type="button" data-close>Xong</button>
     </div>
     <div class="panel-body" id="k12Body"></div>
@@ -6063,7 +6076,6 @@ function closePane() {
 }
 function renderTiles() {
   renderBaiBar(); renderTodo(); try { renderCare(); } catch (e) {}
-  try { if ($('#tK12S') && K12.ready) $('#tK12S').textContent = K12.list.length ? `${K12.list.length} đợt · ${k12Lops().length} lớp` : 'Điểm các đợt làm bài theo lớp'; } catch (e) {}
   const set = (id, text, state) => { const t = $('#t' + id); if (!t) return; $('#t' + id + 'S').textContent = text; t.dataset.state = state || ''; };
   const sample = cfg.keys.some(k => k.sample), full = cfg.keys.every(keyComplete);
   const parts = [cfg.n1 && cfg.n1, cfg.n2 && cfg.n2, cfg.n3 && cfg.n3].filter(Boolean).join(' + ');
@@ -8815,7 +8827,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.12-2312';
+var APP_VER = '2026.12.13-0540';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10256,24 +10268,40 @@ async function k12Open() {
   if (!K12.lop) { const L = k12Lops().map(x => x[0]); K12.lop = L.includes(cfg.curClass) ? cfg.curClass : L.find(l => (cfg.classes[l] || []).length) || L[0] || ''; }
   renderK12();
 }
+const K12_TABS = [['bang', 'Điểm'], ['care', 'Cần nhắc'], ['nhan', 'Nhắn tin'], ['cach', 'Cách làm'], ['xuat', 'Xuất file']];
+const k12Tab = () => ({ '#care': 'care', '#nhan': 'nhan', '#cach': 'cach', '#xuat': 'xuat' })[K12.view] || 'bang';
 function renderK12() {
   const B = $('#k12Body'); if (!B) return;
-  const lops = k12Lops(), up = `<div class="k12-up"><button class="btn primary" type="button" data-k12="up">Tải file thống kê điểm (.xlsx)</button><span class="hint">Chọn được nhiều file một lúc. File trùng không nhận lần 2.</span></div>`;
-  const msg = K12.msg.length ? `<ul class="k12-msg">${K12.msg.map(m => `<li class="${m.bad ? 'bad' : m.dup ? 'dup' : 'ok'}">${esc(m.t)}${m.id && K12.list.some(d => d.k === m.id) ? ` <button type="button" class="btn link k12-nm" data-k12d="${esc(m.id)}">Đặt tên đợt</button>` : ''}</li>`).join('')}</ul>` : '';
+  const lops = k12Lops();
+  const msg = K12.msg.length ? `<div class="k12-msgw"><ul class="k12-msg">${K12.msg.map(m => `<li class="${m.bad ? 'bad' : m.dup ? 'dup' : 'ok'}">${esc(m.t)}${m.id && K12.list.some(d => d.k === m.id) ? ` <button type="button" class="btn link k12-nm" data-k12d="${esc(m.id)}">Đặt tên đợt</button>` : ''}</li>`).join('')}</ul><button type="button" class="k12-x" data-k12="msgx" aria-label="Ẩn thông báo">×</button></div>` : '';
   $('#k12Sub').textContent = K12.list.length ? `${K12.list.length} đợt · ${lops.length} lớp` : 'Tải file thống kê điểm, xem từng đợt theo lớp';
   if (!K12.list.length) {
-    B.innerHTML = up + msg + `<div class="k12-empty"><p><b>Lấy file ở đâu?</b> Trên K12Online, mở bài kiểm tra → <b>Danh sách bài thi</b> → <b>Xuất Excel</b>. File có dạng <code>…_DanhSachBaiThi.xlsx</code>, gồm các cột Họ và tên (kèm tài khoản), Ngày sinh, Lớp, Lần làm bài, Vi phạm, Trạng thái, Thời gian làm bài, Điểm.</p>
+    B.innerHTML = `<div class="k12-up"><button class="btn primary" type="button" data-k12="up">Tải file thống kê điểm (.xlsx)</button><span class="hint">Chọn được nhiều file một lúc. File trùng không nhận lần 2.</span></div>` + msg + `<div class="k12-empty"><p><b>Lấy file ở đâu?</b> Trên K12Online, mở bài kiểm tra → <b>Danh sách bài thi</b> → <b>Xuất Excel</b>. File có dạng <code>…_DanhSachBaiThi.xlsx</code>, gồm các cột Họ và tên (kèm tài khoản), Ngày sinh, Lớp, Lần làm bài, Vi phạm, Trạng thái, Thời gian làm bài, Điểm.</p>
       <p>Mỗi file là một đợt. Máy tự chia điểm về đúng lớp và ghép với danh sách học sinh thầy đã nhập trong mục <b>Lớp &amp; sổ điểm</b>.</p></div>`;
     return;
   }
   if (!lops.some(x => x[0] === K12.lop)) K12.lop = lops[0][0];
+  const tab = k12Tab(), hasR = (cfg.classes[K12.lop] || []).length;
+  const careN = hasR ? k12Care().filter(c => c.lop === K12.lop && !k12CareHid(c)).length : 0;
   const chips = `<div class="k12-lops" role="tablist" aria-label="Chọn lớp">${lops.map(([l, n]) => `<button type="button" role="tab" data-k12lop="${esc(l)}" aria-selected="${l === K12.lop}">${esc(l)}<i>${n}</i></button>`).join('')}</div>`;
-  if (K12.view === '#nhan') { B.innerHTML = chips + k12NhanHtml(K12.lop); return; }
-  if (K12.view === '#care') { B.innerHTML = k12CareHtml(); return; }
-  if (K12.view === '#cach') { B.innerHTML = chips + k12CachHtml(K12.lop); return; }
-  if (String(K12.view).startsWith('#hs:')) { B.innerHTML = chips + k12HsHtml(K12.lop, +K12.view.slice(4)); return; }
-  const D = K12.view && K12.list.find(d => d.k === K12.view);
-  B.innerHTML = up + msg + chips + (D ? k12DetailHtml(D, K12.lop) : k12ClassHtml(K12.lop));
+  const tabs = `<nav class="k12-tabs" aria-label="Chức năng">${K12_TABS.map(([k, t]) => `<button type="button" data-k12tab="${k}" aria-current="${tab === k ? 'page' : 'false'}">${t}${k === 'care' && careN ? `<i>${careN}</i>` : ''}</button>`).join('')}</nav>`;
+  let body;
+  if (tab === 'nhan') body = k12NhanHtml(K12.lop);
+  else if (tab === 'care') body = k12CareHtml();
+  else if (tab === 'cach') body = k12CachHtml(K12.lop);
+  else if (tab === 'xuat') body = k12XuatHtml(K12.lop);
+  else if (String(K12.view).startsWith('#hs:')) body = k12HsHtml(K12.lop, +K12.view.slice(4));
+  else { const D = K12.view && K12.list.find(d => d.k === K12.view); body = D ? k12DetailHtml(D, K12.lop) : k12ClassHtml(K12.lop); }
+  B.innerHTML = `<div class="k12-top">${chips}${tabs}</div>${msg}<div class="k12-main">${body}</div>`;
+}
+function k12XuatHtml(lop) {
+  const R = cfg.classes[lop] || [], n = k12Lops().length;
+  const it = (t, d, btns) => `<article class="k12-xi"><div><h4>${t}</h4><p>${d}</p></div><div class="btnrow">${btns}</div></article>`;
+  return `<div class="k12-xuat">
+    ${it('Thống kê tổng hợp các đợt (Excel)', 'Điểm từng đợt, điểm TB, thời gian, vi phạm, điểm hiệu quả, nhận xét, xếp hạng; thêm sheet cách làm bài và thống kê từng đợt.', `<button class="btn primary" type="button" data-k12="sumx">Lớp ${esc(lop)}</button>${n > 1 ? `<button class="btn" type="button" data-k12="sumxall">Tất cả ${n} lớp</button>` : ''}`)}
+    ${it('Bảng điểm và chi tiết làm bài (Excel)', 'Bảng điểm các đợt của lớp và từng lần làm bài: giờ bắt đầu, nộp, số phút, vi phạm, trạng thái.', `<button class="btn" type="button" data-k12="xls">Lớp ${esc(lop)}</button>`)}
+    ${R.length ? it('Phiếu theo dõi học sinh (PDF)', 'Mỗi em một trang A4: biểu đồ điểm, bảng từng đợt, nhận xét, chỗ ghi ý kiến phụ huynh. Muốn tải phiếu một em, chạm tên em trong bảng điểm.', `<button class="btn" type="button" data-k12="pdfall">Cả lớp, một file</button><button class="btn" type="button" data-k12="pdfzip">Từng em (.zip)</button>`) : `<p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh nên chưa tạo được phiếu theo dõi.</p>`}
+  </div>`;
 }
 function k12ClassHtml(lop) {
   const dots = k12Dots().filter(d => d.rows.some(r => r.lop === lop)), R = cfg.classes[lop] || [];
@@ -10285,7 +10313,6 @@ function k12ClassHtml(lop) {
   const avgOf = arr => { const v = arr.filter(o => o && o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const SM = k12Summary(lop), srt = K12.sort || 'stt', idx = R.map((_, i) => i);
   if (srt !== 'stt') idx.sort((a, b) => { const A = SM.rows[a], Bv = SM.rows[b]; return srt === 'hq' ? ((A.rank || 1e9) - (Bv.rank || 1e9)) : ((Bv.tbAll ?? -1) - (A.tbAll ?? -1)) || a - b; });
-  const careN = k12Care().filter(c => c.lop === lop && !k12CareHid(c)).length;
   const body = idx.map(i => { const r = R[i], arr = res.map(x => x.by.get('r' + i)); const a = avgOf(arr); return `<tr><td class="c-ten"><span class="k12-stt">${srt === 'stt' ? esc(r.stt || i + 1) : (SM.rows[i].rank ? '#' + SM.rows[i].rank : '–')}</span><button type="button" class="k12-hsb" data-k12hs="${i}">${esc(r.ten)}</button></td>${arr.map(cell).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('')
     + [...extra.values()].map(e => { const a = avgOf(e.sc); return `<tr class="k12-out"><td class="c-ten">${esc(e.row.ten)}<small>${R.length ? 'không khớp danh sách' : esc(e.row.acc || '')}</small></td>${dots.map((_, j) => cell(e.sc[j])).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('');
   const foot = `<tr><td class="c-ten">Điểm TB đợt</td>${res.map(x => { const v = [...x.by.values()].filter(o => o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return `<td>${v.length ? fmt(v.reduce((a, b) => a + b, 0) / v.length) : ''}</td>`; }).join('')}<td></td></tr>`;
@@ -10296,11 +10323,8 @@ function k12ClassHtml(lop) {
   const note = !R.length ? `<p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh trong app nên chưa biết em nào chưa làm. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b>.</p>` : '';
   const sortUi = R.length ? `<div class="k12-sort" role="radiogroup" aria-label="Thứ tự học sinh"><span>Thứ tự</span>${[['stt', 'Theo STT'], ['tb', 'Điểm TB cao → thấp'], ['hq', 'Hiệu quả']].map(([k, t]) => `<button type="button" role="radio" data-k12sort="${k}" aria-checked="${srt === k}">${t}</button>`).join('')}</div>` : '';
   return `${note}${sortUi}<div class="gb-wrap k12-wrap"><table class="gb k12-t"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
-    <p class="hint">Chạm tên đợt để xem chi tiết làm bài, chạm tên học sinh để xem phiếu theo dõi của em. Số nhỏ cạnh điểm: số lần làm (lấy lần cao nhất). Dấu <b>!</b>: có vi phạm. <b>—</b>: chưa làm.</p>
-    ${R.length ? `<div class="btnrow k12-tools"><button class="btn${careN ? ' primary-soft' : ''}" type="button" data-k12="care" data-lop="${esc(lop)}">Em cần quan tâm${careN ? ` (${careN})` : ''}</button><button class="btn" type="button" data-k12="cach">Phân tích cách làm bài</button><button class="btn" type="button" data-k12="pdfall">Phiếu theo dõi cả lớp (PDF)</button><button class="btn" type="button" data-k12="pdfzip">Phiếu từng em (.zip)</button></div>` : ''}
-    ${mapUi}<div class="btnrow"><button class="btn primary-soft" type="button" data-k12="nhan" data-id="*">Lọc em chưa làm, điểm kém để nhắn tin</button><button class="btn" type="button" data-k12="xls">Xuất Excel lớp ${esc(lop)}</button></div>
-    <section class="card k12-sumx"><h4>Excel thống kê tổng hợp các đợt</h4><p class="hint">Mỗi em: điểm từng đợt, điểm TB, thời gian làm bài, số lần vi phạm, nhận xét và xếp hạng hiệu quả. Có sheet theo STT, sheet xếp hạng từ cao xuống thấp và sheet thống kê từng đợt.</p>
-      <div class="btnrow"><button class="btn primary" type="button" data-k12="sumx">Tải thống kê lớp ${esc(lop)}</button>${k12Lops().length > 1 ? `<button class="btn" type="button" data-k12="sumxall">Tải thống kê tất cả ${k12Lops().length} lớp</button>` : ''}</div></section>`;
+    <p class="hint">Chạm tên đợt: chi tiết làm bài. Chạm tên em: phiếu theo dõi, nhận xét, tin nhắn. Số nhỏ cạnh điểm: số lần làm. <b>!</b>: có vi phạm. <b>—</b>: chưa làm.</p>
+    ${mapUi}`;
 }
 function k12DetailHtml(d, lop) {
   const lops = [...new Set(d.rows.map(r => r.lop))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
@@ -10325,7 +10349,7 @@ function k12DetailHtml(d, lop) {
     <div class="k12-stats"><div><b>${x.did}${R.length ? '/' + R.length : ''}</b><small>đã làm</small></div><div><b>${avg == null ? '–' : fmt(avg)}</b><small>điểm TB</small></div><div><b>${V.length ? fmt(Math.max(...V)) : '–'}</b><small>cao nhất</small></div><div><b>${R.length ? miss : (V.length ? fmt(Math.min(...V)) : '–')}</b><small>${R.length ? 'chưa làm' : 'thấp nhất'}</small></div></div>
     <div class="k12-hist" aria-label="Phân bố điểm">${hist.map((n, i) => `<div><i style="height:${Math.round(n / hm * 100)}%" title="${n} em"></i><span>${n || ''}</span><small>${i}</small></div>`).join('')}</div>
     <div class="gb-wrap"><table class="k12-dt"><thead><tr><th>STT</th><th>Họ và tên</th><th>Điểm</th><th>Lần</th><th>Thời gian</th><th>Phút</th><th>Vi phạm</th><th>Trạng thái</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>
-    <div class="btnrow"><button class="btn primary-soft" type="button" data-k12="gb" data-id="${esc(d.k)}" data-lop="${esc(lop)}"${R.length ? '' : ' disabled title="Lớp chưa có danh sách"'}>${inGb ? 'Cập nhật cột trong sổ điểm' : 'Đưa vào sổ điểm lớp ' + esc(lop)}</button><button class="btn" type="button" data-k12="nhan" data-id="${esc(d.k)}" data-lop="${esc(lop)}">Lọc &amp; nhắn tin</button><button class="btn" type="button" data-k12="dxls" data-id="${esc(d.k)}" data-lop="${esc(lop)}">Xuất Excel</button><button class="btn danger-soft" type="button" data-k12="del" data-id="${esc(d.k)}">Xóa đợt này</button></div>
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-k12="gb" data-id="${esc(d.k)}" data-lop="${esc(lop)}"${R.length ? '' : ' disabled title="Lớp chưa có danh sách"'}>${inGb ? 'Cập nhật cột trong sổ điểm' : 'Đưa vào sổ điểm lớp ' + esc(lop)}</button><button class="btn" type="button" data-k12="nhan" data-id="${esc(d.k)}" data-lop="${esc(lop)}">Nhắn em của đợt này</button><button class="btn" type="button" data-k12="dxls" data-id="${esc(d.k)}" data-lop="${esc(lop)}">Xuất Excel</button><button class="btn danger-soft" type="button" data-k12="del" data-id="${esc(d.k)}">Xóa đợt này</button></div>
   </div>`;
 }
 async function k12ToGb(id, lop) {
@@ -10352,10 +10376,13 @@ async function k12Xls(lop, id) {
   const ws2 = XLSX.utils.aoa_to_sheet(det); ws2['!cols'] = [{ wch: 22 }, { wch: 26 }, { wch: 14 }, { wch: 11 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 22 }, { wch: 7 }]; XLSX.utils.book_append_sheet(wb, ws2, 'Chi tiết');
   await saveFile(`k12-${id ? slug(dots[0]?.ten || 'dot') + '-' : ''}lop-${slug(lop)}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), `Đã lưu bảng điểm K12 lớp ${lop}`);
 }
+$('#k12UpBtn').addEventListener('click', () => $('#k12In').click());
 $('#k12In').addEventListener('change', e => { const f = [...(e.target.files || [])]; e.target.value = ''; if (f.length) k12Add(f); });
 $('#k12Body').addEventListener('click', async e => {
   const a = e.target.closest('[data-k12]'), act = a?.dataset.k12;
   if (act === 'up') { $('#k12In').click(); return; }
+  if (act === 'msgx') { K12.msg = []; renderK12(); return; }
+  const tb = e.target.closest('[data-k12tab]'); if (tb) { const k = tb.dataset.k12tab; K12.view = k === 'bang' ? '' : '#' + k; if (k === 'nhan') { const N = k12N(); if (!N.dot) N.dot = '*'; } renderK12(); $('#k12Body').scrollTop = 0; return; }
   if (act === 'back') { K12.view = ''; renderK12(); return; }
   if (act === 'xls') { k12Xls(K12.lop).catch(err => toast(err.message)); return; }
   if (act === 'sumx' || act === 'sumxall') { k12XlsSum(act === 'sumxall' ? '*' : K12.lop).catch(err => toast(err.message || 'Không tạo được file')); return; }
@@ -10373,7 +10400,7 @@ $('#k12Body').addEventListener('click', async e => {
     toast(`Đã xóa đợt “${d.ten}”`, { label: 'Hoàn tác', fn: async () => { K12.list.push(d); await k12Save(d); renderK12(); renderTiles(); } });
     return;
   }
-  const l = e.target.closest('[data-k12lop]'); if (l) { K12.lop = l.dataset.k12lop; if (K12.view === '#nhan') k12N().dot = '*'; else if (K12.view !== '#cach') K12.view = ''; renderK12(); return; }
+  const l = e.target.closest('[data-k12lop]'); if (l) { K12.lop = l.dataset.k12lop; if (K12.view === '#nhan') k12N().dot = '*'; else if (!['#care', '#cach', '#xuat'].includes(K12.view)) K12.view = ''; renderK12(); return; }
   const dl = e.target.closest('[data-k12dlop]'); if (dl) { K12.lop = dl.dataset.k12dlop; renderK12(); return; }
   const th = e.target.closest('[data-k12d]'); if (th) { K12.view = th.dataset.k12d; renderK12(); $('#k12Body').scrollTop = 0; return; }
 });
@@ -10542,16 +10569,11 @@ function k12CareMsg(c) {
   L.push('', mailSign());
   return { subject: `Nhắc học tập K12Online – lớp ${c.lop}`, body: L.join('\n') };
 }
-function renderCare() {
-  const box = $('#care'); if (!box) return;
-  if (!K12.ready || !K12.list.length) { box.hidden = true; return; }
-  const C = k12Care().filter(c => !k12CareHid(c));
-  box.hidden = !C.length; if (!C.length) return;
-  $('#careSum').textContent = String(C.length);
-  $('#careList').innerHTML = C.slice(0, 4).map(c => `<li class="todo-it" data-st="${c.why[0].c === 'miss' || c.why[0].c === 'low' ? 'care' : 'warn'}">
-    <button class="todo-main" type="button" data-carehs="${esc(c.lop)}|${c.i}"><span class="todo-t"><span class="todo-lop">${esc(c.lop)}</span><b>${esc(c.r.ten)}</b></span><span class="todo-m">${c.why.map(w => esc(w.t)).join(' · ')}</span></button>
-    <span class="care-a"><button class="btn todo-go" type="button" data-caremsg="${esc(c.key)}">Nhắn</button><button class="btn care-ok" type="button" data-careok="${esc(c.key)}" aria-label="Đã nhắc ${esc(c.r.ten)}, ẩn khỏi danh sách">✓</button></span></li>`).join('')
-    + (C.length > 4 ? `<li class="todo-sep care-more"><button type="button" class="btn link" id="careMore">Xem thêm ${C.length - 4} em</button></li>` : '');
+function renderCare() {   // chỉ cập nhật dòng nhỏ trên ô K12Online; danh sách chi tiết nằm trong mục K12Online
+  const t = $('#tK12S'); if (!t || !K12.ready) return;
+  if (!K12.list.length) { t.textContent = 'Điểm các đợt làm bài theo lớp'; return; }
+  const n = k12Care().filter(c => !k12CareHid(c)).length;
+  t.textContent = `${K12.list.length} đợt · ${k12Lops().length} lớp${n ? ` · ${n} em cần quan tâm` : ''}`;
 }
 async function k12CareCopy(key) {
   const c = k12Care().find(x => x.key === key); if (!c) return;
@@ -10562,35 +10584,29 @@ function k12CareOk(key, on = true) {
   const M = (cfg.k12care ||= {}); if (on) M[key] = c.sig; else delete M[key]; saveCfg(); renderCare(); if (openPaneId === 'k12') renderK12();
   if (on) toast(`Đã ẩn ${c.r.ten}. Em sẽ hiện lại khi có đợt mới mà vẫn cần nhắc.`, { label: 'Hoàn tác', fn: () => k12CareOk(key, false) });
 }
-async function k12GoHs(lop, i) { K12.lop = lop; K12.view = '#hs:' + i; if (openPaneId !== 'k12') openPane('k12'); else { if (!K12.ready) await k12Load(); renderK12(); } $('#k12Body').scrollTop = 0; }
-$('#care').addEventListener('click', e => {
-  const h = e.target.closest('[data-carehs]'); if (h) { const [l, i] = h.dataset.carehs.split('|'); k12GoHs(l, +i); return; }
-  const m = e.target.closest('[data-caremsg]'); if (m) { k12CareCopy(m.dataset.caremsg); return; }
-  const o = e.target.closest('[data-careok]'); if (o) { k12CareOk(o.dataset.careok); return; }
-  if (e.target.closest('#careAll,#careMore')) { K12.view = '#care'; K12.careLop = '*'; openPane('k12'); }
-});
+async function k12GoHs(lop, i) { K12.lop = lop; K12.view = '#hs:' + i; renderK12(); $('#k12Body').scrollTop = 0; }
 function k12CareHtml() {
-  const CC = k12CC(), all = k12Care(), show = K12.careHid ? all : all.filter(c => !k12CareHid(c)), lops = [...new Set(all.map(c => c.lop))];
-  const fl = K12.careLop && K12.careLop !== '*' ? show.filter(c => c.lop === K12.careLop) : show, direct = gasOK();
-  const nHid = all.filter(k12CareHid).length;
+  const CC = k12CC(), all = k12Care().filter(c => c.lop === K12.lop), show = K12.careHid ? all : all.filter(c => !k12CareHid(c));
+  const fl = show, direct = gasOK(), nHid = all.filter(k12CareHid).length, nOn = ['miss', 'down', 'low', 'vp'].filter(k => CC[k]).length;
+  if (!(cfg.classes[K12.lop] || []).length) return `<p class="hint k12-warn">Lớp ${esc(K12.lop)} chưa có danh sách học sinh trong app. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b> để máy biết em nào bỏ bài.</p>`;
   return `<div class="k12-nhan">
-    <button class="btn link" type="button" data-k12="back">← Bảng điểm các lớp</button>
-    <h4 class="k12-nt">Em cần quan tâm</h4>
+    <h4 class="k12-nt">Em cần quan tâm · lớp ${esc(K12.lop)}</h4>
+    <details class="k12-cond"><summary>Điều kiện lọc · đang bật ${nOn}/4</summary>
     <div class="k12-fl" role="group" aria-label="Điều kiện">
       <label class="pchip"><input type="checkbox" data-cc="miss" ${CC.miss ? 'checked' : ''}> Chưa làm 2 bài gần nhất</label>
       <label class="pchip"><input type="checkbox" data-cc="down" ${CC.down ? 'checked' : ''}> Điểm giảm 2 đợt liền</label>
       <label class="pchip"><input type="checkbox" data-cc="low" ${CC.low ? 'checked' : ''}> Điểm TB dưới <input type="number" data-ccn="lowTh" min="0" max="10" step="0.5" value="${esc(CC.lowTh)}" inputmode="decimal" aria-label="Ngưỡng điểm TB"></label>
       <label class="pchip"><input type="checkbox" data-cc="vp" ${CC.vp ? 'checked' : ''}> Vi phạm từ <input type="number" data-ccn="vpTh" min="1" max="50" step="1" value="${esc(CC.vpTh)}" inputmode="numeric" aria-label="Số lượt vi phạm"> lượt ở bài gần nhất</label>
     </div>
-    <p class="hint">Điểm giảm: 3 bài gần nhất giảm liên tiếp, tổng giảm từ 1,5 điểm. Vi phạm: đủ số lượt ở bài gần nhất, hoặc gấp đôi số đó cộng dồn các bài. Bấm ✓ khi đã nhắc: em sẽ hiện lại nếu đợt mới vẫn còn vấn đề.</p>
-    ${lops.length > 1 ? `<div class="k12-lops sm">${[['*', 'Tất cả lớp']].concat(lops.map(l => [l, l])).map(([k, t]) => `<button type="button" data-carelop="${esc(k)}" aria-selected="${(K12.careLop || '*') === k}">${esc(t)}<i>${k === '*' ? show.length : show.filter(c => c.lop === k).length}</i></button>`).join('')}</div>` : ''}
+    <p class="hint">Điểm giảm: 3 bài gần nhất giảm liên tiếp, tổng giảm từ 1,5 điểm. Vi phạm: đủ số lượt ở bài gần nhất, hoặc gấp đôi số đó cộng dồn các bài.</p></details>
+    <p class="hint">Bấm <b>✓ Đã nhắc</b> khi đã nhắn: em ẩn đi, có đợt mới mà vẫn còn vấn đề thì hiện lại.</p>
     ${nHid ? `<label class="check"><input type="checkbox" data-carehid ${K12.careHid ? 'checked' : ''}> Hiện cả ${nHid} em đã nhắc</label>` : ''}
     ${fl.length ? `<div class="k12-nl">${fl.map(c => { const m = k12CareMsg(c), em = c.st.email, hid = k12CareHid(c);
-      return `<article class="k12-nr${hid ? ' off' : ''}"><div class="k12-nh"><span><b><span class="todo-lop">${esc(c.lop)}</span> ${esc(c.r.ten)}</b><small>${em ? esc(em) : '<span class="bad-t">chưa có email</span>'} · đã làm ${c.r.did}/${c.r.n} bài${c.r.tb != null ? ' · TB ' + fmt(c.r.tb) : ''}</small></span></div>
+      return `<article class="k12-nr${hid ? ' off' : ''}"><div class="k12-nh"><span><b>${esc(c.r.ten)}</b><small>${em ? esc(em) : '<span class="bad-t">chưa có email</span>'} · đã làm ${c.r.did}/${c.r.n} bài${c.r.tb != null ? ' · TB ' + fmt(c.r.tb) : ''}</small></span></div>
         <div class="k12-bs">${c.why.map(w => `<span class="k12-b ${w.c === 'miss' ? 'miss' : w.c === 'vp' ? 'vp' : 'low'}">${esc(w.t)}</span>`).join('')}</div>
         <details class="mbox"><summary>Xem tin nhắn</summary><pre class="k12-pre">${esc(m.body)}</pre></details>
-        <div class="btnrow"><button class="btn" type="button" data-carehs="${esc(c.lop)}|${c.i}">Phiếu theo dõi</button><button class="btn" type="button" data-caremsg="${esc(c.key)}">Chép tin nhắn</button>${em ? (direct ? `<button class="btn primary-soft" type="button" data-caresend="${esc(c.key)}">Gửi email</button>` : `<a class="btn primary-soft" target="_blank" rel="noopener" href="${esc(gmailUrl(em, m.subject, m.body))}">Mở Gmail</a>`) : ''}${hid ? `<button class="btn" type="button" data-careun="${esc(c.key)}">Hiện lại</button>` : `<button class="btn" type="button" data-careok="${esc(c.key)}">✓ Đã nhắc</button>`}</div></article>`; }).join('')}</div>`
-      : `<div class="empty">${all.length ? 'Các em đều đã được nhắc.' : 'Hiện không có em nào cần quan tâm. Máy cần danh sách lớp và ít nhất 2 đợt để thấy em bỏ bài, 3 đợt để thấy điểm giảm.'}</div>`}
+        <div class="btnrow"><button class="btn" type="button" data-carehs="${esc(c.lop)}|${c.i}">Xem phiếu</button><button class="btn" type="button" data-caremsg="${esc(c.key)}">Chép tin nhắn</button>${em ? (direct ? `<button class="btn primary-soft" type="button" data-caresend="${esc(c.key)}">Gửi email</button>` : `<a class="btn primary-soft" target="_blank" rel="noopener" href="${esc(gmailUrl(em, m.subject, m.body))}">Mở Gmail</a>`) : ''}${hid ? `<button class="btn" type="button" data-careun="${esc(c.key)}">Hiện lại</button>` : `<button class="btn" type="button" data-careok="${esc(c.key)}">✓ Đã nhắc</button>`}</div></article>`; }).join('')}</div>`
+      : `<div class="empty">${all.length ? 'Các em đều đã được nhắc.' : `Lớp ${esc(K12.lop)} hiện không có em nào cần quan tâm. Máy cần ít nhất 2 đợt để thấy em bỏ bài, 3 đợt để thấy điểm giảm.`}</div>`}
   </div>`;
 }
 // biểu đồ điểm qua các đợt (SVG trong app)
@@ -10718,7 +10734,6 @@ function k12CachHtml(lop) {
     return `<tr><td class="k12-n"><button type="button" class="k12-hsb" data-k12d="${esc(d.k)}">${esc(d.ten)}</button><small>${d.han ? 'hạn ' + esc(d.han.replace('T', ' ')) : 'chưa đặt hạn nộp'}${p.med ? ' · lớp làm TB ' + fmt(p.med) + ' phút' : ''}</small></td>${keys.map(k => `<td>${k === 'vp' ? [...p.F.values()].reduce((a, f) => a + (f.vp || 0), 0) || '' : (d.han || !['tre', 'sat'].includes(k) ? cnt(k) || '' : '–')}</td>`).join('')}</tr>`; }).join('');
   const stu = C.stu.filter(s => !s.r.out && s.tot).sort((a, b) => b.tot - a.tot || b.c.vp - a.c.vp);
   return `<div class="k12-det">
-    <button class="btn link" type="button" data-k12="back">← Bảng điểm lớp ${esc(lop)}</button>
     <h4 class="k12-nt">Phân tích cách làm bài · lớp ${esc(lop)}</h4>
     <p class="hint">Máy chỉ đánh dấu để thầy để ý, không kết luận gì về em. Làm nhanh bất thường: dưới 35% thời gian làm bài trung bình của lớp mà vẫn được từ 8 điểm. Muốn biết em nộp trễ hay sát hạn, thầy đặt hạn nộp trong trang chi tiết của từng đợt.</p>
     <section class="card"><h4>Giờ nộp bài trong ngày</h4><div class="k12-hours" aria-label="Số bài nộp theo giờ">${C.hours.map((n, h) => `<div class="${h >= 23 || h < 5 ? 'late' : ''}"><i style="height:${Math.round(n / hm * 100)}%" title="${n} bài nộp lúc ${h} giờ"></i><small>${h % 3 === 0 ? h : ''}</small></div>`).join('')}</div>
@@ -10742,7 +10757,7 @@ async function k12MoreClick(e, a) {
     try { await gasCall('sendMail', { to: c.st.email, subject: m.subject, body: m.body, name: mailSign() }); toast(`Đã gửi cho ${c.r.ten}`); k12CareOk(c.key); } catch (er) { toast(er.message || 'Không gửi được'); renderK12(); }
     return true;
   }
-  if (act === 'care') { K12.view = '#care'; K12.careLop = a.dataset.lop || '*'; renderK12(); $('#k12Body').scrollTop = 0; return true; }
+  if (act === 'care') { K12.view = '#care'; renderK12(); $('#k12Body').scrollTop = 0; return true; }
   if (act === 'cach') { K12.view = '#cach'; renderK12(); $('#k12Body').scrollTop = 0; return true; }
   if (act === 'pdfall' || act === 'pdfzip') { const R = cfg.classes[lop] || []; a.disabled = true; try { await k12HsPdf(lop, R.map((_, i) => i), act === 'pdfzip' ? 'zip' : 'pdf'); } catch (er) { toast(er.message || 'Không tạo được PDF'); } a.disabled = false; return true; }
   if (act === 'hspdf') { a.disabled = true; try { await k12HsPdf(lop, [+a.dataset.i], 'pdf'); } catch (er) { toast(er.message || 'Không tạo được PDF'); } a.disabled = false; return true; }
@@ -10800,7 +10815,7 @@ function k12GroupMsg(lop, F) {
 }
 function k12NhanHtml(lop) {
   const N = k12N(), F = k12Filter(lop), direct = gasOK(), R = F.R;
-  if (!R.length) return `<button class="btn link" type="button" data-k12="nback">← Quay lại</button><p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh trong app nên chưa lọc được em chưa làm. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b>.</p>`;
+  if (!R.length) return `<p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh trong app nên chưa lọc được em chưa làm. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b>.</p>`;
   const sent = cfg.k12sent || {}, sk = p => `${N.dot}|${p.key}`;
   const sel = p => N.sel[p.key] !== false;
   const withMail = F.out.filter(p => p.r.email && sel(p)), chosen = F.out.filter(sel);
@@ -10812,8 +10827,7 @@ function k12NhanHtml(lop) {
       <div class="btnrow"><button class="btn" type="button" data-k12copy="${esc(p.key)}">Chép tin nhắn</button>${p.r.email ? (direct ? `<button class="btn primary-soft" type="button" data-k12send="${esc(p.key)}">Gửi email</button>` : `<a class="btn primary-soft" target="_blank" rel="noopener" data-k12gm="${esc(p.key)}" href="${esc(gmailUrl(p.r.email, m.subject, m.body))}">Mở Gmail</a>`) : ''}</div></article>`; };
   const nMiss = F.out.filter(p => p.it.some(x => x.t === 'miss')).length, nLow = F.out.filter(p => p.it.some(x => x.t === 'low')).length;
   return `<div class="k12-nhan">
-    <button class="btn link" type="button" data-k12="nback">← Quay lại bảng điểm lớp ${esc(lop)}</button>
-    <h4 class="k12-nt">Lọc học sinh để nhắn tin · lớp ${esc(lop)}</h4>
+    <h4 class="k12-nt">Nhắn em chưa làm, điểm kém · lớp ${esc(lop)}</h4>
     <label class="field"><span>Bài (đợt)</span><select id="k12NDot"><option value="*"${N.dot === '*' ? ' selected' : ''}>Tất cả ${F.all.length} đợt của lớp</option>${F.all.map(d => `<option value="${esc(d.k)}"${N.dot === d.k ? ' selected' : ''}>${esc(k12Dotname(d))}</option>`).join('')}</select></label>
     <div class="k12-fl" role="group" aria-label="Điều kiện lọc">
       <label class="pchip"><input type="checkbox" data-k12f="miss" ${N.f.miss ? 'checked' : ''}> Chưa làm</label>
