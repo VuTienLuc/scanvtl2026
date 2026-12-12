@@ -1085,7 +1085,16 @@ html:not(.tips) .sec-h small{display:none}
 @media (prefers-reduced-motion:no-preference){.kb{transition:background .12s,border-color .12s}}
 
 .stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
-.stepper input{text-align:center;min-width:0}
+.stepper input{text-align:center;min-width:0;width:100%;padding-left:2px;padding-right:2px;font:700 18px var(--f-mono)}
+/* số câu từng phần trên điện thoại: mỗi phần một hàng, tên bên trái, nút −/+ bên phải — ô số đủ rộng, không tràn màn hình */
+@media (max-width:700px){
+  .fmt-st{grid-template-columns:1fr;gap:6px}
+  .fmt-st>.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0}
+  .fmt-st>.field>span{margin:0;font-size:15px}
+  .fmt-st .stepper{grid-template-columns:48px 64px 48px;gap:6px}
+  .fmt-st .st-b{min-height:46px}
+  .fmt-st .stepper input{min-height:46px}
+}
 .st-b{min-height:44px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 20px var(--f-ui);touch-action:manipulation}
 /* Kiểm tra nhanh */
 .qc-new{display:grid;gap:12px;padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
@@ -8911,13 +8920,14 @@ document.addEventListener('keydown', e => {
 /* — số câu: nút − + cho dễ chạm — */
 ['n1', 'n2', 'n3'].forEach(id => {
   const inp = $('#' + id); if (!inp || inp.closest('.stepper')) return;
+  inp.closest('.fmt')?.classList.add('fmt-st');
   const w = document.createElement('div'); w.className = 'stepper'; inp.replaceWith(w);
   const mk = (d, lab) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-b'; b.textContent = lab; b.setAttribute('aria-label', (d > 0 ? 'Tăng ' : 'Giảm ') + id); b.addEventListener('click', () => { const mx = +inp.max || 99, v = Math.max(0, Math.min(mx, (+inp.value || 0) + d)); if (v === +inp.value) return; inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); }); return b; };
   w.append(mk(-1, '−'), inp, mk(1, '+'));
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0614';
+var APP_VER = '2026.12.13-0617';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
