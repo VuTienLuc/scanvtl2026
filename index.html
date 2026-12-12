@@ -774,6 +774,46 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .mau-all{margin-top:14px;align-items:center}
 .mau-note{margin-top:12px}
 @media (max-width:380px){.mau-th{width:72px}.mau-th canvas{max-width:72px}.mau-ico{width:72px;height:72px}}
+/* — Chấm nhanh — */
+#baiBar{display:none!important}
+.quick{display:grid;gap:10px;margin-bottom:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+.qk-h{display:flex;align-items:center;gap:8px;min-width:0}
+.qk-h h2{margin:0;font:700 17px/1.2 var(--f-display);white-space:nowrap}
+.qk-bai{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;min-height:38px;padding:0 6px;border:0;background:none;color:var(--accent);font:600 13.5px/1.2 var(--f-body);cursor:pointer}
+.qk-bai span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qk-new{min-height:38px;padding:0 10px;font-size:13.5px;white-space:nowrap}
+.qk-steps{list-style:none;margin:0;padding:0;display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.qk-s+.qk-s{border-top:1px solid var(--line)}
+.qk-row{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;padding:8px 10px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.qk-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.qk-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--f-mono);background:var(--sunken);color:var(--muted)}
+.qk-s.ok .qk-n{background:var(--ok);color:#fff}
+.qk-s.on .qk-n{background:var(--accent);color:#fff}
+.qk-t{min-width:0;display:grid;gap:1px}.qk-t b{font-size:15px}
+.qk-t small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qk-t .w{color:var(--warn);font-weight:600}
+.qk-go{color:var(--muted);display:grid;place-items:center}.qk-go svg{transition:transform .15s}
+.qk-s.on .qk-go svg{transform:rotate(180deg)}
+.qk-s.on{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.qk-body{display:grid;gap:10px;padding:2px 12px 12px}
+.qk-body .rdr{margin:0}
+.qk-f select{min-height:42px}
+.qk-keys{display:flex;flex-wrap:wrap;gap:6px}
+.qk-key{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--sunken)}
+.qk-key.ok{color:var(--ok);background:var(--ok-soft)}.qk-key.no{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
+.qk-lops{display:flex;flex-wrap:wrap;gap:6px}
+.qk-lops .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.qk-lops .pchip i{font:600 11px/1 var(--f-mono);font-style:normal;color:var(--muted)}
+.qk-lops .pchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.qk-lops .pchip[aria-pressed=true] i{color:inherit;opacity:.75}
+.qk-newlop{display:flex;gap:8px}
+.qk-newlop input{flex:1;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r);font:500 15px var(--f-body);background:var(--surface);color:var(--ink)}
+.qk-btns{margin-top:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.qk-btns .btn{white-space:nowrap;min-height:52px;padding:0 10px;gap:6px}
+.quick.ready .qk-btns .btn{min-height:58px}.quick.ready .qk-btns .cam-btn{font-size:16px}
+.qk-prog{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;padding:6px 2px 0;border-top:1px dashed var(--line)}
+.qk-prog b{font:700 15px var(--f-mono)}.qk-prog .w{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:reduce){.qk-go svg{transition:none}}
 /* — Bài cần chấm (màn hình đầu) — */
 .todo{margin-bottom:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
 .todo-h{display:flex;align-items:center;gap:8px;padding:10px 8px 8px 14px}
@@ -1177,15 +1217,12 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 </header>
 
 <main class="wrap">
-  <button class="baibar" type="button" id="baiBar" data-pane="bai"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bb-txt"><small>Bài đang chấm</small><b id="baiBarT">Chưa tạo bài</b><span id="baiBarS">Tạo bài: tên, lớp, ngày và đáp án riêng</span></span><span class="bb-act" id="baiBarA">Tạo bài</span></button>
-  <section class="todo" id="todo" aria-labelledby="todoH" hidden>
-    <div class="todo-h"><h2 id="todoH">Bài cần chấm</h2><span id="todoSum"></span><span class="sp"></span><button class="btn" type="button" id="todoNew" aria-label="Tạo bài mới">+ Bài mới</button><button class="btn" type="button" data-pane="bai">Tất cả</button></div>
-    <div class="todo-lops" id="todoLops" aria-label="Lọc theo lớp" hidden></div>
-    <ol class="todo-list" id="todoList"></ol>
-    <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
-  </section>
-  <section class="hero" aria-label="Thêm phiếu">
-    <div class="rdr-h" id="rdrH">Loại phiếu chấm</div>
+  <section class="quick" id="quick" aria-labelledby="qkH">
+    <div class="qk-h"><h2 id="qkH">Chấm nhanh</h2><button class="qk-bai" type="button" data-pane="bai" id="qkBai"><span id="qkBaiT">Chưa có bài</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="btn qk-new" type="button" id="qkNew">+ Bài mới</button></div>
+    <ol class="qk-steps">
+      <li class="qk-s" id="qk1"><button class="qk-row" type="button" data-qk="1" aria-expanded="false" aria-controls="qk1B"><span class="qk-n">1</span><span class="qk-t"><b>Loại phiếu</b><small id="qk1S"></small></span><span class="qk-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="qk-body" id="qk1B" hidden>
+          <div class="rdr-h" id="rdrH" hidden>Loại phiếu chấm</div>
     <div class="rdr" role="radiogroup" aria-labelledby="rdrH" id="readerSeg">
       <button type="button" role="radio" data-reader="omr" aria-checked="false"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="1" width="28" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="24" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="16" width="3" height="3" fill="currentColor"/><rect x="24" y="16" width="3" height="3" fill="currentColor"/><circle cx="13" cy="9" r="1.6" fill="currentColor"/><circle cx="17" cy="9" r="1.6" fill="none" stroke="currentColor"/><circle cx="21" cy="9" r="1.6" fill="none" stroke="currentColor"/><circle cx="13" cy="14" r="1.6" fill="none" stroke="currentColor"/><circle cx="17" cy="14" r="1.6" fill="currentColor"/><circle cx="21" cy="14" r="1.6" fill="none" stroke="currentColor"/></svg><b>Phiếu ngang</b><small>Máy chấm</small></button>
       <button type="button" role="radio" data-reader="omrd" aria-checked="false"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><rect x="1" y="1" width="20" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="16" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="24" width="3" height="3" fill="currentColor"/><rect x="16" y="24" width="3" height="3" fill="currentColor"/><circle cx="8" cy="11" r="1.6" fill="currentColor"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor"/><circle cx="8" cy="16" r="1.6" fill="none" stroke="currentColor"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></svg><b>Phiếu dọc</b><small>Máy chấm</small></button>
@@ -1195,14 +1232,28 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
       <button type="button" role="radio" data-reader="ai" aria-checked="true"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><rect x="1" y="1" width="20" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="3" height="3" fill="currentColor"/><rect x="16" y="3" width="3" height="3" fill="currentColor"/><rect x="3" y="24" width="3" height="3" fill="currentColor"/><rect x="16" y="24" width="3" height="3" fill="currentColor"/><path d="M5 10h12M5 14h12M5 19h4M11 19h6" stroke="currentColor" stroke-width="1.4"/></svg><b>Phiếu AI</b><small>Đọc cả chữ viết tay</small></button>
       <button type="button" role="radio" data-reader="auto" aria-checked="false"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="1" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="20" y="1" width="13" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 23h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m23 20.5 3 2.5-3 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>Tự nhận</b><small>Máy trước, AI sau</small></button>
     </div>
-    <div class="hero-btns">
+    <p class="hint tip" id="camHint"></p>
+    <div class="omr-bar" id="omrBar"><p class="hint tip" id="omrHint"></p><button class="btn link" type="button" id="omrPrint">In phiếu ngang (PDF)</button><button class="btn link" type="button" id="omrdPrint">In phiếu dọc (A4 cắt đôi)</button><button class="btn link" type="button" id="omr50Print">In phiếu 50 câu (A4 cắt đôi)</button><button class="btn link" type="button" id="omrtlPrint">In phiếu A4 TN + tự luận (2 mặt)</button><button class="btn link" type="button" id="aiPrint">In phiếu AI (PDF)</button></div>
+        </div></li>
+      <li class="qk-s" id="qk2"><button class="qk-row" type="button" data-qk="2" aria-expanded="false" aria-controls="qk2B"><span class="qk-n">2</span><span class="qk-t"><b>Đáp án</b><small id="qk2S"></small></span><span class="qk-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="qk-body" id="qk2B" hidden></div></li>
+      <li class="qk-s" id="qk3"><button class="qk-row" type="button" data-qk="3" aria-expanded="false" aria-controls="qk3B"><span class="qk-n">3</span><span class="qk-t"><b>Lớp</b><small id="qk3S"></small></span><span class="qk-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="qk-body" id="qk3B" hidden></div></li>
+    </ol>
+    <div class="hero-btns qk-btns">
       <button class="btn primary cam-btn" id="camBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Quét bằng camera</button>
       <label class="btn up-btn" id="drop" for="fileIn" role="button" tabindex="0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>Tải PDF / ảnh</label>
     </div>
     <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileIn" accept="application/pdf,image/*" multiple hidden>
-    <p class="hint tip" id="camHint"></p>
-    <div class="omr-bar" id="omrBar"><p class="hint tip" id="omrHint"></p><button class="btn link" type="button" id="omrPrint">In phiếu ngang (PDF)</button><button class="btn link" type="button" id="omrdPrint">In phiếu dọc (A4 cắt đôi)</button><button class="btn link" type="button" id="omr50Print">In phiếu 50 câu (A4 cắt đôi)</button><button class="btn link" type="button" id="omrtlPrint">In phiếu A4 TN + tự luận (2 mặt)</button><button class="btn link" type="button" id="aiPrint">In phiếu AI (PDF)</button></div>
+    <div class="qk-prog" id="qkProg" hidden></div>
+  </section>
+  <button class="baibar" type="button" id="baiBar" data-pane="bai"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bb-txt"><small>Bài đang chấm</small><b id="baiBarT">Chưa tạo bài</b><span id="baiBarS">Tạo bài: tên, lớp, ngày và đáp án riêng</span></span><span class="bb-act" id="baiBarA">Tạo bài</span></button>
+  <section class="todo" id="todo" aria-labelledby="todoH" hidden>
+    <div class="todo-h"><h2 id="todoH">Bài cần chấm</h2><span id="todoSum"></span><span class="sp"></span><button class="btn" type="button" id="todoNew" aria-label="Tạo bài mới">+ Bài mới</button><button class="btn" type="button" data-pane="bai">Tất cả</button></div>
+    <div class="todo-lops" id="todoLops" aria-label="Lọc theo lớp" hidden></div>
+    <ol class="todo-list" id="todoList"></ol>
+    <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
   </section>
 
   <button class="rescard" type="button" id="resCard" data-pane="res"></button>
@@ -6075,7 +6126,7 @@ function closePane() {
   paneOpener?.focus?.({ preventScroll: true }); paneOpener = null;
 }
 function renderTiles() {
-  renderBaiBar(); renderTodo(); try { renderCare(); } catch (e) {}
+  renderBaiBar(); renderTodo(); try { renderQuick(); } catch (e) {} try { renderCare(); } catch (e) {}
   const set = (id, text, state) => { const t = $('#t' + id); if (!t) return; $('#t' + id + 'S').textContent = text; t.dataset.state = state || ''; };
   const sample = cfg.keys.some(k => k.sample), full = cfg.keys.every(keyComplete);
   const parts = [cfg.n1 && cfg.n1, cfg.n2 && cfg.n2, cfg.n3 && cfg.n3].filter(Boolean).join(' + ');
@@ -6261,7 +6312,7 @@ $('#demoBtn').addEventListener('click', addDemo);
 $('#camBtn').addEventListener('click', openScanner);
 $('#readerSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-reader]'); if (!b || cfg.reader === b.dataset.reader) return;
-  cfg.reader = b.dataset.reader; saveCfg(); renderEngine(); renderFmt(); renderAll();
+  cfg.reader = b.dataset.reader; saveCfg(); try { qkOpen = null; } catch (e) {} renderEngine(); renderFmt(); renderAll();
   toast({ omr: 'Đã chọn phiếu ngang: máy chấm, quét là có điểm', omrd: 'Đã chọn phiếu dọc: máy chấm, quét là có điểm', omr50: 'Đã chọn phiếu 50 câu: máy chấm, chỉ trắc nghiệm ABCD', omrbgd: 'Đã chọn phiếu mẫu Bộ 40 · 8 · 6: máy chấm, quét là có điểm', omrtl: 'Đã chọn phiếu A4: máy chấm trắc nghiệm, thầy nhập điểm tự luận', auto: 'Tự nhận: máy đọc phiếu ngang, phiếu dọc, phiếu 50 câu và phiếu A4, mẫu khác chuyển AI', ai: 'Đã chọn phiếu AI: AI đọc phiếu' }[cfg.reader]);
   if (cfg.reader === 'omrtl' && (cfg.n2 || cfg.n3 || !cfg.tl || cfg.n1 > 50)) {
     const n1 = Math.min(50, Math.max(cfg.n1 || 12, 1)), tl = cfg.tl || 7, t1 = Math.max(0, 10 - tl);
@@ -8827,7 +8878,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0540';
+var APP_VER = '2026.12.13-0557';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -10889,6 +10940,94 @@ function k12NhanChange(t) {
   if (t.dataset.k12tpl) { renderK12(); }
 }
 function k12NhanInput(t) { if (t.dataset?.k12tpl) { k12N()[t.dataset.k12tpl] = t.value; saveCfg(); } }
+/* ---------- Chấm nhanh: 1 loại phiếu → 2 đáp án → 3 lớp → quét ----------
+   Mọi thứ đã có trong app, gom về một chỗ trên đầu màn hình. Bước chưa xong tự mở ra; xong cả ba thì chỉ còn nút quét. */
+const RDR_NAME = { omr: 'Phiếu ngang 20·6·6', omrd: 'Phiếu dọc A5 20·6·6', omr50: 'Phiếu A5 50 câu', omrtl: 'Phiếu A4 trắc nghiệm + tự luận', omrbgd: 'Phiếu mẫu Bộ 40·8·6', ai: 'Phiếu AI (đọc chữ viết tay)', auto: 'Tự nhận loại phiếu' };
+let qkOpen = null, qkLast = -1;   // bước đang mở; null = tự chọn bước chưa xong
+const qkKeyOk = () => (cfg.n1 + cfg.n2 + cfg.n3) > 0 && cfg.keys.length > 0 && cfg.keys.every(k => !k.sample && keyComplete(k));
+function qkState() {
+  const s1 = omrOnly() || engineReady(), s2 = qkKeyOk(), s3 = !!lopName();
+  return { s1, s2, s3, first: !s1 ? 1 : !s2 ? 2 : !s3 ? 3 : 0 };
+}
+function renderQuick() {
+  const box = $('#quick'); if (!box) return;
+  const st = qkState(); if (st.first !== qkLast) { qkOpen = null; qkLast = st.first; }   // xong một bước: tự sang bước kế
+  const open = qkOpen == null ? st.first : qkOpen, b = baiCur();
+  $('#qkBaiT').textContent = b ? `${b.ten}${b.lop ? ' · ' + b.lop : ''}` : 'Chưa có bài';
+  // bước 1
+  const aiNeed = !omrOnly();
+  $('#qk1S').innerHTML = `${esc(RDR_NAME[cfg.reader] || cfg.reader)} · ${omrOnly() ? 'máy chấm, không cần mạng' : engineReady() ? 'AI đọc phiếu' : '<span class="w">chưa có AI, mở Cài đặt nhập key</span>'}`;
+  // bước 2
+  const nKey = cfg.keys.length, miss = cfg.keys.filter(k => !keyComplete(k)).length, sample = cfg.keys.some(k => k.sample);
+  $('#qk2S').innerHTML = (cfg.n1 + cfg.n2 + cfg.n3) ? `${esc(structName())} · ${nKey} mã đề${sample ? ' · <span class="w">đang là đáp án ví dụ</span>' : miss ? ` · <span class="w">${miss} mã còn thiếu</span>` : ''}` : '<span class="w">chưa chọn cấu trúc đề</span>';
+  // bước 3
+  const lop = lopName(), R = cfg.classes[lop] || [];
+  $('#qk3S').innerHTML = lop ? `Lớp ${esc(lop)} · ${R.length ? R.length + ' em trong danh sách' : '<span class="w">chưa có danh sách, máy lấy tên trên phiếu</span>'}` : '<span class="w">chưa chọn lớp</span>';
+  [1, 2, 3].forEach(n => {
+    const li = $('#qk' + n), ok = st['s' + n], on = open === n;
+    li.classList.toggle('ok', ok); li.classList.toggle('on', on);
+    li.querySelector('.qk-n').textContent = ok ? '✓' : String(n);
+    li.querySelector('.qk-row').setAttribute('aria-expanded', String(on));
+    $('#qk' + n + 'B').hidden = !on;
+  });
+  if (open === 2) $('#qk2B').innerHTML = qkKeyHtml();
+  if (open === 3) $('#qk3B').innerHTML = qkLopHtml();
+  // tiến độ
+  const G = graded(), nW = sheets.filter(x => x.status === 'wait' || x.status === 'busy').length, nE = sheets.filter(x => x.status === 'error').length;
+  const pr = $('#qkProg'), got = new Set(G.map(({ s }) => s.match && s.match.how !== 'none' && s.match.stt ? s.match.stt : null).filter(Boolean)).size;
+  pr.hidden = !sheets.length;
+  if (sheets.length) pr.innerHTML = `<span><b>${G.length}</b> phiếu đã chấm${R.length ? ` · <b>${Math.min(got || G.length, R.length)}</b>/${R.length} em` : ''}${nW ? ` · ${nW} đang chờ` : ''}${nE ? ` · <span class="w">${nE} lỗi</span>` : ''}</span><button class="btn link" type="button" data-pane="res">Xem kết quả</button>`;
+  box.classList.toggle('ready', !st.first);
+}
+function qkKeyHtml() {
+  const mine = Array.isArray(cfg.presets) ? cfg.presets : [], all = [...BUILTIN_PRESETS, ...mine];
+  const cur = all.findIndex(presetMatch);
+  const keys = cfg.keys.map(k => { const ok = keyComplete(k) && !k.sample, need = (cfg.n1 - Math.min(cfg.n1, n1Of(k))) + (cfg.n2 - Math.min(cfg.n2, n2Of(k))) + (cfg.n3 - Math.min(cfg.n3, n3Of(k)));
+    return `<span class="qk-key ${ok ? 'ok' : 'no'}">Mã ${esc(k.code || '?')}${k.sample ? ' · ví dụ' : ok ? ' · đủ' : ` · thiếu ${need}`}</span>`; }).join('');
+  return `<label class="field qk-f"><span>Cấu trúc đề</span><select id="qkFmt">${cur < 0 ? `<option value="" selected>${esc(structName())} (đang dùng)</option>` : ''}${all.map((p, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <div class="qk-keys">${keys}</div>
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-qkact="key">Nhập, sửa đáp án</button><button class="btn" type="button" data-qkact="imp">Dán hoặc nhập từ Excel</button></div>
+    <p class="hint">Mỗi mã đề một dòng đáp án. Điểm từng phần, thêm mã đề, chấm theo câu: mở “Nhập, sửa đáp án”.</p>`;
+}
+function qkLopHtml() {
+  const names = Object.keys(cfg.classes || {}).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })), cur = lopName();
+  const extra = cur && !names.includes(cur) ? [cur] : [];
+  return `<div class="qk-lops">${[...names, ...extra].map(n => `<button type="button" class="pchip" data-qklop="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}<i>${(cfg.classes[n] || []).length || 'chưa có DS'}</i></button>`).join('') || '<span class="hint">Chưa có lớp nào trong app.</span>'}</div>
+    <div class="qk-newlop"><input type="text" id="qkLopIn" placeholder="Lớp chưa có danh sách, ví dụ 10A5" maxlength="20" autocomplete="off" aria-label="Tên lớp chưa có danh sách"><button class="btn" type="button" data-qkact="lopnew">Chấm lớp này</button></div>
+    <p class="hint">Lớp chưa có danh sách vẫn chấm được: máy lấy họ tên, SBD trên phiếu. Có danh sách thì máy ghép đúng em, biết em nào chưa nộp phiếu.</p>
+    <div class="btnrow"><button class="btn" type="button" data-qkact="cls">Nhập danh sách lớp</button></div>`;
+}
+function qkEnsureBai(lop) {   // chưa có bài thì tạo bài mới theo đề, đáp án đang dùng
+  if (baiCur()) return;
+  const b = { id: gbNewId(), ten: `Kiểm tra ${fmtDY(todayISO())}`, lop: lop || '', ngay: todayISO(), kieu: 'tx', created: Date.now() };
+  BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(cfg[f])); });
+  b.keys = JSON.parse(JSON.stringify(cfg.keys));
+  cfg.bais = [...(cfg.bais || []), b]; cfg.curBai = b.id; saveCfg();
+  toast(`Đã tạo bài “${b.ten}”. Bấm tên bài để đổi tên.`);
+}
+function qkSetLop(name) {
+  name = cleanLop(name || ''); if (!name) return;
+  cfg.rep.lop = name; cfg.curClass = cfg.classes[name] ? name : '';
+  qkEnsureBai(name);
+  const b = baiCur(); if (b && b.lop !== name) { b.lop = name; }
+  saveCfg(); rematchAll(true); qkOpen = null; renderAll(); try { renderBai(); } catch (e) {}
+  toast(`Đang chấm lớp ${name}${cfg.classes[name] ? '' : ' (chưa có danh sách)'}`);
+}
+$('#quick').addEventListener('click', e => {
+  const r = e.target.closest('[data-qk]'); if (r) { const n = +r.dataset.qk, st = qkState(), open = qkOpen == null ? st.first : qkOpen; qkOpen = open === n ? 0 : n; renderQuick(); return; }
+  const l = e.target.closest('[data-qklop]'); if (l) { qkSetLop(l.dataset.qklop); return; }
+  const a = e.target.closest('[data-qkact]'); if (!a) return;
+  const act = a.dataset.qkact;
+  if (act === 'key') { openPane('key'); return; }
+  if (act === 'imp') { openPane('key'); setTimeout(() => $('#impBtn')?.click(), 60); return; }
+  if (act === 'cls') { cfg.curClass = cfg.classes[lopName()] ? lopName() : cfg.curClass; gTab = 'hs'; openPane('cls'); setTimeout(() => { const nb = $('#clsNew'); if (nb && !cfg.classes[lopName()]) nb.click(); }, 80); return; }
+  if (act === 'lopnew') { const v = $('#qkLopIn').value.trim(); if (!v) { $('#qkLopIn').focus(); return; } qkSetLop(v); return; }
+});
+$('#quick').addEventListener('change', e => {
+  if (e.target.id === 'qkFmt' && e.target.value !== '') { const all = [...BUILTIN_PRESETS, ...(Array.isArray(cfg.presets) ? cfg.presets : [])], p = all[+e.target.value]; if (p) { applyPreset(p); toast(`Cấu trúc đề: ${p.name}`); qkOpen = 2; renderQuick(); } }
+});
+$('#quick').addEventListener('keydown', e => { if (e.target.id === 'qkLopIn' && e.key === 'Enter') { e.preventDefault(); qkSetLop(e.target.value); } });
+$('#qkNew').addEventListener('click', () => { openPane('bai'); setTimeout(() => { const t = $('#bnTen'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } const l = $('#bnLop'); if (l && !l.value) l.value = lopName(); }, 120); });
 async function qcPrint(kind) {
   const lop = qcLop(), C = qcCards(lop), big = cfg.qcSize === 'a4';
   const maxN = Math.min(QC_MAX, Math.max(40, ...Object.values(cfg.classes).map(r => (r || []).length)));
