@@ -807,6 +807,12 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .qk-lops .pchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .qk-lops .pchip[aria-pressed=true] i{color:inherit;opacity:.75}
 .qk-newlop{display:flex;gap:8px}
+.bn-lop{display:grid;gap:8px}.bn-lop>span small{font-weight:500;color:var(--muted)}
+.bn-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bn-chips .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.bn-chips .pchip i{font:600 11px/1 var(--f-mono);font-style:normal;color:var(--muted)}
+.bn-chips .pchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.bn-chips .pchip[aria-pressed=true] i{color:inherit;opacity:.75}
 .qk-newlop input{flex:1;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r);font:500 15px var(--f-body);background:var(--surface);color:var(--ink)}
 .qk-btns{margin-top:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
 .qk-btns .btn{white-space:nowrap;min-height:52px;padding:0 10px;gap:6px}
@@ -1493,10 +1499,12 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
       <div class="sec-h"><span class="num">+</span><div><b>Tạo bài mới</b><small>Ngày tự điền là hôm nay, thầy sửa nếu cần</small></div></div>
       <div class="bai-new">
         <label class="field"><span>Tên bài</span><input type="text" id="bnTen" placeholder="VD: Kiểm tra 15 phút Chương II" autocomplete="off"></label>
-        <div class="grid2">
-          <label class="field"><span>Lớp</span><input type="text" id="bnLop" list="gbLops" placeholder="VD: 11A2" autocomplete="off"></label>
-          <label class="field"><span>Ngày kiểm tra</span><input type="date" id="bnNgay"></label>
+        <div class="field bn-lop"><span>Lớp <small id="bnLopN">· chạm để chọn, chọn được nhiều lớp</small></span>
+          <div class="bn-chips" id="bnChips" role="group" aria-label="Chọn lớp có sẵn"></div>
+          <input type="text" id="bnLop" placeholder="Lớp khác: gõ tên, nhiều lớp cách nhau dấu phẩy" autocomplete="off" aria-label="Lớp khác">
         </div>
+        <label class="check" id="bnShareL" hidden><input type="checkbox" id="bnShare" checked> <span>Dùng chung đáp án cho các lớp này (nhập một lần, các lớp tự có)</span></label>
+        <label class="field"><span>Ngày kiểm tra</span><input type="date" id="bnNgay"></label>
         <label class="field"><span>Loại điểm</span><select id="bnKieu"></select></label>
         <label class="check"><input type="checkbox" id="bnFmt" checked> <span id="bnFmtL">Dùng lại cấu trúc đề và thang điểm của bài đang chấm</span></label>
         <div class="btnrow"><button class="btn primary" type="button" id="bnGo">Tạo bài và nhập đáp án</button></div>
@@ -7811,6 +7819,7 @@ function baiSync() {
   const b = baiCur(); if (!b) return;
   BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(cfg[f])); });
   if (cfg.rep.bai && cfg.rep.bai !== b.ten) b.ten = cfg.rep.bai;
+  if (b.grp) (cfg.bais || []).forEach(x => { if (x !== b && x.grp === b.grp) BAI_F.forEach(f => { x[f] = JSON.parse(JSON.stringify(b[f])); }); });
 }
 function baiApply(b) {
   BAI_F.forEach(f => { if (b[f] !== undefined) cfg[f] = JSON.parse(JSON.stringify(b[f])); });
@@ -7970,7 +7979,9 @@ function renderBai(full) {
   }
   // form tạo bài
   if (full) {
-    $('#bnTen').value = ''; $('#bnLop').value = cfg.curClass || (b && b.lop) || ''; $('#bnNgay').value = todayISO();
+    $('#bnTen').value = ''; $('#bnLop').value = ''; $('#bnNgay').value = todayISO();
+    bnSel = new Set(); const l0 = cfg.curClass || (b && b.lop) || lopName(); if (l0) { if (bnNames().includes(l0)) bnSel.add(l0); else $('#bnLop').value = l0; }
+    renderBnChips();
     $('#bnKieu').innerHTML = kieuOpts('tx'); delete $('#bnKieu').dataset.set;
     $('#bnFmt').checked = true;
   }
@@ -8027,20 +8038,48 @@ function baiUse(id) {
     toast(`Đang chấm “${b.ten}”${b.lop ? ' · lớp ' + b.lop : ''}`);
   });
 }
+// chọn lớp khi tạo bài: chạm các lớp có sẵn (chọn nhiều), lớp khác thì gõ tên
+var bnSel = new Set();
+function bnNames() {
+  const set = new Set([...Object.keys(cfg.classes || {}), ...(typeof gbClassNames === 'function' ? gbClassNames() : []), ...(cfg.bais || []).map(x => x.lop).filter(Boolean)]);
+  return [...set].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+}
+function bnLops() {
+  const typed = $('#bnLop').value.split(/[,;\n]+/).map(x => cleanLop(x.trim())).filter(Boolean);
+  return [...new Set([...bnSel, ...typed])];
+}
+function renderBnChips() {
+  const N = bnNames(), box = $('#bnChips'); if (!box) return;
+  box.innerHTML = N.length ? N.map(n => `<button type="button" class="pchip" data-bnlop="${esc(n)}" aria-pressed="${bnSel.has(n)}">${esc(n)}<i>${(cfg.classes[n] || []).length ? cfg.classes[n].length + ' em' : 'chưa có DS'}</i></button>`).join('')
+    : '<span class="hint">Chưa có lớp nào. Gõ tên lớp bên dưới.</span>';
+  bnUpd();
+}
+function bnUpd() {
+  const L = bnLops(), n = L.length;
+  $('#bnLopN').textContent = n > 1 ? `· ${n} lớp: ${L.join(', ')}` : n === 1 ? `· ${L[0]}` : '· chạm để chọn, chọn được nhiều lớp';
+  $('#bnShareL').hidden = n < 2;
+  $('#bnGo').textContent = n > 1 ? `Tạo ${n} bài và nhập đáp án` : 'Tạo bài và nhập đáp án';
+}
+$('#bnChips').addEventListener('click', e => { const c = e.target.closest('[data-bnlop]'); if (!c) return; const n = c.dataset.bnlop; bnSel.has(n) ? bnSel.delete(n) : bnSel.add(n); c.setAttribute('aria-pressed', String(bnSel.has(n))); bnUpd(); });
+$('#bnLop').addEventListener('input', bnUpd);
 function baiCreate() {
   const ten = $('#bnTen').value.trim() || `Bài ngày ${fmtDY($('#bnNgay').value || todayISO())}`;
-  const lop = cleanLop($('#bnLop').value), ngay = $('#bnNgay').value || todayISO();
+  const lops = bnLops(), list = lops.length ? lops : [''], ngay = $('#bnNgay').value || todayISO();
   const kieu = $('#bnKieu').dataset.set ? $('#bnKieu').value : guessKieu(ten);
-  const keepFmt = $('#bnFmt').checked;
+  const keepFmt = $('#bnFmt').checked, grp = list.length > 1 && $('#bnShare').checked ? gbNewId() : '';
   baiSwitch(() => {
     baiSync();
     const src = keepFmt ? cfg : DEFAULT;
-    const b = { id: gbNewId(), ten, lop, ngay, kieu, created: Date.now() };
-    BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(src[f])); });
-    b.keys = [{ code: '101', p1: '', p2: '', p3: '' }];
-    cfg.bais = [...(cfg.bais || []), b]; cfg.curBai = b.id;
-    baiApply(b); renderBai(true);
-    toast(`Đã tạo “${ten}”. Thầy nhập đáp án cho bài này.`);
+    const made = list.map(lop => {
+      const b = { id: gbNewId(), ten, lop, ngay, kieu, created: Date.now() };
+      if (grp) b.grp = grp;
+      BAI_F.forEach(f => { b[f] = JSON.parse(JSON.stringify(src[f])); });
+      b.keys = [{ code: '101', p1: '', p2: '', p3: '' }];
+      return b;
+    });
+    cfg.bais = [...(cfg.bais || []), ...made]; cfg.curBai = made[0].id;
+    baiApply(made[0]); bnSel = new Set(); renderBai(true);
+    toast(made.length > 1 ? `Đã tạo “${ten}” cho ${made.length} lớp (${list.join(', ')}). ${grp ? 'Nhập đáp án một lần, các lớp dùng chung.' : 'Thầy nhập đáp án cho từng lớp.'}` : `Đã tạo “${ten}”. Thầy nhập đáp án cho bài này.`);
     openPane('key');
   });
 }
@@ -8878,7 +8917,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0557';
+var APP_VER = '2026.12.13-0614';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -11027,7 +11066,7 @@ $('#quick').addEventListener('change', e => {
   if (e.target.id === 'qkFmt' && e.target.value !== '') { const all = [...BUILTIN_PRESETS, ...(Array.isArray(cfg.presets) ? cfg.presets : [])], p = all[+e.target.value]; if (p) { applyPreset(p); toast(`Cấu trúc đề: ${p.name}`); qkOpen = 2; renderQuick(); } }
 });
 $('#quick').addEventListener('keydown', e => { if (e.target.id === 'qkLopIn' && e.key === 'Enter') { e.preventDefault(); qkSetLop(e.target.value); } });
-$('#qkNew').addEventListener('click', () => { openPane('bai'); setTimeout(() => { const t = $('#bnTen'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } const l = $('#bnLop'); if (l && !l.value) l.value = lopName(); }, 120); });
+$('#qkNew').addEventListener('click', () => { openPane('bai'); setTimeout(() => { const t = $('#bnTen'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } }, 120); });
 async function qcPrint(kind) {
   const lop = qcLop(), C = qcCards(lop), big = cfg.qcSize === 'a4';
   const maxN = Math.min(QC_MAX, Math.max(40, ...Object.values(cfg.classes).map(r => (r || []).length)));
