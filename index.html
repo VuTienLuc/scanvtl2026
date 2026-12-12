@@ -629,6 +629,62 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .upd-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14.5px}
 .upd-line b{font-family:var(--f-mono)}
 
+/* — Thống kê K12Online — */
+.k12-up{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.k12-msg{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:13.5px}
+.k12-msg li{padding:6px 10px;border-radius:var(--r);border-left:3px solid var(--ok);background:var(--ok-soft)}
+.k12-msg .k12-nm{min-height:0;padding:0 4px;font-size:13.5px}
+.k12-msg li.dup{border-color:var(--warn);background:var(--warn-soft,var(--sunken))}
+.k12-msg li.bad{border-color:var(--bad);background:var(--bad-soft,var(--sunken))}
+.k12-empty{padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r);font-size:14px;line-height:1.55}
+.k12-empty p{margin:0 0 8px}.k12-empty code{font:12.5px var(--f-mono);background:var(--sunken);padding:1px 5px;border-radius:4px}
+.k12-lops{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.k12-lops::-webkit-scrollbar{display:none}
+.k12-lops button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px/1 var(--f-body);display:inline-flex;align-items:center;gap:6px}
+.k12-lops button i{font:600 11.5px/1 var(--f-mono);font-style:normal;color:var(--muted)}
+.k12-lops button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.k12-lops button[aria-selected=true] i{color:inherit;opacity:.75}
+.k12-lops.sm button{min-height:34px;font-size:13px}
+.k12-th{border:0;background:none;padding:2px;color:inherit;font:inherit;cursor:pointer;text-align:center;display:block;width:100%}
+.k12-th:hover .th-n{color:var(--accent);text-decoration:underline}
+.k12-t td.k12-sc{font:600 14px var(--f-mono);position:relative}
+.k12-t td.k12-sc.lo,.k12-dt .k12-sc.lo b{color:var(--bad)}
+.k12-t td.k12-sc.hi,.k12-dt .k12-sc.hi b{color:var(--ok)}
+.k12-t sup{font-size:9.5px;color:var(--muted);margin-left:1px}
+.k12-vp{font-style:normal;font-size:10px;font-weight:800;color:var(--warn);margin-left:2px;vertical-align:super}
+.k12-no{color:var(--muted);background:var(--sunken)!important}
+.k12-stt{display:inline-block;min-width:1.8em;color:var(--muted);font:500 12px var(--f-mono)}
+.k12-t .c-ten small{display:block;font-size:11.5px;color:var(--warn)}
+.k12-out td{background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
+.k12-warn{color:var(--warn)}
+.k12-map{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.k12-map summary{font-weight:600;cursor:pointer;min-height:32px}
+.k12-mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.k12-mrow small{display:block;color:var(--muted);font-size:12px}
+.k12-mrow select{min-height:40px;max-width:100%}
+.k12-det{display:grid;gap:10px}
+.k12-det>.btn.link{justify-self:start;padding-left:0}
+.k12-name{display:grid;gap:4px}.k12-name span{font-size:13px;font-weight:600;color:var(--muted)}
+.k12-name input{min-height:44px;font:600 16px var(--f-body);padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.k12-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.k12-stats>div{display:grid;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);text-align:center}
+.k12-stats b{font:700 18px/1.2 var(--f-mono);color:var(--ink)}
+.k12-stats small{font-size:12px;color:var(--muted)}
+.k12-hist{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;height:92px;align-items:end;padding:4px 0}
+.k12-hist div{display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center}
+.k12-hist i{align-self:end;display:block;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px}
+.k12-hist span{font:600 11px var(--f-mono);color:var(--ink);min-height:14px}
+.k12-hist small{font:500 11px var(--f-mono);color:var(--muted)}
+.k12-dt{border-collapse:separate;border-spacing:0;font-size:13.5px;width:100%}
+.k12-dt th,.k12-dt td{border-bottom:1px solid var(--line);padding:6px;text-align:center;white-space:nowrap;background:var(--surface)}
+.k12-dt thead th{position:sticky;top:0;background:var(--sunken);font-size:12px;color:var(--muted);font-weight:600;z-index:1}
+.k12-dt .k12-n{text-align:left;white-space:normal;min-width:150px;position:sticky;left:0;z-index:0}
+.k12-dt td small{display:block;font-size:11.5px;color:var(--muted)}
+.k12-dt .k12-sc b{font:700 15px var(--f-mono)}
+.k12-dt .k12-miss td{color:var(--muted);background:var(--sunken)}
+.k12-dt .k12-vpc{color:var(--warn);font-weight:700}
+.k12-dt .k12-tt{font-size:12px;color:var(--muted)}
+.btn.danger-soft{color:var(--bad)}
 /* — Phiếu mẫu để in — */
 .mau-opt{display:grid;gap:6px;margin-bottom:12px}
 .mau-opt .lbl{font-weight:600;font-size:14px}
@@ -1080,6 +1136,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
   <nav class="tiles" aria-label="Các mục">
     <button class="tile" type="button" id="tKey" data-pane="key"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="t-txt"><b>Đáp án</b><small id="tKeyS"></small></span></button>
     <button class="tile" type="button" id="tCls" data-pane="cls"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="t-txt"><b>Quản lý lớp</b><small id="tClsS"></small></span></button>
+    <button class="tile" type="button" id="tK12" data-pane="k12"><span class="t-ico" data-tone="green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span><span class="t-txt"><b>Thống kê K12Online</b><small id="tK12S">Điểm các đợt làm bài theo lớp</small></span></button>
     <button class="tile" type="button" id="tQc" data-pane="qc"><span class="t-ico" data-tone="teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h2"/></svg></span><span class="t-txt"><b>Kiểm tra nhanh</b><small id="tQcS"></small></span></button>
     <button class="tile" type="button" id="tMau" data-pane="mau"><span class="t-ico" data-tone="slate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="1.5"/><path d="M7 14h10v7H7z"/><path d="M17 11.5h.01"/></svg></span><span class="t-txt"><b>Phiếu mẫu để in</b><small>Tải PDF các loại phiếu</small></span></button>
     <button class="tile" type="button" id="tSh" data-pane="sheets"><span class="t-ico" data-tone="orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="t-txt"><b>Phiếu bài làm</b><small id="tShS"></small></span></button>
@@ -1613,6 +1670,16 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     <div class="panel-body" id="sumBody"></div>
   </div>
 </div>
+<section class="pane" id="paneK12" data-pane-id="k12" role="dialog" aria-modal="true" aria-labelledby="h_k12">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="grow"><h3 id="h_k12">Thống kê K12Online</h3><p class="ph-sub" id="k12Sub">Tải file thống kê điểm, xem từng đợt theo lớp</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body" id="k12Body"></div>
+    <input type="file" id="k12In" accept=".xlsx,.xls,.csv" multiple hidden>
+  </div>
+</section>
 <section class="pane" id="paneMau" data-pane-id="mau" role="dialog" aria-modal="true" aria-labelledby="h_mau">
   <div class="panel">
     <div class="panel-head">
@@ -2114,7 +2181,7 @@ let gTab = 'hs', gOpen = '', gSel = '', gEdit = -1, gAdd = false, gTay = false, 
 
 /* ================= Quản lý lớp · sổ điểm nhiều bài kiểm tra ================= */
 const KIEU = { tx: { s: 'TX', w: 1, n: 'Thường xuyên' }, gk: { s: 'GK', w: 2, n: 'Giữa kì' }, ck: { s: 'CK', w: 3, n: 'Cuối kì' } };
-const LOAI = { tn: 'Trắc nghiệm', van: 'Tự luận Văn', toan: 'Tự luận Toán', tay: 'Nhập tay' };
+const LOAI = { tn: 'Trắc nghiệm', van: 'Tự luận Văn', toan: 'Tự luận Toán', tay: 'Nhập tay', k12: 'K12Online' };
 const BINS = ['Kém', 'Yếu', 'TB', 'Khá', 'Giỏi'];
 const kieuOf = t => KIEU[t?.kieu] ? t.kieu : 'tx';
 const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -5904,7 +5971,7 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { k12: '#paneK12', mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
   const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#qcScan').hidden || !$('#qcShow').hidden || !$('#ovVan').hidden || !!openPaneId;
@@ -5922,6 +5989,7 @@ function openPane(id) {
   if (id === 'key') renderKeyBai();
   if (id === 'qc') renderQc();
   if (id === 'mau') renderMau();
+  if (id === 'k12') k12Open();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
@@ -5933,6 +6001,7 @@ function closePane() {
 }
 function renderTiles() {
   renderBaiBar(); renderTodo();
+  try { if ($('#tK12S') && K12.ready) $('#tK12S').textContent = K12.list.length ? `${K12.list.length} đợt · ${k12Lops().length} lớp` : 'Điểm các đợt làm bài theo lớp'; } catch (e) {}
   const set = (id, text, state) => { const t = $('#t' + id); if (!t) return; $('#t' + id + 'S').textContent = text; t.dataset.state = state || ''; };
   const sample = cfg.keys.some(k => k.sample), full = cfg.keys.every(keyComplete);
   const parts = [cfg.n1 && cfg.n1, cfg.n2 && cfg.n2, cfg.n3 && cfg.n3].filter(Boolean).join(' + ');
@@ -8684,7 +8753,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.10-1458';
+var APP_VER = '2026.12.12-1002';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -9999,6 +10068,240 @@ $('#mauBody').addEventListener('click', async e => {
     finally { saveCapture = null; mauBusy = false; btn.disabled = false; }
   }
 });
+/* ---------- Thống kê điểm K12Online ----------
+   Mỗi file "DanhSachBaiThi.xlsx" tải từ K12Online là một đợt làm bài (có thể nhiều lớp). Máy đọc họ tên, tài khoản, lớp, lần làm, vi phạm,
+   thời gian và điểm; ghép từng em vào danh sách lớp đã có trong app. File đã nhận rồi thì không nhận lần 2; file tải lại của cùng đợt
+   (có thêm bài nộp muộn) chỉ thêm các bài mới. Dữ liệu cất trong máy (IndexedDB), không gửi đi đâu. */
+const K12 = { list: [], ready: false, lop: '', view: '', msg: [], busy: false };
+async function k12Db() { for (let i = 0; i < 120 && !PS.db; i++) await new Promise(r => setTimeout(r, 50)); return PS.db; }
+const k12Tx = (mode, fn) => new Promise(async (res, rej) => {
+  const db = await k12Db(); if (!db) { rej(new Error('Máy chưa mở được kho lưu trữ của trình duyệt')); return; }
+  try { const tx = db.transaction('k12', mode), st = tx.objectStore('k12'); let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; }; tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }
+  catch (e) { rej(e); }
+});
+async function k12Load() { try { K12.list = (await k12Tx('readonly', st => st.getAll())) || []; } catch (e) { K12.list = []; K12.err = e.message; } K12.ready = true; }
+const k12Save = d => k12Tx('readwrite', st => st.put(d));
+const k12Lop = v => {   // tên lớp trong file → đúng tên lớp đã có trong app (không phân biệt hoa thường, khoảng trắng)
+  const c = cleanLop(v).replace(/\s+/g, ''), k = c.toUpperCase();
+  return Object.keys(cfg.classes || {}).find(n => n.replace(/\s+/g, '').toUpperCase() === k) || c.toUpperCase();
+};
+function k12Parse(aoa) {
+  const G = (aoa || []).map(r => (r || []).map(v => v == null ? '' : String(v)));
+  let hr = -1, C = {};
+  for (let r = 0; r < Math.min(G.length, 20) && hr < 0; r++) {
+    const c = {}; G[r].forEach((v, i) => {
+      const h = normName(v);
+      if (/^(stt|tt)$/.test(h)) c.stt = i; else if (/ho va ten|ho ten/.test(h)) c.ten = i; else if (/ngay sinh/.test(h)) c.ns = i;
+      else if (h === 'lop') c.lop = i; else if (/lan lam/.test(h)) c.lan = i; else if (/vi pham/.test(h)) c.vp = i;
+      else if (/trang thai/.test(h)) c.tt = i; else if (/thoi gian/.test(h)) c.tg = i; else if (/^diem/.test(h)) c.d = i; else if (/tai khoan/.test(h)) c.acc = i;
+    });
+    if (c.ten != null && c.d != null) { hr = r; C = c; }
+  }
+  if (hr < 0) return { err: 'Không thấy cột “Họ và tên” và “Điểm”. Đây có phải file thống kê điểm tải từ K12Online không?' };
+  const rows = [];
+  for (let r = hr + 1; r < G.length; r++) {
+    const R = G[r], cell = R[C.ten] || ''; if (!cell.trim()) continue;
+    const lines = cell.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const am = cell.match(/t[aà]i\s*kho[aả]n\s*[:：]\s*(\S+)/i);
+    const ten = (lines.find(l => !/t[aà]i\s*kho[aả]n/i.test(l)) || '').replace(/\s+/g, ' ').trim(); if (!ten || !HAS_LETTER.test(ten)) continue;
+    const acc = (am ? am[1] : (C.acc != null ? R[C.acc] : '')).trim();
+    const tg = R[C.tg] || '', tm = tg.match(/(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–]\s*(\d{1,2}:\d{2}(?::\d{2})?)/), dm = tg.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+    const ngay = dm ? `${dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}` : '';
+    const sec = t => { const p = t.split(':').map(Number); return p[0] * 3600 + p[1] * 60 + (p[2] || 0); };
+    let phut = null; if (tm) { let x = sec(tm[2]) - sec(tm[1]); if (x < 0) x += 86400; phut = Math.round(x / 6) / 10; }
+    const dv = (R[C.d] || '').trim(), sm = dv.match(/(-?\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/), sn = dv.match(/^-?\d+(?:[.,]\d+)?$/);
+    const d = sm ? +sm[1].replace(',', '.') : sn ? +dv.replace(',', '.') : null, max = sm ? +sm[2].replace(',', '.') : 10;
+    const lm = (R[C.lan] || '').match(/(\d+)\s*\/\s*(\d+)/);
+    rows.push({ k: `${acc || normName(ten) + '~' + (R[C.ns] || '')}|${ngay} ${tm ? tm[1] : r}`, ten, acc, ns: (R[C.ns] || '').trim(), lop: k12Lop(R[C.lop] || ''),
+      lan: lm ? +lm[1] : null, lanMax: lm ? +lm[2] : null, vp: +(R[C.vp] || 0) || 0, tt: (R[C.tt] || '').replace(/\s+/g, ' ').trim(),
+      t0: tm ? tm[1] : '', t1: tm ? tm[2] : '', ngay, phut, d, max });
+  }
+  if (!rows.length) return { err: 'File không có dòng bài làm nào.' };
+  return { rows };
+}
+function k12Fp(rows) {   // dấu vân tay của file: không đổi khi đổi tên file
+  const str = rows.map(r => r.k + '=' + r.d).sort().join(';'); let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36) + '.' + rows.length;
+}
+const k12Range = rows => { const D = rows.map(r => r.ngay).filter(Boolean).sort(); if (!D.length) return ''; const a = fmtDY(D[0]), b = fmtDY(D[D.length - 1]); return a === b ? a : `${a.slice(0, 5)} – ${b}`; };
+async function k12Add(files) {
+  if (K12.busy) return; K12.busy = true; K12.msg = [];
+  try {
+    if (!K12.ready) await k12Load();
+    if (!window.XLSX) await loadScript(XLSX_SRC);
+    for (const f of files) {
+      let P;
+      try { const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); P = k12Parse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' })); }
+      catch (e) { P = { err: 'Không đọc được file: ' + (e.message || e) }; }
+      if (P.err) { K12.msg.push({ bad: true, t: `${f.name}: ${P.err}` }); continue; }
+      const fp = k12Fp(P.rows), seen = K12.list.find(d => (d.files || []).some(x => x.fp === fp));
+      if (seen) { K12.msg.push({ dup: true, t: `${f.name}: file này đã nhận rồi (đợt “${seen.ten}”), không nhận lần 2.` }); continue; }
+      const keys = new Set(P.rows.map(r => r.k));
+      const same = K12.list.find(d => d.rows.some(r => keys.has(r.k)));
+      if (same) {
+        const have = new Set(same.rows.map(r => r.k)), add = P.rows.filter(r => !have.has(r.k));
+        if (!add.length) { K12.msg.push({ dup: true, t: `${f.name}: mọi bài trong file đã có ở đợt “${same.ten}”, không nhận lần 2.` }); same.files.push({ name: f.name, fp, at: Date.now(), n: 0 }); await k12Save(same); continue; }
+        same.rows.push(...add); same.files.push({ name: f.name, fp, at: Date.now(), n: add.length }); same.range = k12Range(same.rows);
+        await k12Save(same);
+        K12.msg.push({ ok: true, t: `${f.name}: thêm ${add.length} bài mới vào đợt “${same.ten}”.` });
+        continue;
+      }
+      const range = k12Range(P.rows), lops = [...new Set(P.rows.map(r => r.lop))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+      const d = { k: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ten: `Bài K12 ${range || fmtDY(todayISO())}`, range, rows: P.rows, files: [{ name: f.name, fp, at: Date.now(), n: P.rows.length }], at: Date.now() };
+      K12.list.push(d); await k12Save(d);
+      K12.msg.push({ ok: true, id: d.k, t: `${f.name}: đợt mới, ${P.rows.length} bài, lớp ${lops.join(', ')}.` });
+      if (!K12.lop || !lops.includes(K12.lop)) K12.lop = lops.find(l => (cfg.classes[l] || []).length) || lops[0];
+    }
+  } catch (e) { K12.msg.push({ bad: true, t: e.message || 'Không nhận được file' }); }
+  finally { K12.busy = false; renderK12(); renderTiles(); }
+}
+// ghép em trong file với danh sách lớp: trùng họ tên (bỏ dấu); trùng tên nhiều em thì dùng lựa chọn thầy đã ghép theo tài khoản
+function k12Match(lop, row) {
+  const R = cfg.classes[lop] || []; if (!R.length) return -1;
+  const pick = cfg.k12map?.[lop]?.[row.acc || row.ten];
+  if (pick != null) { const i = R.findIndex(r => normName(r.ten) === normName(pick)); if (i >= 0) return i; if (pick === '') return -1; }
+  const nm = normName(row.ten), A = R.map((r, i) => normName(r.ten) === nm ? i : -1).filter(i => i >= 0);
+  if (A.length === 1) return A[0];
+  if (A.length > 1) return -2;   // trùng tên trong lớp: chờ thầy chọn
+  const cp = nm.replace(/\s/g, ''), B = R.map((r, i) => normName(r.ten).replace(/\s/g, '') === cp ? i : -1).filter(i => i >= 0);
+  if (B.length === 1) return B[0];
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+  const L = R.map((r, i) => [i, lev(nm, normName(r.ten))]).filter(x => x[1] <= 2).sort((x, y) => x[1] - y[1]);
+  return L.length && (L.length === 1 || L[0][1] < L[1][1]) && nm.split(' ').pop() === normName(R[L[0][0]].ten).split(' ').pop() ? L[0][0] : -1;
+}
+// kết quả một đợt của một lớp: mỗi em lấy lần làm điểm cao nhất
+function k12Of(d, lop) {
+  const R = cfg.classes[lop] || [], rows = d.rows.filter(r => r.lop === lop), by = new Map(), out = [];
+  rows.forEach(r => {
+    const i = k12Match(lop, r), key = i >= 0 ? 'r' + i : 'x' + (r.acc || normName(r.ten));
+    const o = by.get(key) || { i, row: r, all: [], best: null }; o.all.push(r);
+    if (r.d != null && (o.best == null || r.d > o.best.d)) o.best = r;
+    by.set(key, o);
+  });
+  for (const o of by.values()) { if (!o.best) o.best = o.all[0]; if (o.i < 0) out.push(o); }
+  return { R, by, out, n: rows.length, did: [...by.values()].filter(o => o.i >= 0).length };
+}
+const k12Dots = () => [...K12.list].sort((a, b) => (a.rows.map(r => r.ngay).sort()[0] || '').localeCompare(b.rows.map(r => r.ngay).sort()[0] || '') || a.at - b.at);
+function k12Lops() {
+  const m = new Map(); K12.list.forEach(d => new Set(d.rows.map(r => r.lop)).forEach(l => m.set(l, (m.get(l) || 0) + 1)));
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'vi', { numeric: true }));
+}
+const k12Sc = v => v == null ? '' : fmt(v);
+const k12Cls = (v, max = 10) => v == null ? '' : v / max * 10 >= 8 ? 'hi' : v / max * 10 < 5 ? 'lo' : '';
+async function k12Open() {
+  if (!K12.ready) { $('#k12Body').innerHTML = '<p class="hint">Đang mở dữ liệu…</p>'; await k12Load(); }
+  if (!K12.lop) { const L = k12Lops().map(x => x[0]); K12.lop = L.includes(cfg.curClass) ? cfg.curClass : L.find(l => (cfg.classes[l] || []).length) || L[0] || ''; }
+  renderK12();
+}
+function renderK12() {
+  const B = $('#k12Body'); if (!B) return;
+  const lops = k12Lops(), up = `<div class="k12-up"><button class="btn primary" type="button" data-k12="up">Tải file thống kê điểm (.xlsx)</button><span class="hint">Chọn được nhiều file một lúc. File trùng không nhận lần 2.</span></div>`;
+  const msg = K12.msg.length ? `<ul class="k12-msg">${K12.msg.map(m => `<li class="${m.bad ? 'bad' : m.dup ? 'dup' : 'ok'}">${esc(m.t)}${m.id && K12.list.some(d => d.k === m.id) ? ` <button type="button" class="btn link k12-nm" data-k12d="${esc(m.id)}">Đặt tên đợt</button>` : ''}</li>`).join('')}</ul>` : '';
+  $('#k12Sub').textContent = K12.list.length ? `${K12.list.length} đợt · ${lops.length} lớp` : 'Tải file thống kê điểm, xem từng đợt theo lớp';
+  if (!K12.list.length) {
+    B.innerHTML = up + msg + `<div class="k12-empty"><p><b>Lấy file ở đâu?</b> Trên K12Online, mở bài kiểm tra → <b>Danh sách bài thi</b> → <b>Xuất Excel</b>. File có dạng <code>…_DanhSachBaiThi.xlsx</code>, gồm các cột Họ và tên (kèm tài khoản), Ngày sinh, Lớp, Lần làm bài, Vi phạm, Trạng thái, Thời gian làm bài, Điểm.</p>
+      <p>Mỗi file là một đợt. Máy tự chia điểm về đúng lớp và ghép với danh sách học sinh thầy đã nhập trong mục <b>Lớp &amp; sổ điểm</b>.</p></div>`;
+    return;
+  }
+  if (!lops.some(x => x[0] === K12.lop)) K12.lop = lops[0][0];
+  const chips = `<div class="k12-lops" role="tablist" aria-label="Chọn lớp">${lops.map(([l, n]) => `<button type="button" role="tab" data-k12lop="${esc(l)}" aria-selected="${l === K12.lop}">${esc(l)}<i>${n}</i></button>`).join('')}</div>`;
+  const D = K12.view && K12.list.find(d => d.k === K12.view);
+  B.innerHTML = up + msg + chips + (D ? k12DetailHtml(D, K12.lop) : k12ClassHtml(K12.lop));
+}
+function k12ClassHtml(lop) {
+  const dots = k12Dots().filter(d => d.rows.some(r => r.lop === lop)), R = cfg.classes[lop] || [];
+  if (!dots.length) return `<p class="hint">Lớp ${esc(lop)} chưa có đợt nào.</p>`;
+  const res = dots.map(d => k12Of(d, lop)), extra = new Map();
+  res.forEach((x, j) => x.out.forEach(o => { const k = o.row.acc || normName(o.row.ten); const e = extra.get(k) || { row: o.row, sc: [] }; e.sc[j] = o; extra.set(k, e); }));
+  const head = `<tr><th class="c-ten">${R.length ? `Họ và tên <small>(${R.length} em)</small>` : 'Họ và tên'}</th>${dots.map((d, j) => `<th class="c-t"><button type="button" class="k12-th" data-k12d="${esc(d.k)}"><span class="th-n">${esc(d.ten)}</span><small>${esc(d.range || '')}</small><small>${res[j].did}${R.length ? '/' + R.length : ''} em</small></button></th>`).join('')}<th class="c-avg">TB</th></tr>`;
+  const cell = o => { if (!o) return `<td class="k12-no">—</td>`; const v = o.best.d; return `<td class="k12-sc ${k12Cls(v, o.best.max)}" title="${o.all.length} lần làm">${k12Sc(v)}${o.all.length > 1 ? '<sup>' + o.all.length + '</sup>' : ''}${o.all.some(r => r.vp) ? '<i class="k12-vp" title="Có vi phạm">!</i>' : ''}</td>`; };
+  const avgOf = arr => { const v = arr.filter(o => o && o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const body = R.map((r, i) => { const arr = res.map(x => x.by.get('r' + i)); const a = avgOf(arr); return `<tr><td class="c-ten"><span class="k12-stt">${esc(r.stt || i + 1)}</span>${esc(r.ten)}</td>${arr.map(cell).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('')
+    + [...extra.values()].map(e => { const a = avgOf(e.sc); return `<tr class="k12-out"><td class="c-ten">${esc(e.row.ten)}<small>${R.length ? 'không khớp danh sách' : esc(e.row.acc || '')}</small></td>${dots.map((_, j) => cell(e.sc[j])).join('')}<td class="c-avg">${a == null ? '' : fmt(a)}</td></tr>`; }).join('');
+  const foot = `<tr><td class="c-ten">Điểm TB đợt</td>${res.map(x => { const v = [...x.by.values()].filter(o => o.best.d != null).map(o => o.best.d / (o.best.max || 10) * 10); return `<td>${v.length ? fmt(v.reduce((a, b) => a + b, 0) / v.length) : ''}</td>`; }).join('')}<td></td></tr>`;
+  const outAll = [...extra.values()];
+  const mapUi = R.length && outAll.length ? `<details class="k12-map"${outAll.length <= 5 ? ' open' : ''}><summary>${outAll.length} em trong file chưa ghép được với danh sách lớp ${esc(lop)}</summary>
+    <p class="hint">Chọn đúng tên trong danh sách lớp. Máy nhớ theo tài khoản K12, các đợt sau tự ghép.</p>
+    ${outAll.map(e => `<label class="k12-mrow"><span><b>${esc(e.row.ten)}</b><small>${esc(e.row.acc || '')}${e.row.ns ? ' · ' + esc(e.row.ns) : ''}</small></span><select data-k12map="${esc(e.row.acc || e.row.ten)}"><option value="">— Chọn học sinh —</option>${R.map(r => `<option value="${esc(r.ten)}">${esc(r.stt || '')}. ${esc(r.ten)}</option>`).join('')}</select></label>`).join('')}</details>` : '';
+  const note = !R.length ? `<p class="hint k12-warn">Lớp ${esc(lop)} chưa có danh sách học sinh trong app nên chưa biết em nào chưa làm. Thầy nhập danh sách ở mục <b>Lớp &amp; sổ điểm</b>.</p>` : '';
+  return `${note}<div class="gb-wrap k12-wrap"><table class="gb k12-t"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
+    <p class="hint">Chạm tên đợt để xem chi tiết làm bài. Số nhỏ cạnh điểm: số lần làm (lấy lần cao nhất). Dấu <b>!</b>: có vi phạm. <b>—</b>: chưa làm.</p>
+    ${mapUi}<div class="btnrow"><button class="btn" type="button" data-k12="xls">Xuất Excel lớp ${esc(lop)}</button></div>`;
+}
+function k12DetailHtml(d, lop) {
+  const lops = [...new Set(d.rows.map(r => r.lop))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  if (!lops.includes(lop)) lop = lops[0];
+  const x = k12Of(d, lop), R = x.R, list = [];
+  R.forEach((r, i) => list.push({ stt: r.stt || i + 1, ten: r.ten, o: x.by.get('r' + i) }));
+  x.out.forEach(o => list.push({ stt: '', ten: o.row.ten, o, out: true }));
+  const V = list.filter(l => l.o && l.o.best.d != null).map(l => l.o.best.d / (l.o.best.max || 10) * 10);
+  const avg = V.length ? V.reduce((a, b) => a + b, 0) / V.length : null, hist = Array(11).fill(0); V.forEach(v => hist[Math.max(0, Math.min(10, Math.round(v)))]++);
+  const hm = Math.max(1, ...hist), miss = R.length ? R.length - x.did : 0;
+  const row = l => { const o = l.o; if (!o) return `<tr class="k12-miss"><td>${esc(l.stt)}</td><td class="k12-n">${esc(l.ten)}</td><td colspan="6">chưa làm</td></tr>`;
+    const b = o.best; return `<tr${l.out ? ' class="k12-out"' : ''}><td>${esc(l.stt)}</td><td class="k12-n">${esc(l.ten)}${l.out ? '<small>không khớp danh sách</small>' : ''}<small>${esc(b.acc || '')}</small></td>
+      <td class="k12-sc ${k12Cls(b.d, b.max)}"><b>${k12Sc(b.d)}</b>${b.max && b.max !== 10 ? '/' + fmt(b.max) : ''}</td><td>${o.all.length > 1 ? o.all.map(r => k12Sc(r.d)).join(' · ') : (b.lan ? b.lan + '/' + (b.lanMax || '') : '1')}</td>
+      <td>${esc(b.t0 || '')}–${esc(b.t1 || '')}<small>${b.ngay ? fmtDY(b.ngay).slice(0, 5) : ''}</small></td><td>${b.phut != null ? fmt(b.phut) + "'" : ''}</td><td${b.vp ? ' class="k12-vpc"' : ''}>${b.vp || ''}</td><td class="k12-tt">${esc(b.tt.replace(/^Nộp bài\s*/i, '').replace(/[()]/g, '') || b.tt)}</td></tr>`; };
+  const inGb = [...(GB.tests?.values?.() || [])].find(t => t.k12 === d.k && t.lop === lop);
+  return `<div class="k12-det">
+    <button class="btn link" type="button" data-k12="back">← Các đợt của lớp ${esc(lop)}</button>
+    <label class="k12-name"><span>Tên đợt</span><input type="text" id="k12Ten" value="${esc(d.ten)}" data-k12ten="${esc(d.k)}" maxlength="80"></label>
+    <p class="hint">${esc(d.range || '')} · ${d.rows.length} bài, ${lops.length} lớp (${lops.map(esc).join(', ')}) · đã nhận ${d.files.length} file: ${d.files.map(f => esc(f.name)).join(', ')}</p>
+    ${lops.length > 1 ? `<div class="k12-lops sm">${lops.map(l => `<button type="button" data-k12dlop="${esc(l)}" aria-selected="${l === lop}">${esc(l)}</button>`).join('')}</div>` : ''}
+    <div class="k12-stats"><div><b>${x.did}${R.length ? '/' + R.length : ''}</b><small>đã làm</small></div><div><b>${avg == null ? '–' : fmt(avg)}</b><small>điểm TB</small></div><div><b>${V.length ? fmt(Math.max(...V)) : '–'}</b><small>cao nhất</small></div><div><b>${R.length ? miss : (V.length ? fmt(Math.min(...V)) : '–')}</b><small>${R.length ? 'chưa làm' : 'thấp nhất'}</small></div></div>
+    <div class="k12-hist" aria-label="Phân bố điểm">${hist.map((n, i) => `<div><i style="height:${Math.round(n / hm * 100)}%" title="${n} em"></i><span>${n || ''}</span><small>${i}</small></div>`).join('')}</div>
+    <div class="gb-wrap"><table class="k12-dt"><thead><tr><th>STT</th><th>Họ và tên</th><th>Điểm</th><th>Lần</th><th>Thời gian</th><th>Phút</th><th>Vi phạm</th><th>Trạng thái</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-k12="gb" data-id="${esc(d.k)}" data-lop="${esc(lop)}"${R.length ? '' : ' disabled title="Lớp chưa có danh sách"'}>${inGb ? 'Cập nhật cột trong sổ điểm' : 'Đưa vào sổ điểm lớp ' + esc(lop)}</button><button class="btn" type="button" data-k12="dxls" data-id="${esc(d.k)}" data-lop="${esc(lop)}">Xuất Excel</button><button class="btn danger-soft" type="button" data-k12="del" data-id="${esc(d.k)}">Xóa đợt này</button></div>
+  </div>`;
+}
+async function k12ToGb(id, lop) {
+  const d = K12.list.find(x => x.k === id); if (!d) return;
+  const x = k12Of(d, lop); if (!x.R.length) { toast('Lớp chưa có danh sách học sinh'); return; }
+  const hs = []; x.R.forEach((r, i) => { const o = x.by.get('r' + i); if (o && o.best.d != null) hs.push({ stt: r.stt, sbd: r.sbd, ten: r.ten, d: r2(o.best.d / (o.best.max || 10) * 10) }); });
+  if (!hs.length) { toast('Lớp này chưa em nào có điểm trong đợt'); return; }
+  const old = [...GB.tests.values()].find(t => t.k12 === id && t.lop === lop);
+  const t = old ? JSON.parse(JSON.stringify(old)) : { id: gbNewId(), lop, created: Date.now(), kieu: 'tx' };
+  Object.assign(t, { ten: d.ten, ngay: d.rows.map(r => r.ngay).filter(Boolean).sort().pop() || todayISO(), loai: 'k12', max: 10, qs: [], hs, k12: id });
+  if (await gbPut(t)) toast(`${old ? 'Đã cập nhật' : 'Đã đưa'} “${d.ten}” vào sổ điểm lớp ${lop} (${hs.length} em)`, { label: 'Mở sổ điểm', fn: () => gbGoto(lop, 'so') });
+  renderK12(); renderAll();
+}
+async function k12Xls(lop, id) {
+  if (!window.XLSX) await loadScript(XLSX_SRC);
+  const wb = XLSX.utils.book_new(), dots = id ? K12.list.filter(d => d.k === id) : k12Dots().filter(d => d.rows.some(r => r.lop === lop));
+  const res = dots.map(d => k12Of(d, lop)), R = cfg.classes[lop] || [];
+  const rows = [['STT', 'Họ và tên', ...dots.map(d => d.ten + (d.range ? ' (' + d.range + ')' : ''))]];
+  R.forEach((r, i) => rows.push([r.stt || i + 1, r.ten, ...res.map(x => { const o = x.by.get('r' + i); return o ? o.best.d : 'chưa làm'; })]));
+  res.forEach((x, j) => x.out.forEach(o => rows.push(['', o.row.ten + ' (không khớp danh sách)', ...dots.map((_, k) => k === j ? o.best.d : '')])));
+  const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 5 }, { wch: 28 }, ...dots.map(() => ({ wch: 16 }))]; XLSX.utils.book_append_sheet(wb, ws, 'Điểm');
+  const det = [['Đợt', 'Họ và tên', 'Tài khoản', 'Ngày sinh', 'Lần làm', 'Bắt đầu', 'Nộp bài', 'Ngày', 'Số phút', 'Vi phạm', 'Trạng thái', 'Điểm']];
+  dots.forEach(d => d.rows.filter(r => r.lop === lop).forEach(r => det.push([d.ten, r.ten, r.acc, r.ns, r.lan ? `${r.lan}/${r.lanMax || ''}` : '', r.t0, r.t1, r.ngay ? fmtDY(r.ngay) : '', r.phut, r.vp || '', r.tt, r.d])));
+  const ws2 = XLSX.utils.aoa_to_sheet(det); ws2['!cols'] = [{ wch: 22 }, { wch: 26 }, { wch: 14 }, { wch: 11 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 22 }, { wch: 7 }]; XLSX.utils.book_append_sheet(wb, ws2, 'Chi tiết');
+  await saveFile(`k12-${id ? slug(dots[0]?.ten || 'dot') + '-' : ''}lop-${slug(lop)}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), `Đã lưu bảng điểm K12 lớp ${lop}`);
+}
+$('#k12In').addEventListener('change', e => { const f = [...(e.target.files || [])]; e.target.value = ''; if (f.length) k12Add(f); });
+$('#k12Body').addEventListener('click', async e => {
+  const a = e.target.closest('[data-k12]'), act = a?.dataset.k12;
+  if (act === 'up') { $('#k12In').click(); return; }
+  if (act === 'back') { K12.view = ''; renderK12(); return; }
+  if (act === 'xls') { k12Xls(K12.lop).catch(err => toast(err.message)); return; }
+  if (act === 'dxls') { k12Xls(a.dataset.lop, a.dataset.id).catch(err => toast(err.message)); return; }
+  if (act === 'gb') { k12ToGb(a.dataset.id, a.dataset.lop); return; }
+  if (act === 'del') {
+    const d = K12.list.find(x => x.k === a.dataset.id); if (!d) return;
+    K12.list = K12.list.filter(x => x !== d); K12.view = ''; renderK12(); renderTiles();
+    try { await k12Tx('readwrite', st => st.delete(d.k)); } catch (err) {}
+    toast(`Đã xóa đợt “${d.ten}”`, { label: 'Hoàn tác', fn: async () => { K12.list.push(d); await k12Save(d); renderK12(); renderTiles(); } });
+    return;
+  }
+  const l = e.target.closest('[data-k12lop]'); if (l) { K12.lop = l.dataset.k12lop; K12.view = ''; renderK12(); return; }
+  const dl = e.target.closest('[data-k12dlop]'); if (dl) { K12.lop = dl.dataset.k12dlop; renderK12(); return; }
+  const th = e.target.closest('[data-k12d]'); if (th) { K12.view = th.dataset.k12d; renderK12(); $('#k12Body').scrollTop = 0; return; }
+});
+$('#k12Body').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.k12ten) { const d = K12.list.find(x => x.k === t.dataset.k12ten); if (!d) return; d.ten = t.value.trim() || d.ten; await k12Save(d); toast('Đã đổi tên đợt'); renderK12(); return; }
+  if (t.dataset.k12map !== undefined) { ((cfg.k12map ||= {})[K12.lop] ||= {})[t.dataset.k12map] = t.value; saveCfg(); renderK12(); }
+});
 async function qcPrint(kind) {
   const lop = qcLop(), C = qcCards(lop), big = cfg.qcSize === 'a4';
   const maxN = Math.min(QC_MAX, Math.max(40, ...Object.values(cfg.classes).map(r => (r || []).length)));
@@ -10338,9 +10641,9 @@ const PS_BLOB = new Set(['full', 'top', 'bot']), PS_BIG = new Set(['thumb', 'sim
 function psOpen() {
   return new Promise((res, rej) => {
     try {
-      const r = indexedDB.open('cham-phieu-ai-phien', 3);
+      const r = indexedDB.open('cham-phieu-ai-phien', 4);
       r.onupgradeneeded = () => {
-        const d = r.result; ['phieu', 'bailam', 'tep'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); });
+        const d = r.result; ['phieu', 'bailam', 'tep', 'k12'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'k' }); });
         const st = r.transaction.objectStore('phieu'); if (!st.indexNames.contains('bai')) st.createIndex('bai', 'bai');   // mỗi phiếu thuộc một bài
         const tp = r.transaction.objectStore('tep'); if (!tp.indexNames.contains('bai')) tp.createIndex('bai', 'bai');    // file PDF đã tạo cho bài
       };
@@ -10534,7 +10837,7 @@ function ensureMonDe() {
 }
 { const m0 = cfg.van.mon; for (const m of ['toan', 'van']) { cfg.van.mon = m; ensureMonDe(); } cfg.van.mon = m0 === 'toan' ? 'toan' : 'van'; }
 renderFmt(); renderKeys(); setKeyOpen(cfg.keyOpen !== false); setClsOpen(cfg.clsOpen !== false); renderGas(); renderEngine(); renderAll(); renderVan(); renderSet();
-psRestore();
+psRestore().then(() => k12Load()).then(() => renderTiles()).catch(() => {});
 try {   // mỗi lần lên bản mới: giữ một bản sao cấu hình (lớp, bài, đáp án) của bản trước
   if (localStorage.getItem('cham-phieu-ai-ver') !== APP_VER) { const c0 = localStorage.getItem(LS); if (c0) localStorage.setItem(LS + '-bak', c0); localStorage.setItem('cham-phieu-ai-ver', APP_VER); }
 } catch (e) {}
