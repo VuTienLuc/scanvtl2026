@@ -807,6 +807,12 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .qk-lops .pchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .qk-lops .pchip[aria-pressed=true] i{color:inherit;opacity:.75}
 .qk-newlop{display:flex;gap:8px}
+.tpl-box{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.tpl-box .hint{margin:0}
+.tpl-list{display:grid;gap:6px}
+.tpl-it{display:grid;gap:2px;text-align:left;padding:10px 12px;min-height:52px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);cursor:pointer}
+.tpl-it:hover{border-color:var(--accent)}.tpl-it:disabled{opacity:.6}
+.tpl-it b{font-size:14.5px}.tpl-it small{font-size:12.5px;color:var(--muted);line-height:1.35}
 .bn-lop{display:grid;gap:8px}.bn-lop>span small{font-weight:500;color:var(--muted)}
 .bn-chips{display:flex;flex-wrap:wrap;gap:6px}
 .bn-chips .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px}
@@ -1337,6 +1343,15 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
             Nhập từ file Excel</button>
           <button class="btn" id="pasteToggle" type="button" aria-expanded="false" aria-controls="pasteBox">Dán từ Excel</button>
+          <button class="btn" id="tplToggle" type="button" aria-expanded="false" aria-controls="tplBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>File mẫu</button>
+        </div>
+        <div class="tpl-box" id="tplBox" hidden>
+          <p class="hint">Tải về, điền đáp án trong Excel rồi bấm <b>Nhập từ file Excel</b>. File mẫu theo đúng số câu đang chọn (<span id="tplStruct"></span>).</p>
+          <div class="tpl-list">
+            <button class="tpl-it" type="button" data-tpl="cot"><b>Mỗi cột một mã đề</b><small>Dòng đầu ghi mã đề, mỗi dòng một câu. Dễ điền nhất.</small></button>
+            <button class="tpl-it" type="button" data-tpl="dong"><b>Mỗi dòng một mã đề</b><small>Cột A mã đề, các cột sau là câu 1, 2, 3… Giống file của phần mềm chấm khác.</small></button>
+            <button class="tpl-it" type="button" data-tpl="vd"><b>File mẫu có sẵn đáp án ví dụ</b><small>4 mã đề điền sẵn để xem cách ghi Đ/S, đáp số âm, số thập phân.</small></button>
+          </div>
         </div>
         <input type="file" id="xlsxIn" accept=".xlsx,.xls,.csv,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
         <div class="field" id="pasteBox" hidden>
@@ -4563,12 +4578,29 @@ async function saveFile(name, blob, okMsg) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(okMsg);
 }
-async function downloadTemplate() {
+async function downloadTemplate(kind) {
+  kind = typeof kind === 'string' ? kind : 'cot';
   try {
     if (!window.XLSX) await loadScript(XLSX_SRC);
-    const K = cfg.keys.map(k => ({ code: k.sample ? '101' : (k.code || ''), p1: k.sample ? [] : parseP1(k.p1), p2: k.sample ? [] : parseP2(k.p2), p3: k.sample ? [] : parseP3(k.p3) }));
+    let K = cfg.keys.map(k => ({ code: k.sample ? '101' : (k.code || ''), p1: k.sample ? [] : parseP1(k.p1), p2: k.sample ? [] : parseP2(k.p2), p3: k.sample ? [] : parseP3(k.p3) }));
+    if (kind === 'vd') {   // đáp án ví dụ: ngẫu nhiên nhưng cố định, đủ các kiểu ghi
+      const AB = 'ABCD', P3V = ['2', '-1,5', '0,25', '12', '-3', '1,8', '45', '0,5', '-0,4', '7', '2,5', '100'];
+      K = ['101', '102', '103', '104'].map((code, m) => ({ code,
+        p1: Array.from({ length: cfg.n1 }, (_, i) => AB[(i * 5 + m * 3 + (i * i) % 7) % 4]),
+        p2: Array.from({ length: cfg.n2 }, (_, i) => Array.from({ length: 4 }, (_, j) => ((i + j + m) % 3 ? 'Đ' : 'S'))),
+        p3: Array.from({ length: cfg.n3 }, (_, i) => P3V[(i + m * 5) % P3V.length]) }));
+    }
     const codes = K.length > 1 || K[0].code ? K : [{ code: '101', p1: [], p2: [], p3: [] }];
     if (codes.length === 1 && !codes[0].p1.length) codes.push({ code: String((parseInt(codes[0].code, 10) || 101) + 1), p1: [], p2: [], p3: [] });
+    if (kind === 'dong') {   // mỗi dòng một mã đề
+      const head = ['Mã đề', ...Array.from({ length: cfg.n1 }, (_, i) => String(i + 1)), ...Array.from({ length: cfg.n2 }, (_, i) => `II.${i + 1}`), ...Array.from({ length: cfg.n3 }, (_, i) => `III.${i + 1}`)];
+      const rows = codes.map(k => [k.code, ...Array.from({ length: cfg.n1 }, (_, i) => { const v = k.p1[i] || ''; return v.length > 1 ? `[${v}]` : v; }), ...Array.from({ length: cfg.n2 }, (_, i) => (k.p2[i] || []).join('')), ...Array.from({ length: cfg.n3 }, (_, i) => k.p3[i] || '')]);
+      const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws['!cols'] = [{ wch: 8 }, ...head.slice(1).map(h => ({ wch: h.startsWith('II') ? 7 : 4 }))];
+      const guide = XLSX.utils.aoa_to_sheet([['Cách điền file đáp án (mỗi dòng một mã đề)'], ['Cột A: mã đề. Mỗi mã đề một dòng, thêm dòng để thêm mã đề.'], ['Cột 1, 2, 3…: đáp án Phần I, mỗi ô một chữ A, B, C hoặc D.'], ['Cột II.1, II.2…: Phần II, mỗi ô 4 ký tự Đ/S theo ý a, b, c, d, ví dụ ĐSĐS. Gõ D thay Đ cũng được.'], ['Cột III.1…: Phần III, mỗi ô một đáp số, ví dụ -1,5.'], ['Đề có số câu khác thì thêm hoặc xóa cột; app tự nhận số câu khi nhập.']]); guide['!cols'] = [{ wch: 90 }];
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Đáp án'); XLSX.utils.book_append_sheet(wb, guide, 'Hướng dẫn');
+      await saveFile(`dap-an-mau-moi-dong-mot-ma-${cfg.n1}-${cfg.n2}-${cfg.n3}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), 'Đã lưu file mẫu');
+      return;
+    }
     const aoa = [['Câu', ...codes.map(k => k.code)]];
     for (let i = 0; i < cfg.n1; i++) aoa.push([String(i + 1), ...codes.map(k => { const v = k.p1[i] || ''; return v.length > 1 ? `[${v}]` : v; })]);
     for (let i = 0; i < cfg.n2; i++) aoa.push([`II.${i + 1}`, ...codes.map(k => (k.p2[i] || []).join(''))]);
@@ -4586,7 +4618,7 @@ async function downloadTemplate() {
     ]); guide['!cols'] = [{ wch: 90 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Đáp án'); XLSX.utils.book_append_sheet(wb, guide, 'Hướng dẫn');
     const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-    await saveFile('dap-an-mau.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Đã lưu file mẫu');
+    await saveFile(kind === 'vd' ? `dap-an-vi-du-${cfg.n1}-${cfg.n2}-${cfg.n3}.xlsx` : `dap-an-mau-${cfg.n1}-${cfg.n2}-${cfg.n3}.xlsx`, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), kind === 'vd' ? 'Đã lưu file đáp án ví dụ' : 'Đã lưu file mẫu');
   } catch (e) { toast(e.message || 'Không tạo được file mẫu'); }
 }
 
@@ -6268,7 +6300,12 @@ $('#pasteGo').addEventListener('click', () => {
   const aoa = txt.split(/\r?\n/).map(l => l.includes('\t') ? l.split('\t') : l.trim().split(/[\s;]+/).map(x => x.replace(/,$/, '')).filter(Boolean));
   if (applyImport(aoa, 'nội dung đã dán')) { $('#pasteTa').value = ''; $('#pasteBox').hidden = true; $('#pasteToggle').setAttribute('aria-expanded', 'false'); }
 });
-$('#tplBtn').addEventListener('click', downloadTemplate);
+$('#tplBtn').addEventListener('click', () => downloadTemplate('cot'));
+$('#tplToggle').addEventListener('click', () => {
+  const box = $('#tplBox'), on = box.hidden; box.hidden = !on; $('#tplToggle').setAttribute('aria-expanded', String(on));
+  $('#tplStruct').textContent = `${cfg.n1} + ${cfg.n2} + ${cfg.n3} câu`;
+});
+$('#tplBox').addEventListener('click', async e => { const b = e.target.closest('[data-tpl]'); if (!b || b.disabled) return; b.disabled = true; try { await downloadTemplate(b.dataset.tpl); } finally { b.disabled = false; } });
 ['n1', 'n2', 'n3', 'pt1', 'pt2', 'pt3', 't1', 't2', 't3', 'tl'].forEach(id => $('#' + id).addEventListener('change', e => {
   const isInt = id.startsWith('n'); let v = Number(e.target.value);
   const lim = { n1: 80, n2: 10, n3: 12, pt1: 10, pt2: 10, pt3: 10, t1: 100, t2: 100, t3: 100, tl: 100 }[id];
@@ -8927,7 +8964,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0617';
+var APP_VER = '2026.12.13-0628';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -11035,7 +11072,7 @@ function qkKeyHtml() {
     return `<span class="qk-key ${ok ? 'ok' : 'no'}">Mã ${esc(k.code || '?')}${k.sample ? ' · ví dụ' : ok ? ' · đủ' : ` · thiếu ${need}`}</span>`; }).join('');
   return `<label class="field qk-f"><span>Cấu trúc đề</span><select id="qkFmt">${cur < 0 ? `<option value="" selected>${esc(structName())} (đang dùng)</option>` : ''}${all.map((p, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
     <div class="qk-keys">${keys}</div>
-    <div class="btnrow"><button class="btn primary-soft" type="button" data-qkact="key">Nhập, sửa đáp án</button><button class="btn" type="button" data-qkact="imp">Dán hoặc nhập từ Excel</button></div>
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-qkact="key">Nhập, sửa đáp án</button><button class="btn" type="button" data-qkact="imp">Dán hoặc nhập từ Excel</button><button class="btn" type="button" data-qkact="tpl">Tải file mẫu</button></div>
     <p class="hint">Mỗi mã đề một dòng đáp án. Điểm từng phần, thêm mã đề, chấm theo câu: mở “Nhập, sửa đáp án”.</p>`;
 }
 function qkLopHtml() {
@@ -11069,6 +11106,7 @@ $('#quick').addEventListener('click', e => {
   const act = a.dataset.qkact;
   if (act === 'key') { openPane('key'); return; }
   if (act === 'imp') { openPane('key'); setTimeout(() => $('#impBtn')?.click(), 60); return; }
+  if (act === 'tpl') { downloadTemplate('cot'); return; }
   if (act === 'cls') { cfg.curClass = cfg.classes[lopName()] ? lopName() : cfg.curClass; gTab = 'hs'; openPane('cls'); setTimeout(() => { const nb = $('#clsNew'); if (nb && !cfg.classes[lopName()]) nb.click(); }, 80); return; }
   if (act === 'lopnew') { const v = $('#qkLopIn').value.trim(); if (!v) { $('#qkLopIn').focus(); return; } qkSetLop(v); return; }
 });
