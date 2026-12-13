@@ -1413,6 +1413,11 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
         <div class="btnrow">
           <button class="btn primary-soft" id="rosImp" type="button">Nhập danh sách từ Excel</button>
           <button class="btn" id="rosPasteToggle" type="button" aria-expanded="false" aria-controls="rosPasteBox">Dán từ Excel</button>
+          <button class="btn" id="rosTplToggle" type="button" aria-expanded="false" aria-controls="rosTplBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>File mẫu</button>
+        </div>
+        <div class="tpl-box" id="rosTplBox" hidden>
+          <p class="hint">Cột <b>STT · SBD · Họ và tên · Email</b>. Điền rồi bấm <b>Nhập danh sách từ Excel</b>. SBD để trống thì app lấy STT; Email không bắt buộc (dùng để gửi điểm qua Gmail).</p>
+          <div class="tpl-list" id="rosTplList"></div>
         </div>
         <input type="file" id="rosIn" accept=".xlsx,.xls,.csv,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
         <div class="field" id="rosPasteBox" hidden>
@@ -5849,6 +5854,37 @@ function setRoster(list, src) {
   const ne = list.filter(st => st.email).length;
   toast(`Đã nhập ${list.length} em vào lớp ${lop}${ne ? ` · ${ne} em có email` : ''}`, { label: 'Hoàn tác', fn: () => { cfg.classes[lop] = old; gbClassOut(lop); saveCfg(); rematchAll(true); renderAll(); } });
 }
+// file mẫu danh sách lớp: đúng các cột mà ô Nhập danh sách đọc được
+async function rosTemplate(kind) {
+  try {
+    if (!window.XLSX) await loadScript(XLSX_SRC);
+    const lop = cfg.curClass || 'Lớp', R = roster(), head = ['STT', 'SBD', 'Họ và tên', 'Email'];
+    let rows;
+    if (kind === 'ds') rows = R.map((r, i) => [r.stt || String(i + 1), r.sbd || '', r.ten || '', r.email || '']);
+    else if (kind === 'vd') rows = [['1', '100101', 'Nguyễn Văn A', 'phuhuynh.a@gmail.com'], ['2', '100102', 'Trần Thị B', ''], ['3', '100103', 'Lê Hoàng C', 'em.c@gmail.com, me.c@gmail.com'], ['4', '', 'Phạm Minh D', '']];
+    else rows = Array.from({ length: 45 }, (_, i) => [String(i + 1), '', '', '']);
+    const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
+    ws['!cols'] = [{ wch: 5 }, { wch: 10 }, { wch: 28 }, { wch: 34 }];
+    const guide = XLSX.utils.aoa_to_sheet([['Cách điền danh sách lớp'],
+      ['Giữ nguyên dòng tiêu đề: STT, SBD, Họ và tên, Email. Mỗi dòng một học sinh.'],
+      ['SBD: số học sinh tô trên phiếu. Để trống thì app dùng STT làm SBD, học sinh tô STT vào ô SBD.'],
+      ['Họ và tên ghi đủ, có dấu. Có thể tách hai cột Họ và Tên, app vẫn nhận.'],
+      ['Email không bắt buộc: Gmail của em hoặc phụ huynh, nhiều địa chỉ cách nhau dấu phẩy.'],
+      ['Nhập lại danh sách sẽ thay danh sách cũ, điểm trong sổ vẫn giữ (khớp theo SBD hoặc họ tên).'],
+      ['Đặt tên sheet trùng tên lớp (ví dụ 10A5) thì một file chứa được nhiều lớp: app lấy đúng sheet của lớp đang chọn.']]);
+    guide['!cols'] = [{ wch: 100 }];
+    const wb = XLSX.utils.book_new(), sh = String(lop).replace(/[\\/?*[\]:]/g, '-').slice(0, 31) || 'Lớp';
+    XLSX.utils.book_append_sheet(wb, ws, sh); XLSX.utils.book_append_sheet(wb, guide, 'Hướng dẫn');
+    const name = kind === 'ds' ? `danh-sach-lop-${slug(lop)}.xlsx` : kind === 'vd' ? 'danh-sach-lop-vi-du.xlsx' : `danh-sach-lop-mau${cfg.curClass ? '-' + slug(lop) : ''}.xlsx`;
+    await saveFile(name, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), kind === 'ds' ? `Đã lưu danh sách lớp ${lop}` : 'Đã lưu file mẫu danh sách');
+  } catch (e) { toast('Chưa tạo được file mẫu: ' + (e.message || 'lỗi')); }
+}
+function renderRosTpl() {
+  const R = roster(), lop = cfg.curClass;
+  $('#rosTplList').innerHTML = `<button class="tpl-it" type="button" data-rostpl="trong"><b>Mẫu trống${lop ? ' cho lớp ' + esc(lop) : ''}</b><small>Sẵn 45 dòng đánh STT, thầy chỉ điền SBD và họ tên.</small></button>
+    <button class="tpl-it" type="button" data-rostpl="vd"><b>Mẫu có ví dụ</b><small>4 dòng điền sẵn: có SBD, không SBD, một hay hai email.</small></button>
+    ${R.length ? `<button class="tpl-it" type="button" data-rostpl="ds"><b>Danh sách lớp ${esc(lop)} đang có (${R.length} em)</b><small>Tải về để sửa trong Excel (thêm em, sửa tên, thêm email) rồi nhập lại.</small></button>` : ''}`;
+}
 async function importRosterFile(file) {
   try {
     if (!window.XLSX) await loadScript(XLSX_SRC);
@@ -6265,6 +6301,11 @@ function delClass() {
   toast(`Đã xóa lớp ${lop}${tests.length ? ` và ${tests.length} bài kiểm tra` : ''}`, { label: 'Hoàn tác', fn: () => { if (old) cfg.classes[lop] = old; cfg.curClass = lop; gbClassOut(lop); tests.forEach(t => gbPut(t)); saveCfg(); rematchAll(true); renderAll(); } });
 }
 $('#rosImp').addEventListener('click', () => $('#rosIn').click());
+$('#rosTplToggle').addEventListener('click', () => {
+  const box = $('#rosTplBox'), on = box.hidden; box.hidden = !on; $('#rosTplToggle').setAttribute('aria-expanded', String(on));
+  if (on) renderRosTpl();
+});
+$('#rosTplBox').addEventListener('click', async e => { const b = e.target.closest('[data-rostpl]'); if (!b || b.disabled) return; b.disabled = true; try { await rosTemplate(b.dataset.rostpl); } finally { b.disabled = false; } });
 $('#rosIn').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) importRosterFile(f).finally(() => { e.target.value = ''; }); });
 $('#rosPasteToggle').addEventListener('click', e => {
   const box = $('#rosPasteBox'); box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
@@ -9066,7 +9107,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0700';
+var APP_VER = '2026.12.13-0729';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -11183,7 +11224,7 @@ function qkLopHtml() {
   return `<div class="qk-lops">${[...names, ...extra].map(n => `<button type="button" class="pchip" data-qklop="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}<i>${(cfg.classes[n] || []).length || 'chưa có DS'}</i></button>`).join('') || '<span class="hint">Chưa có lớp nào trong app.</span>'}</div>
     <div class="qk-newlop"><input type="text" id="qkLopIn" placeholder="Lớp chưa có danh sách, ví dụ 10A5" maxlength="20" autocomplete="off" aria-label="Tên lớp chưa có danh sách"><button class="btn" type="button" data-qkact="lopnew">Chấm lớp này</button></div>
     <p class="hint">Lớp chưa có danh sách vẫn chấm được: máy lấy họ tên, SBD trên phiếu. Có danh sách thì máy ghép đúng em, biết em nào chưa nộp phiếu.</p>
-    <div class="btnrow"><button class="btn" type="button" data-qkact="cls">Nhập danh sách lớp</button></div>`;
+    <div class="btnrow"><button class="btn" type="button" data-qkact="cls">Nhập danh sách lớp</button><button class="btn" type="button" data-qkact="rostpl">Tải file mẫu danh sách</button></div>`;
 }
 function qkEnsureBai(lop) {   // chưa có bài thì tạo bài mới theo đề, đáp án đang dùng
   if (baiCur()) return;
@@ -11209,6 +11250,7 @@ $('#quick').addEventListener('click', e => {
   if (act === 'key') { openPane('key'); return; }
   if (act === 'imp') { openPane('key'); setTimeout(() => $('#impBtn')?.click(), 60); return; }
   if (act === 'tpl') { downloadTemplate('cot'); return; }
+  if (act === 'rostpl') { rosTemplate('trong'); return; }
   if (act === 'cls') { cfg.curClass = cfg.classes[lopName()] ? lopName() : cfg.curClass; gTab = 'hs'; openPane('cls'); setTimeout(() => { const nb = $('#clsNew'); if (nb && !cfg.classes[lopName()]) nb.click(); }, 80); return; }
   if (act === 'lopnew') { const v = $('#qkLopIn').value.trim(); if (!v) { $('#qkLopIn').focus(); return; } qkSetLop(v); return; }
 });
