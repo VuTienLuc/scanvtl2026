@@ -835,6 +835,27 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .qk-lops .pchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .qk-lops .pchip[aria-pressed=true] i{color:inherit;opacity:.75}
 .qk-newlop{display:flex;gap:8px}
+.qr-step{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.qr-step+.qr-step{margin-top:12px}
+.qr-step.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.qr-step h4{margin:0;display:flex;align-items:center;gap:8px;font:700 16px var(--f-display)}
+.qr-step .hint{margin:0}
+.qr-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px var(--f-mono);flex:none}
+.qr-link{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qr-link code{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;font:500 13.5px var(--f-mono);padding:9px 10px;border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--sunken);user-select:all}
+.qr-lb{display:inline-flex;gap:6px}
+.qr-show{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;align-items:start}
+.qr-img{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:6px;cursor:zoom-in}
+.qr-img svg{display:block;width:100%;height:auto}
+.qr-info{display:grid;gap:4px;font-size:14px}.qr-info b{font-size:15.5px}
+@media (max-width:640px){.qr-show{grid-template-columns:1fr}.qr-img{max-width:340px}}
+.qr-big{position:fixed;inset:0;z-index:9999;background:#fff;display:grid;place-items:center;align-content:center;gap:10px;padding:16px;cursor:zoom-out}
+.qr-big svg{width:min(92vw,86vh);height:auto}.qr-big p{margin:0;color:#333;font-size:16px}
+.qr-cam{position:relative;display:grid;gap:8px;justify-items:center}
+.qr-cam video{width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);background:#000}
+.qr-frame{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,520px);aspect-ratio:4/3;pointer-events:none;border-radius:var(--r);box-shadow:inset 0 0 0 3px rgba(255,255,255,.65)}
+.qr-got{display:grid;gap:4px;padding:12px;border:1px solid var(--ok);border-left-width:4px;border-radius:var(--r);background:var(--surface);font-size:14.5px}
+.qr-got b{font-size:15.5px}
 .tn-card{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:var(--r);background:var(--surface)}
 .tn-card[data-need="save"],.tn-card[data-need="upd"]{border-left-color:var(--warn)}
 .tn-card .tn-st{margin:0;font-size:15px;line-height:1.45}
@@ -1381,6 +1402,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
             Nhập từ file Excel</button>
           <button class="btn" id="pasteToggle" type="button" aria-expanded="false" aria-controls="pasteBox">Dán từ Excel</button>
+          <button class="btn" id="qrOpen" type="button" data-pane="qr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Mã QR</button>
           <button class="btn" id="tplToggle" type="button" aria-expanded="false" aria-controls="tplBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>File mẫu</button>
         </div>
         <div class="tpl-box" id="tplBox" hidden>
@@ -1880,6 +1902,34 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     </div>
     <div class="panel-body" id="k12Body"></div>
     <input type="file" id="k12In" accept=".xlsx,.xls,.csv" multiple hidden>
+  </div>
+</section>
+<section class="pane" id="paneQr" data-pane-id="qr" role="dialog" aria-modal="true" aria-labelledby="h_qr">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="grow"><h3 id="h_qr">Nhập đáp án bằng mã QR</h3><p class="ph-sub">Máy tính đọc file Excel, hiện mã QR. Điện thoại quét là có đáp án.</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body">
+      <section class="qr-step" id="qrA">
+        <h4><span class="qr-n">1</span>Tạo mã QR từ file Excel đáp án</h4>
+        <p class="hint">Mở link này trên máy tính, chọn file Excel đáp án. Mã QR hiện ngay trên màn hình.</p>
+        <div class="qr-link"><code id="qrLinkA"></code><span class="qr-lb"><button class="btn" type="button" data-qrcopy="A">Sao chép</button><button class="btn" type="button" data-qrshare="A">Gửi</button></span></div>
+        <div class="btnrow"><button class="btn primary-soft" type="button" id="qrPick">Chọn file Excel đáp án</button><button class="btn" type="button" id="qrFromApp">Dùng đáp án đang có trong app</button></div>
+        <input type="file" id="qrFile" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
+        <div id="qrOut" hidden></div>
+      </section>
+      <section class="qr-step" id="qrB">
+        <h4><span class="qr-n">2</span>Quét mã QR trên điện thoại</h4>
+        <p class="hint">Mở link này trên điện thoại, đưa camera vào mã QR đang hiện trên máy tính.</p>
+        <div class="qr-link"><code id="qrLinkB"></code><span class="qr-lb"><button class="btn" type="button" data-qrcopy="B">Sao chép</button><button class="btn" type="button" data-qrshare="B">Gửi</button></span></div>
+        <div class="btnrow"><button class="btn primary" type="button" id="qrCam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Bật camera quét mã</button><button class="btn" type="button" id="qrImgBtn">Chọn ảnh chụp mã QR</button></div>
+        <input type="file" id="qrImg" accept="image/*" hidden>
+        <div class="qr-cam" id="qrCamBox" hidden><video id="qrVideo" playsinline muted autoplay></video><span class="qr-frame" aria-hidden="true"></span><button class="btn" type="button" id="qrCamStop">Tắt camera</button></div>
+        <div id="qrGot" aria-live="polite" hidden></div>
+        <p class="hint">Dùng ứng dụng Camera của điện thoại quét thẳng mã QR cũng được: chạm vào link hiện ra, app mở và hỏi nhập đáp án.</p>
+      </section>
+    </div>
   </div>
 </section>
 <section class="pane" id="paneMau" data-pane-id="mau" role="dialog" aria-modal="true" aria-labelledby="h_mau">
@@ -4652,6 +4702,181 @@ async function importExcel(file) {
     toast(`Không nhận ra bảng đáp án trong ${file.name}. Thầy tải file mẫu để xem cách xếp.`);
   } catch (e) { toast('Không mở được file: ' + (e.message || 'định dạng lạ')); }
 }
+/* ---------- Đáp án qua mã QR: máy tính đọc Excel hiện mã, điện thoại quét để nhập ---------- */
+const QRGEN_SRC = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const JSQR_SRC = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+const WEB_APP = 'https://scanvtl2026.vutienlucnhc.workers.dev/';
+const appBase = () => (!inClaude && /^https?:$/.test(location.protocol) && !/claude|localhost|^app\.test$/.test(location.hostname) ? location.origin + location.pathname : WEB_APP);
+const QS = { stream: null, t: 0, det: null, busy: false, got: null, out: null, warned: 0 };
+let qrCv = null;
+// gói đáp án thành chuỗi ngắn: V1!12.4.6!tên~mã!p1!p2!p3~…  (Đ ghi D, ô trống ghi _, Phần III cách nhau dấu chấm)
+function qrEncode(keys, st, ten) {
+  const p1 = v => parseP1(v).map(x => x === '' ? '_' : x.length > 1 ? `[${x}]` : x).join('');
+  const p2 = v => parseP2(v).map(g => g.map(c => c === '' ? '_' : c === 'Đ' ? 'D' : c).join('')).join('');
+  const p3 = v => parseP3(v).map(x => x === '' ? '_' : x.replace(/\./g, ',').replace(/,/g, "'")).join('.');   // gọn trong link: 1,5 → 1'5, cách nhau dấu chấm
+  const cl = v => String(v ?? '').replace(/[~!]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return [`V1!${st.n1}.${st.n2}.${st.n3}!${cl(ten)}`, ...keys.map(k => [cl(k.code), p1(k.p1), p2(k.p2), p3(k.p3)].join('!'))].join('~');
+}
+function qrDecode(raw) {
+  let t = String(raw || '').trim(); const i = t.indexOf('#da=');
+  if (i >= 0) t = t.slice(i + 4); else if (/^https?:/i.test(t)) return null;
+  try { t = decodeURIComponent(t); } catch (e) {}
+  const P = t.split('~'), h = P[0].split('!'); if (h[0] !== 'V1') return null;
+  const [n1, n2, n3] = String(h[1] || '').split('.').map(Number); if (![n1, n2, n3].every(v => Number.isInteger(v) && v >= 0 && v <= 200)) return null;
+  const keys = P.slice(1).map(x => {
+    const [code = '', a = '', b = '', c = ''] = x.split('!'), bb = b.replace(/D/g, 'Đ'), g = [];
+    for (let j = 0; j < bb.length; j += 4) g.push(bb.slice(j, j + 4));
+    return { code, p1: a, p2: g.join(' '), p3: c.split('.').map(v => v.replace(/'/g, ',')).join(' ') };
+  });
+  return keys.length ? { n1, n2, n3, ten: h.slice(2).join(' '), keys } : null;
+}
+function qrLinks() { const b = appBase(); return { A: b + '#taoqr', B: b + '#quetqr' }; }
+function renderQr() {
+  const L = qrLinks(); $('#qrLinkA').textContent = L.A; $('#qrLinkB').textContent = L.B;
+  $('#qrFromApp').hidden = !cfg.keys.some(k => !k.sample && n1Of(k) + n2Of(k) + n3Of(k) > 0);
+  ['A', 'B'].forEach(x => $('#qr' + x).classList.remove('focus'));
+}
+function qrFocus(x) { const el = $('#qr' + x); if (!el) return; el.classList.add('focus'); setTimeout(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); }
+function qrSvg(q) {
+  const n = q.getModuleCount(), m = 4; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="Mã QR đáp án"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+async function qrMake(keys, st, ten) {
+  try { if (!window.qrcode) await loadScript(QRGEN_SRC); } catch (e) { toast(e.message); return; }
+  const url = appBase() + '#da=' + encodeURIComponent(qrEncode(keys, st, ten));
+  let q = null;
+  for (const lv of ['M', 'L']) { try { q = qrcode(0, lv); q.addData(url, 'Byte'); q.make(); break; } catch (e) { q = null; } }
+  if (!q) { toast(`Đáp án ${keys.length} mã đề quá dài cho một mã QR. Thầy chia file làm hai lần.`); return; }
+  QS.out = { q, url, keys, st, ten };
+  const box = $('#qrOut'); box.hidden = false;
+  box.innerHTML = `<div class="qr-show"><div class="qr-img">${qrSvg(q)}</div>
+    <div class="qr-info"><b>${keys.length} mã đề · ${st.n1} + ${st.n2} + ${st.n3} câu</b>
+      <span>Mã đề: ${esc(keys.map(k => k.code || '(không mã)').slice(0, 24).join(', '))}${keys.length > 24 ? '…' : ''}</span>
+      ${ten ? `<span>Từ: ${esc(ten)}</span>` : ''}
+      <span class="muted">Mã cỡ ${q.getModuleCount()}×${q.getModuleCount()} ô${q.getModuleCount() > 81 ? ' · mã dày, thầy phóng to màn hình khi quét' : ''}</span>
+      <div class="btnrow"><button class="btn" type="button" data-qr="big">Phóng to</button><button class="btn" type="button" data-qr="png">Tải ảnh mã QR</button><button class="btn" type="button" data-qr="url">Sao chép link nhập</button></div>
+    </div></div>
+    <p class="hint">Trên điện thoại: mở app, vào Đáp án, bấm <b>Mã QR</b> rồi <b>Bật camera quét mã</b>.</p>`;
+  setTimeout(() => box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+}
+async function qrFromFile(file) {
+  try {
+    if (!window.XLSX) await loadScript(XLSX_SRC);
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    for (const name of wb.SheetNames) {
+      const res = keysFromGrid(XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' }));
+      if (!res.length) continue;
+      const keys = res.map(k => { const g = []; for (let i = 0; i < k.ds.length; i += 4) g.push(k.ds.slice(i, i + 4).join('')); return { code: k.code, p1: k.p1.join(''), p2: g.join(' '), p3: k.p3.join(' ') }; });
+      const st = { n1: Math.max(...res.map(k => k.p1.length)), n2: Math.max(...res.map(k => Math.ceil(k.ds.length / 4))), n3: Math.max(...res.map(k => k.p3.length)) };
+      await qrMake(keys, st, file.name.replace(/\.[^.]+$/, '')); return;
+    }
+    toast(`Không nhận ra bảng đáp án trong ${file.name}. Thầy tải file mẫu ở trang Đáp án để xem cách xếp.`);
+  } catch (e) { toast('Không mở được file: ' + (e.message || 'định dạng lạ')); }
+}
+function qrPng() {
+  const o = QS.out; if (!o) return;
+  const n = o.q.getModuleCount(), m = 4, px = Math.max(6, Math.floor(1200 / (n + 2 * m))), W = (n + 2 * m) * px;
+  const c = document.createElement('canvas'); c.width = W; c.height = W + 70; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (o.q.isDark(r, k)) x.fillRect((k + m) * px, (r + m) * px, px, px);
+  x.font = '600 28px sans-serif'; x.textAlign = 'center'; x.fillText(`${o.ten ? o.ten + ' · ' : ''}${o.keys.length} mã đề · ${o.st.n1}+${o.st.n2}+${o.st.n3}`.slice(0, 70), W / 2, W + 40);
+  c.toBlob(b => b && saveFile(`ma-qr-dap-an${o.ten ? '-' + slug(o.ten) : ''}.png`, b, 'Đã lưu ảnh mã QR'), 'image/png');
+}
+function qrBig() {
+  const o = QS.out; if (!o) return;
+  const ov = document.createElement('div'); ov.className = 'qr-big'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Mã QR phóng to');
+  ov.innerHTML = `${qrSvg(o.q)}<p>${o.keys.length} mã đề · ${o.st.n1} + ${o.st.n2} + ${o.st.n3} câu · chạm để đóng</p>`;
+  ov.addEventListener('click', () => ov.remove()); document.body.append(ov);
+}
+// đọc mã QR: BarcodeDetector nếu máy có, không thì jsQR
+async function qrDecodeImg(src, w, h, big) {
+  if (QS.det) { try { const r = await QS.det.detect(src); if (r && r[0]) return r[0].rawValue; if (!big) return null; } catch (e) {} }
+  if (!window.jsQR) { try { await loadScript(JSQR_SRC); } catch (e) { return null; } }
+  const sc = Math.min(1, (big ? 1800 : 1100) / Math.max(w, h)), cw = Math.round(w * sc), ch = Math.round(h * sc);
+  const c = qrCv || (qrCv = document.createElement('canvas')); c.width = cw; c.height = ch;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, cw, ch);
+  const r = jsQR(x.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: big ? 'attemptBoth' : 'dontInvert' });
+  return r ? r.data : null;
+}
+async function qrDetInit() {
+  if (QS.det !== null) return;
+  QS.det = false;
+  if ('BarcodeDetector' in window) { try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) QS.det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+  if (!QS.det && !window.jsQR) loadScript(JSQR_SRC).catch(() => {});
+}
+async function qrCamStart() {
+  if (QS.stream) return;
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Trình duyệt này không mở được camera. Thầy chụp mã QR rồi bấm Chọn ảnh chụp mã QR.'); return; }
+  try { QS.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+  catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Thầy cho phép app dùng camera rồi bấm lại.' : 'Chưa mở được camera. Thầy chụp mã QR rồi bấm Chọn ảnh chụp mã QR.'); return; }
+  const v = $('#qrVideo'); v.srcObject = QS.stream; $('#qrCamBox').hidden = false; $('#qrGot').hidden = true; QS.warned = 0;
+  try { await v.play(); } catch (e) {}
+  await qrDetInit(); qrTick();
+  setTimeout(() => $('#qrCamBox').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+}
+function qrCamStop() {
+  clearTimeout(QS.t); QS.t = 0;
+  if (QS.stream) { QS.stream.getTracks().forEach(t => t.stop()); QS.stream = null; }
+  const v = $('#qrVideo'); if (v) v.srcObject = null; const b = $('#qrCamBox'); if (b) b.hidden = true;
+}
+async function qrTick() {
+  if (!QS.stream) return;
+  const v = $('#qrVideo');
+  if (v.readyState >= 2 && v.videoWidth && !QS.busy) {
+    QS.busy = true;
+    try { const t = await qrDecodeImg(v, v.videoWidth, v.videoHeight, false); if (t && qrGot(t)) { QS.busy = false; qrCamStop(); return; } } catch (e) {}
+    QS.busy = false;
+  }
+  QS.t = setTimeout(qrTick, 160);
+}
+async function qrFromImage(file) {
+  try {
+    await qrDetInit();
+    const bmp = await createImageBitmap(file);
+    const t = await qrDecodeImg(bmp, bmp.width, bmp.height, true);
+    if (!t) { toast('Không thấy mã QR trong ảnh. Thầy chụp gần hơn, rõ nét, đủ cả bốn góc mã.'); return; }
+    if (!qrGot(t)) toast('Mã QR này không phải mã đáp án của Chấm Phiếu VTL.');
+  } catch (e) { toast('Không mở được ảnh: ' + (e.message || 'lỗi')); }
+}
+// đọc được mã: hỏi lại trước khi thay đáp án
+function qrGot(text) {
+  const p = qrDecode(text);
+  if (!p) { if (Date.now() - QS.warned > 4000) { QS.warned = Date.now(); toast('Mã QR này không phải mã đáp án của app'); } return false; }
+  QS.got = p; try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  const b = baiCur(), has = cfg.keys.some(k => !k.sample && n1Of(k) + n2Of(k) + n3Of(k) > 0);
+  const diff = p.n1 !== cfg.n1 || p.n2 !== cfg.n2 || p.n3 !== cfg.n3, G = graded().length;
+  const box = $('#qrGot'); box.hidden = false;
+  box.innerHTML = `<div class="qr-got"><b>Đã đọc mã QR: ${p.keys.length} mã đề · ${p.n1} + ${p.n2} + ${p.n3} câu</b>
+    <span>Mã đề: ${esc(p.keys.map(k => k.code || '(không mã)').slice(0, 24).join(', '))}${p.keys.length > 24 ? '…' : ''}</span>
+    ${p.ten ? `<span>Từ file: ${esc(p.ten)}</span>` : ''}
+    <span>Nhập vào bài <b>${esc(b ? b.ten || 'chưa đặt tên' : 'đang chấm')}</b>${has ? ', thay đáp án đang có' : ''}${diff ? `. Cấu trúc đổi từ ${cfg.n1}+${cfg.n2}+${cfg.n3} sang ${p.n1}+${p.n2}+${p.n3}` : ''}${G ? `. ${G} phiếu đã chấm sẽ tính lại điểm` : ''}.</span>
+    <div class="btnrow"><button class="btn primary" type="button" data-qr="apply">Nhập đáp án</button><button class="btn" type="button" data-qr="again">Quét lại</button></div></div>`;
+  setTimeout(() => box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+  return true;
+}
+function qrApply() {
+  const p = QS.got; if (!p) return;
+  const old = JSON.parse(JSON.stringify({ keys: cfg.keys, n1: cfg.n1, n2: cfg.n2, n3: cfg.n3 }));
+  const redo = () => { sheets.forEach(s => s.data && padData(s.data)); saveCfg(); renderFmt(); renderKeys(); keyChanged(); renderAll(); };
+  fmtSug = null; Object.assign(cfg, { n1: p.n1, n2: p.n2, n3: p.n3 }); cfg.keys = p.keys.map(k => ({ code: k.code, p1: k.p1, p2: k.p2, p3: k.p3 }));
+  redo(); try { renderFmtSug(); } catch (e) {}
+  QS.got = null; $('#qrGot').hidden = true;
+  openPane('key'); setKeyOpen(true);
+  toast(`Đã nhập ${p.keys.length} mã đề từ mã QR`, { label: 'Hoàn tác', fn: () => { Object.assign(cfg, old); redo(); } });
+}
+function qrShare(x) {
+  const u = qrLinks()[x], title = x === 'A' ? 'Tạo mã QR đáp án (mở trên máy tính)' : 'Quét mã QR đáp án (mở trên điện thoại)';
+  if (navigator.share) navigator.share({ title, url: u }).catch(() => {}); else copyText(u, 'Đã sao chép link');
+}
+function qrHash() {
+  const h = location.hash || ''; if (!/^#(da=|taoqr$|quetqr$)/.test(h)) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (h.startsWith('#da=')) { openPane('qr'); if (!qrGot(h)) toast('Link không chứa đáp án đọc được'); else qrFocus('B'); }
+  else if (h === '#taoqr') { openPane('qr'); qrFocus('A'); }
+  else { openPane('qr'); qrFocus('B'); qrCamStart(); }
+}
+window.addEventListener('hashchange', () => { try { qrHash(); } catch (e) {} });
 let saveCapture = null;   // mảng: gom file lại (tải trọn bộ phiếu mẫu) thay vì lưu từng file
 async function saveFile(name, blob, okMsg) {
   if (saveCapture) { saveCapture.push({ name, blob }); return; }
@@ -6263,7 +6488,7 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { k12: '#paneK12', mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { qr: '#paneQr', k12: '#paneK12', mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
   const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#qcScan').hidden || !$('#qcShow').hidden || !$('#ovVan').hidden || !!openPaneId;
@@ -6282,12 +6507,14 @@ function openPane(id) {
   if (id === 'qc') renderQc();
   if (id === 'mau') renderMau();
   if (id === 'k12') k12Open();
+  if (id === 'qr') renderQr(); else qrCamStop();
   el.querySelector('.panel-body').scrollTop = 0;
   el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
 function closePane() {
   if (!openPaneId) return;
   if (openPaneId === 'sheets' && selMode) { selMode = false; selIds.clear(); renderSheets(); }
+  if (openPaneId === 'qr') qrCamStop();
   if (openPaneId === 'cls') { const b = baiCur(); if (b && b.lop && cfg.classes[b.lop] && cfg.curClass !== b.lop && sheets.length) { cfg.curClass = b.lop; cfg.rep.lop = b.lop; saveCfg(); rematchAll(false); renderAll(); } }
   $(PANES[openPaneId]).classList.remove('open'); openPaneId = null; syncLock(); renderTiles();
   paneOpener?.focus?.({ preventScroll: true }); paneOpener = null;
@@ -6424,6 +6651,24 @@ $('#pasteGo').addEventListener('click', () => {
   if (applyImport(aoa, 'nội dung đã dán')) { $('#pasteTa').value = ''; $('#pasteBox').hidden = true; $('#pasteToggle').setAttribute('aria-expanded', 'false'); }
 });
 $('#tplBtn').addEventListener('click', () => downloadTemplate('cot'));
+$('#qrPick').addEventListener('click', () => $('#qrFile').click());
+$('#qrFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) qrFromFile(f); });
+$('#qrFromApp').addEventListener('click', () => { const b = baiCur(); qrMake(cfg.keys.filter(k => !k.sample), { n1: cfg.n1, n2: cfg.n2, n3: cfg.n3 }, b ? b.ten : ''); });
+$('#qrCam').addEventListener('click', qrCamStart);
+$('#qrCamStop').addEventListener('click', qrCamStop);
+$('#qrImgBtn').addEventListener('click', () => $('#qrImg').click());
+$('#qrImg').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) qrFromImage(f); });
+$('#paneQr').addEventListener('click', e => {
+  const c = e.target.closest('[data-qrcopy]'); if (c) { copyText(qrLinks()[c.dataset.qrcopy], 'Đã sao chép link'); return; }
+  const sh = e.target.closest('[data-qrshare]'); if (sh) { qrShare(sh.dataset.qrshare); return; }
+  const a = e.target.closest('[data-qr]'); if (!a) return;
+  const k = a.dataset.qr;
+  if (k === 'apply') qrApply();
+  else if (k === 'again') { QS.got = null; $('#qrGot').hidden = true; qrCamStart(); }
+  else if (k === 'png') qrPng();
+  else if (k === 'big') qrBig();
+  else if (k === 'url' && QS.out) copyText(QS.out.url, 'Đã sao chép link nhập đáp án. Mở link này trên điện thoại là nhập được.');
+});
 $('#tplToggle').addEventListener('click', () => {
   const box = $('#tplBox'), on = box.hidden; box.hidden = !on; $('#tplToggle').setAttribute('aria-expanded', String(on));
   $('#tplStruct').textContent = `${cfg.n1} + ${cfg.n2} + ${cfg.n3} câu`;
@@ -9186,7 +9431,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0744';
+var APP_VER = '2026.12.13-0913';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -11294,7 +11539,7 @@ function qkKeyHtml() {
     return `<span class="qk-key ${ok ? 'ok' : 'no'}">Mã ${esc(k.code || '?')}${k.sample ? ' · ví dụ' : ok ? ' · đủ' : ` · thiếu ${need}`}</span>`; }).join('');
   return `<label class="field qk-f"><span>Cấu trúc đề</span><select id="qkFmt">${cur < 0 ? `<option value="" selected>${esc(structName())} (đang dùng)</option>` : ''}${all.map((p, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
     <div class="qk-keys">${keys}</div>
-    <div class="btnrow"><button class="btn primary-soft" type="button" data-qkact="key">Nhập, sửa đáp án</button><button class="btn" type="button" data-qkact="imp">Dán hoặc nhập từ Excel</button><button class="btn" type="button" data-qkact="tpl">Tải file mẫu</button></div>
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-qkact="key">Nhập, sửa đáp án</button><button class="btn" type="button" data-qkact="imp">Dán hoặc nhập từ Excel</button><button class="btn" type="button" data-qkact="tpl">Tải file mẫu</button><button class="btn" type="button" data-qkact="qr">Quét mã QR đáp án</button></div>
     <p class="hint">Mỗi mã đề một dòng đáp án. Điểm từng phần, thêm mã đề, chấm theo câu: mở “Nhập, sửa đáp án”.</p>`;
 }
 function qkLopHtml() {
@@ -11329,6 +11574,7 @@ $('#quick').addEventListener('click', e => {
   if (act === 'key') { openPane('key'); return; }
   if (act === 'imp') { openPane('key'); setTimeout(() => $('#impBtn')?.click(), 60); return; }
   if (act === 'tpl') { downloadTemplate('cot'); return; }
+  if (act === 'qr') { openPane('qr'); qrFocus('B'); return; }
   if (act === 'rostpl') { rosTemplate('trong'); return; }
   if (act === 'cls') { cfg.curClass = cfg.classes[lopName()] ? lopName() : cfg.curClass; gTab = 'hs'; openPane('cls'); setTimeout(() => { const nb = $('#clsNew'); if (nb && !cfg.classes[lopName()]) nb.click(); }, 80); return; }
   if (act === 'lopnew') { const v = $('#qkLopIn').value.trim(); if (!v) { $('#qkLopIn').focus(); return; } qkSetLop(v); return; }
@@ -11873,7 +12119,7 @@ function ensureMonDe() {
 }
 { const m0 = cfg.van.mon; for (const m of ['toan', 'van']) { cfg.van.mon = m; ensureMonDe(); } cfg.van.mon = m0 === 'toan' ? 'toan' : 'van'; }
 renderFmt(); renderKeys(); setKeyOpen(cfg.keyOpen !== false); setClsOpen(cfg.clsOpen !== false); renderGas(); renderEngine(); renderAll(); renderVan(); renderSet();
-psRestore().then(() => k12Load()).then(() => renderTiles()).catch(() => {});
+psRestore().then(() => k12Load()).then(() => renderTiles()).catch(() => {}).then(() => { try { qrHash(); } catch (e) {} });
 try {   // mỗi lần lên bản mới: giữ một bản sao cấu hình (lớp, bài, đáp án) của bản trước
   if (localStorage.getItem('cham-phieu-ai-ver') !== APP_VER) { const c0 = localStorage.getItem(LS); if (c0) localStorage.setItem(LS + '-bak', c0); localStorage.setItem('cham-phieu-ai-ver', APP_VER); }
 } catch (e) {}
