@@ -807,6 +807,16 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .qk-lops .pchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .qk-lops .pchip[aria-pressed=true] i{color:inherit;opacity:.75}
 .qk-newlop{display:flex;gap:8px}
+.tn-card{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:var(--r);background:var(--surface)}
+.tn-card[data-need="save"],.tn-card[data-need="upd"]{border-left-color:var(--warn)}
+.tn-card .tn-st{margin:0;font-size:15px;line-height:1.45}
+.tn-card .ok{color:var(--ok)}.tn-card .w{color:var(--warn)}
+.tn-card .hint{margin:0}
+.tn-ch{font-size:14px}.tn-ch span{color:var(--muted)}
+.tn-ch ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
+.tn-ch s{color:var(--muted)}
+.qk-pa{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.qk-pa .ok{color:var(--ok);font-weight:600;font-size:14px}
+.kb-re{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .tpl-box{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .tpl-box .hint{margin:0}
 .tpl-list{display:grid;gap:6px}
@@ -3520,7 +3530,7 @@ function renderResults() {
   const bins = Array(11).fill(0); scored.forEach(t => { bins[Math.max(0, Math.min(10, Math.floor(t / mx * 10 + 1e-9)))]++; });
   const top = Math.max(1, ...bins);
   const review = rows.filter(r => flags(r.s).length).length;
-  B.innerHTML = `
+  B.innerHTML = `${(() => { try { return tnCardHtml(); } catch (e) { return ''; } })()}
     <div class="stats">
       <div class="stat"><b>${rows.length}</b><span>phiếu đã chấm</span></div>
       <div class="stat"><b>${scored.length ? fmt(avg) : '–'}</b><span>điểm trung bình</span></div>
@@ -7946,7 +7956,10 @@ function todoRow(p) {
   if (d) meta.push(p.later && p.st === 'todo' ? `KT ngày ${d}` : d);
   const pct = p.n ? Math.min(1, p.saved / p.n) : 0, pct2 = p.n ? Math.min(1, p.got / p.n) : 0;
   const bar = p.n && p.st !== 'todo' ? `<span class="todo-bar" aria-hidden="true"><i style="width:${(pct * 100).toFixed(1)}%"></i>${pct2 > pct ? `<i style="width:${(pct2 * 100).toFixed(1)}%"></i>` : ''}</span>` : '';
-  const go = p.cur ? (p.keyOk ? `<button class="btn primary todo-go" type="button" data-todo-scan>Quét</button>` : `<button class="btn primary-soft todo-go" type="button" data-pane="key">Đáp án</button>`)
+  const tn = p.cur ? (() => { try { return tnState(); } catch (e) { return null; } })() : null;
+  if (tn && tn.need === 'upd' && tn.ch.length) meta.push(`<span class="w">${tn.ch.length} em đổi điểm</span>`);
+  const go = p.cur && tn && tn.need && p.st === 'done' ? `<button class="btn primary todo-go" type="button" data-tn="save">${tn.need === 'save' ? 'Lưu' : 'Cập nhật'}</button>`
+    : p.cur ? (p.keyOk ? `<button class="btn primary todo-go" type="button" data-todo-scan>Quét</button>` : `<button class="btn primary-soft todo-go" type="button" data-pane="key">Đáp án</button>`)
     : p.st === 'done' ? (p.ses ? `<button class="btn todo-go" type="button" data-todo-kq="${id}" aria-label="Xem kết quả ${esc(b.ten || 'bài')}">Xem</button>` : '') : `<button class="btn todo-go" type="button" data-todo-use="${id}" aria-label="Chấm ${esc(b.ten || 'bài')}${b.lop ? ' lớp ' + esc(b.lop) : ''}">Chấm</button>`;
   return `<li class="todo-it" data-st="${st}"><button class="todo-main" type="button" ${p.cur ? 'data-pane="bai"' : p.st === 'done' && p.ses ? `data-todo-kq="${id}"` : `data-todo-use="${id}"`}>
     <span class="todo-t">${b.lop ? `<span class="todo-lop">${esc(b.lop)}</span>` : ''}<b>${esc(b.ten || 'Bài chưa đặt tên')}</b></span>
@@ -8000,7 +8013,8 @@ $('#todo').addEventListener('click', e => {
 });
 function renderKeyBai() {
   const b = baiCur(), el = $('#keyBai'); if (!el) return;
-  el.innerHTML = b ? `<span>Đáp án của bài <b>${esc(b.ten || 'chưa đặt tên')}</b> · ${esc(baiMeta(b))}</span><button class="btn" type="button" data-pane="bai">Đổi bài</button>`
+  const ng = graded().length, sv = (() => { try { return tnTest(cfg.curBai); } catch (e) { return null; } })();
+  el.innerHTML = b ? `<span>Đáp án của bài <b>${esc(b.ten || 'chưa đặt tên')}</b> · ${esc(baiMeta(b))}${ng ? `<small class="kb-re">Đã chấm ${ng} phiếu. Sửa đáp án là điểm tự tính lại${sv ? ', sổ điểm tự cập nhật' : ''}.</small>` : ''}</span><button class="btn" type="button" data-pane="bai">Đổi bài</button>`
     : `<span>Đáp án này chưa gắn với bài nào.</span><button class="btn" type="button" data-pane="bai">Tạo bài</button>`;
 }
 function renderBai(full) {
@@ -8043,7 +8057,7 @@ function renderBai(full) {
     const on = x.id === cfg.curBai, ok = baiKeyOk(x);
     return `<div class="bai-row${on ? ' cur' : ''}"><div>${on ? '<span class="tag">ĐANG CHẤM</span>' : ''}<b>${esc(x.ten || 'Bài chưa đặt tên')}</b>
       <small>${esc(baiMeta(x))} · ${esc(baiStruct(x))} · ${(x.keys || []).length} mã đề${ok ? '' : ' · <span class="no">thiếu đáp án</span>'}${(() => { const k = on ? { g: graded().length } : x.kq; return k && k.g ? ` · <span class="kq">${k.g} phiếu đã chấm${!on && k.avg != null ? ', TB ' + fmt(k.avg) : ''}</span>` : ''; })()}${x.tep && Object.keys(x.tep).length ? ` · ${Object.keys(x.tep).length} file PDF đã lưu` : ''}</small></div>
-      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>${graded().length || x.tep ? `<button class="btn" type="button" data-pane="res">Kết quả</button>` : ''}` : `${(x.kq && x.kq.g) || x.tep ? `<button class="btn primary-soft" type="button" data-bai-kq="${esc(x.id)}">Xem kết quả</button>` : ''}<button class="btn${x.kq && x.kq.g ? '' : ' primary-soft'}" type="button" data-bai-use="${esc(x.id)}">${x.kq && x.kq.g ? 'Chấm tiếp' : 'Chấm bài này'}</button>`}
+      <div class="acts">${on ? `<button class="btn" type="button" data-pane="key">Đáp án</button>${graded().length || x.tep ? `<button class="btn" type="button" data-pane="res">Kết quả</button>` : ''}` : `${(x.kq && x.kq.g) || x.tep ? `<button class="btn primary-soft" type="button" data-bai-kq="${esc(x.id)}">Xem kết quả</button>` : ''}<button class="btn${x.kq && x.kq.g ? '' : ' primary-soft'}" type="button" data-bai-use="${esc(x.id)}">${x.kq && x.kq.g ? 'Chấm tiếp' : 'Chấm bài này'}</button>${x.kq && x.kq.g ? `<button class="btn" type="button" data-bai-key="${esc(x.id)}">Sửa đáp án</button>` : ''}`}
       <button class="btn" type="button" data-bai-dup="${esc(x.id)}" aria-label="Nhân bản ${esc(x.ten)}">Nhân bản</button>
       <button class="btn" type="button" data-bai-del="${esc(x.id)}" aria-label="Xóa bài ${esc(x.ten)}">Xóa</button></div></div>`;
   }).join('');
@@ -8208,6 +8222,7 @@ function baiDel(id) {
 $('#paneBai').addEventListener('click', e => {
   const u = e.target.closest('[data-bai-use]'); if (u) { baiUse(u.dataset.baiUse); return; }
   const kq = e.target.closest('[data-bai-kq]'); if (kq) { baiUse(kq.dataset.baiKq).then(ok => { if (ok) openPane('res'); }); return; }
+  const ky = e.target.closest('[data-bai-key]'); if (ky) { baiUse(ky.dataset.baiKey).then(ok => { if (ok) openPane('key'); }); return; }
   const d = e.target.closest('[data-bai-dup]'); if (d) { baiDup(d.dataset.baiDup); return; }
   const x = e.target.closest('[data-bai-del]'); if (x) { baiDel(x.dataset.baiDel); return; }
   const w = e.target.closest('[data-bw]'); if (w) { baiPendingGo(w.dataset.bw); return; }
@@ -8314,7 +8329,7 @@ async function gbRegrade(ids) {
   for (const id of ids) {
     const b = (cfg.bais || []).find(x => x.id === id); if (!b) continue;
     for (const t of [...GB.tests.values()].filter(t => t.loai === 'tn' && t.bai === id)) {
-      let ch = 0, skip = 0;
+      let ch = 0, skip = 0; const chL = [];
       const nt = JSON.parse(JSON.stringify(t));
       withBai(b, () => {
         const mx = maxScore() || 10, R = [];
@@ -8324,7 +8339,7 @@ async function gbRegrade(ids) {
           R.push({ h, g });
           if (h.sua) { skip++; return; }
           const d = r2(g.total / mx * 10), goc = r2(g.total);
-          if (d !== h.d || goc !== h.goc) { h.d = d; h.goc = goc; ch++; }
+          if (d !== h.d || goc !== h.goc) { if (d !== h.d) chL.push({ ten: h.ten || '', sbd: h.sbd || '', from: h.d, to: d }); h.d = d; h.goc = goc; ch++; }
         });
         nt.max = r2(mx);
         const codes = [...new Set(R.map(x => x.g.k.code))];
@@ -8336,11 +8351,98 @@ async function gbRegrade(ids) {
           nt.qs = qs;
         }
       });
+      if (chL.length) TN_LAST[id] = { at: Date.now(), lop: t.lop, ch: chL };
       if (ch || JSON.stringify(nt.qs) !== JSON.stringify(t.qs) || nt.max !== t.max) { await gbPut(nt); if (ch) out.push(`lớp ${t.lop} (${ch} em${skip ? `, giữ ${skip} điểm sửa tay` : ''})`); }
     }
   }
-  if (out.length) toast(`Đã tính lại điểm trong sổ: ${out.join(' · ')}`, { label: 'Mở sổ điểm', fn: () => gbGoto(cfg.curClass || (baiCur() && baiCur().lop), 'so') });
+  if (out.length) toast(`Đã tính lại điểm trong sổ: ${out.join(' · ')}`, { label: 'Xem', fn: () => openPane('res') });
+  if (openPaneId === 'res') renderResults();
 }
+
+/* ---------- Lưu kết quả bài gọn một chạm; mở lại để chấm tiếp hoặc sửa đáp án ---------- */
+var TN_LAST = {};   // lần sửa đáp án gần nhất của từng bài: những em đổi điểm
+function tnTest(bid) {
+  if (!GB.ready || !bid) return null; let t = null;
+  for (const x of GB.tests.values()) if (x.loai === 'tn' && x.bai === bid && (!t || (x.created || 0) > (t.created || 0))) t = x;
+  return t;
+}
+// so điểm đang chấm với điểm đã lưu trong sổ
+function tnDiff() {
+  const t = tnTest(cfg.curBai), src = gbSrc('tn');
+  if (!t) return { t: null, src, ch: [], add: 0, n: src.hs.length };
+  const ix = gbIndex(t), ch = []; let add = 0;
+  src.hs.forEach(h => {
+    const o = gbGet(ix, h); if (!o || o.d === undefined || o.d === null || o.d === '') { add++; return; }
+    if (o.sua) return;
+    if (Math.abs((+o.d || 0) - h.d) > 1e-6) ch.push({ ten: h.ten || o.ten || '', sbd: h.sbd || o.sbd || '', from: +o.d, to: h.d });
+  });
+  return { t, src, ch, add, n: src.hs.length };
+}
+// ghi điểm mới vào cột sổ của bài: sửa em đã có (trừ ô sửa tay), thêm em mới chấm; không xóa em nào
+async function tnResync() {
+  const x = tnDiff(); if (!x.t || (!x.ch.length && !x.add)) return { ...x, ok: true };
+  const t = JSON.parse(JSON.stringify(x.t)), ix = gbIndex(t);
+  t.hs = t.hs || [];
+  x.src.hs.forEach(h => {
+    const o = gbGet(ix, h); if (!o) { t.hs.push(h); return; }
+    if (o.sua) return;
+    Object.assign(o, { d: h.d, goc: h.goc, bl: h.bl }); if (h.nx) o.nx = h.nx; if (h.sbd && !o.sbd) o.sbd = h.sbd; if (h.stt && !o.stt) o.stt = h.stt;
+  });
+  t.max = x.src.max; if (x.src.qs.length) t.qs = x.src.qs;
+  const ok = await gbPut(t);
+  if (ok && x.ch.length) TN_LAST[cfg.curBai] = { at: Date.now(), lop: t.lop, ch: x.ch };
+  return { ...x, ok };
+}
+async function tnSave() {
+  const b = baiCur();
+  if (!graded().length) { toast('Chưa có phiếu nào chấm xong'); return; }
+  if (!GB.ready) { toast('Sổ điểm đang mở, thầy bấm lại sau giây lát'); return; }
+  try { await psFlushWait(); } catch (e) {}
+  const t0 = tnTest(cfg.curBai);
+  if (t0) {
+    const r = await tnResync();
+    if (!r.ok) { toast('Chưa lưu được sổ điểm. Thầy thử lại.'); return; }
+    const p = []; if (r.ch.length) p.push(`${r.ch.length} em đổi điểm`); if (r.add) p.push(`thêm ${r.add} em`);
+    toast(p.length ? `Đã cập nhật sổ điểm lớp ${t0.lop}: ${p.join(', ')}` : `Sổ điểm lớp ${t0.lop} đã khớp với bài chấm`, { label: 'Mở sổ điểm', fn: () => gbGoto(t0.lop, 'so') });
+  } else {
+    const d = gbDraftGet('tn');
+    if (b) { d.setLop = d.setTen = d.setKieu = d.setNgay = false; gbDraftGet('tn'); }
+    if (!cleanLop(d.lop)) { toast('Bài này chưa ghi lớp. Thầy ghi lớp rồi bấm Lưu lại.'); openPane('bai'); setTimeout(() => $('#bcLop')?.focus(), 200); return; }
+    await gbSave('tn');
+  }
+  renderAll(); renderBai();
+}
+function tnState() {
+  const G = graded().length; if (!G || !GB.ready) return null;
+  const x = tnDiff();
+  return { ...x, need: !x.t ? 'save' : (x.ch.length || x.add) ? 'upd' : '' };
+}
+function tnCardHtml() {
+  const b = baiCur(), x = tnState(); if (!x) return '';
+  const lop = x.t ? x.t.lop : (b?.lop || '');
+  const sc = v => fmt(v);
+  let st = '', btn = '';
+  if (x.need === 'save') {
+    st = `<b>Chưa lưu vào sổ điểm.</b> Phiếu đã cất trong máy theo bài${b ? ` “${esc(b.ten || '')}”` : ''}, đóng app vẫn còn.`;
+    btn = `<button class="btn primary" type="button" data-tn="save">Lưu ${x.n} điểm vào sổ${lop ? ' lớp ' + esc(lop) : ''}</button>`;
+  } else if (x.need === 'upd') {
+    const p = []; if (x.ch.length) p.push(`${x.ch.length} em đổi điểm`); if (x.add) p.push(`${x.add} em mới chấm thêm`);
+    st = `<b class="w">Sổ điểm lớp ${esc(lop)} chưa khớp:</b> ${p.join(', ')}.`;
+    btn = `<button class="btn primary" type="button" data-tn="save">Cập nhật sổ điểm</button>`;
+  } else st = `<b class="ok">Đã lưu vào sổ điểm lớp ${esc(lop)}</b> · ${x.n} em · điểm khớp với bài chấm.`;
+  const last = TN_LAST[cfg.curBai], L = x.ch.length ? x.ch : (last && Date.now() - last.at < 36e5 ? last.ch : []);
+  const lst = L.length ? `<div class="tn-ch"><span>${x.ch.length ? 'Điểm thay đổi (thang 10)' : 'Lần sửa đáp án vừa rồi, sổ đã cập nhật'}:</span><ul>${L.slice(0, 8).map(c => `<li>${esc(c.ten || 'SBD ' + c.sbd)} <s>${sc(c.from)}</s> → <b>${sc(c.to)}</b></li>`).join('')}${L.length > 8 ? `<li>… và ${L.length - 8} em nữa</li>` : ''}</ul></div>` : '';
+  return `<section class="tn-card" id="tnCard" data-need="${x.need}"><p class="tn-st">${st}</p>${lst}
+    <div class="btnrow">${btn}<button class="btn" type="button" data-tn="more">Chấm tiếp</button><button class="btn" type="button" data-tn="key">Sửa đáp án</button></div>
+    <p class="hint">Sửa đáp án thì điểm tự tính lại${x.t ? ' và sổ điểm tự cập nhật (trừ ô thầy sửa tay)' : ''}. Lần sau mở lại bài ở trang chủ, mục Bài cần chấm.</p></section>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tn]'); if (!b) return;
+  const a = b.dataset.tn;
+  if (a === 'save') { b.disabled = true; tnSave().finally(() => { b.disabled = false; }); return; }
+  if (a === 'key') { openPane('key'); return; }
+  if (a === 'more') { closePane(); if (!$('#ov2').hidden) closeSummary(); setTimeout(() => { const q = $('#quick'); if (q) q.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); toast('Quét hoặc tải thêm phiếu, điểm cộng vào bài này'); }
+});
 
 
 /* ---------- Lớp: thông tin, đổi tên, kiểm tra danh sách, tìm học sinh ---------- */
@@ -8964,7 +9066,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0628';
+var APP_VER = '2026.12.13-0700';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -11062,7 +11164,7 @@ function renderQuick() {
   const G = graded(), nW = sheets.filter(x => x.status === 'wait' || x.status === 'busy').length, nE = sheets.filter(x => x.status === 'error').length;
   const pr = $('#qkProg'), got = new Set(G.map(({ s }) => s.match && s.match.how !== 'none' && s.match.stt ? s.match.stt : null).filter(Boolean)).size;
   pr.hidden = !sheets.length;
-  if (sheets.length) pr.innerHTML = `<span><b>${G.length}</b> phiếu đã chấm${R.length ? ` · <b>${Math.min(got || G.length, R.length)}</b>/${R.length} em` : ''}${nW ? ` · ${nW} đang chờ` : ''}${nE ? ` · <span class="w">${nE} lỗi</span>` : ''}</span><button class="btn link" type="button" data-pane="res">Xem kết quả</button>`;
+  if (sheets.length) pr.innerHTML = `<span><b>${G.length}</b> phiếu đã chấm${R.length ? ` · <b>${Math.min(got || G.length, R.length)}</b>/${R.length} em` : ''}${nW ? ` · ${nW} đang chờ` : ''}${nE ? ` · <span class="w">${nE} lỗi</span>` : ''}</span><span class="qk-pa">${(() => { try { const x = tnState(); return x && x.need ? `<button class="btn primary-soft" type="button" data-tn="save">${x.need === 'save' ? 'Lưu sổ điểm' : 'Cập nhật sổ'}</button>` : x ? '<span class="ok">✓ đã lưu sổ</span>' : ''; } catch (e) { return ''; } })()}<button class="btn link" type="button" data-pane="res">Xem kết quả</button></span>`;
   box.classList.toggle('ready', !st.first);
 }
 function qkKeyHtml() {
