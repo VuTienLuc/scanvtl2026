@@ -1029,6 +1029,12 @@ tr.nd-bad td{background:var(--bad-soft)}tr.nd-new td{background:var(--accent-sof
 .nd-fix{display:grid;gap:6px;padding:10px;border-radius:var(--r);background:var(--warn-soft)}
 .nd-col{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:var(--r)}.nd-col.off{opacity:.7}
 .nd-ok{margin:0;color:var(--ok);font-weight:600}
+.nd-stu{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.nd-stu h5{margin:0;font:700 15px var(--f-display)}.nd-stu h5 small{font:500 13px inherit;color:var(--muted);margin-left:4px}
+.nd-stu td small.em{display:block;color:var(--muted);font-size:12px;word-break:normal;overflow-wrap:break-word}
+#gt_nd,#gt_nd .qr-step,#gt_nd .qr-step>*,.nd-rep,.nd-rep>*,.nd-stu,.nd-stu>*{min-width:0;max-width:100%}
+.nd-tb td{border-top:2px solid var(--line-strong)}
+.nd-st{width:100%}.nd-st td:last-child,.nd-st th:last-child{text-align:right;width:64px;font-size:16px}
 .nd-cols{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .nd-cols li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .nd-cols small{color:var(--muted);font-size:12.5px}
@@ -2731,7 +2737,7 @@ function renderClass(force) {
   ({ hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp, nd: renderNd })[gTab]();
 }
 /* ---------- Nhập điểm: danh sách chuẩn (STT + họ tên), ghép điểm từ Excel theo tên, xuất bảng tổng hợp ---------- */
-const ND = { lop: null, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null };
+const ND = { stu: '', lop: null, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null };
 function ndReset() { Object.assign(ND, { lop: cfg.curClass, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null }); }
 function ndLev(a, b) {
   if (a === b) return 0; if (Math.abs(a.length - b.length) > 3) return 9;
@@ -2950,6 +2956,57 @@ function ndScHtml() {
         <label class="field"><span>Thang điểm</span><input type="text" inputmode="decimal" data-ndc="${k}|max" value="${esc(c.max)}"></label></div>` : ''}</div>`; }).join('')}
     <div class="btnrow"><button class="btn primary" type="button" data-nd="scok"${nOn ? '' : ' disabled'}>Lưu ${nOn} cột vào sổ điểm</button><button class="btn" type="button" data-nd="scx">Hủy</button></div></div>`;
 }
+// điểm tất cả các cột của một em
+function ndStuData(lop, T, st) {
+  const ixs = T.map(gbIndex), v = T.map((t, j) => gbGet(ixs[j], st)?.d ?? null);
+  return { v, avg: gbAvg(v, T), n: v.filter(x => x != null).length };
+}
+function ndStuHtml(lop, T) {
+  const S = gbStudents(lop, T); if (!S.length) return '';
+  if (!S.some(st => stKey(st) === ND.stu)) ND.stu = stKey(S[0]);
+  const st = S.find(x => stKey(x) === ND.stu), D = ndStuData(lop, T, st);
+  return `<div class="nd-stu" id="ndStu"><h5>Điểm từng học sinh <small>${T.length} cột điểm</small></h5>
+    <label class="field"><span>Học sinh</span><select data-ndstu>${S.map(x => `<option value="${esc(stKey(x))}"${stKey(x) === ND.stu ? ' selected' : ''}>${esc(x.stt ? x.stt + '. ' : '')}${esc(x.ten)}${x.extra ? ' (ngoài DS)' : ''}</option>`).join('')}</select></label>
+    <div class="ros"><div class="ros-wrap"><table class="nd-st"><thead><tr><th>Cột điểm</th><th>Điểm</th></tr></thead><tbody>
+      ${T.map((t, j) => { const d = D.v[j]; return `<tr><td><span class="kb k-${kieuOf(t)}">${KIEU[kieuOf(t)].s}</span> ${esc(t.ten)} <small class="muted mono">${fmtD(t.ngay)}</small>${t.ghi ? `<small class="em">${esc(t.ghi)}</small>` : ''}</td><td class="mono${d == null ? ' muted' : d < 5 ? ' bad-t' : ''}">${d == null ? '—' : fmt(d)}</td></tr>`; }).join('')}
+      <tr class="nd-tb"><td><b>TB môn</b> <small class="muted">${D.n}/${T.length} cột có điểm</small></td><td class="mono"><b>${f1(D.avg)}</b></td></tr></tbody></table></div></div>
+    <div class="btnrow"><button class="btn primary-soft" type="button" data-nd="stux">Tải Excel điểm em này</button><button class="btn" type="button" data-nd="stumsg">Sao chép tin nhắn</button><button class="btn" type="button" data-nd="stuall">Tải điểm tất cả các em (mỗi em một trang)</button></div></div>`;
+}
+function ndStuAoa(lop, T, st) {
+  const D = ndStuData(lop, T, st);
+  return [[`BẢNG ĐIỂM HỌC SINH · LỚP ${lop}`], ['Họ và tên', st.ten || ''], ['STT', st.stt || '', 'SBD', st.sbd || ''], [],
+    ['STT', 'Cột điểm', 'Ghi chú', 'Loại điểm', 'Hệ số', 'Ngày', 'Điểm (thang 10)'],
+    ...T.map((t, j) => { const k = kieuOf(t); return [j + 1, t.ten, t.ghi || '', KIEU[k].n, KIEU[k].w, fmtDY(t.ngay), D.v[j] ?? '']; }),
+    [], ['', 'TB môn', `${D.n}/${T.length} cột có điểm`, '', '', '', D.avg == null ? '' : r2(D.avg)],
+    ['', 'TB môn = (tổng TX + 2 × GK + 3 × CK) / (số TX + 2 × số GK + 3 × số CK), Thông tư 22; cột thiếu điểm không tính.']];
+}
+const ND_COLS = [{ wch: 5 }, { wch: 28 }, { wch: 32 }, { wch: 13 }, { wch: 6 }, { wch: 11 }, { wch: 9 }];
+async function ndStuXlsx(all) {
+  const lop = cfg.curClass, T = gbTests(lop), S = gbStudents(lop, T); if (!T.length || !S.length) return;
+  if (!window.XLSX) await loadScript(XLSX_SRC);
+  const wb = XLSX.utils.book_new(), used = new Set();
+  const L = all ? S : [S.find(x => stKey(x) === ND.stu) || S[0]];
+  L.forEach((st, i) => {
+    const ws = XLSX.utils.aoa_to_sheet(ndStuAoa(lop, T, st)); ws['!cols'] = ND_COLS;
+    let nm = `${String(st.stt || i + 1).padStart(2, '0')} ${st.ten || 'Học sinh'}`.replace(/[\\/?*[\]:]/g, '-').slice(0, 31), k = 2;
+    while (used.has(nm)) nm = (nm.slice(0, 28) + ' ' + k++).slice(0, 31); used.add(nm);
+    XLSX.utils.book_append_sheet(wb, ws, nm);
+  });
+  if (all) {   // trang đầu: mỗi em một dòng để tra nhanh
+    const ixs = T.map(gbIndex), head = ['STT', 'Họ và tên', ...T.map(t => t.ten), 'TB môn'];
+    const rows = S.map(st => { const v = T.map((t, j) => gbGet(ixs[j], st)?.d ?? null), a = gbAvg(v, T); return [st.stt || '', st.ten || '', ...v.map(x => x ?? ''), a == null ? '' : r2(a)]; });
+    const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws['!cols'] = [{ wch: 5 }, { wch: 26 }, ...T.map(() => ({ wch: 12 })), { wch: 8 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Cả lớp'); wb.SheetNames.unshift(wb.SheetNames.pop());
+  }
+  const st = L[0], name = all ? `diem-tung-hoc-sinh-lop-${slug(lop)}.xlsx` : `diem-${slug(st.ten || 'hoc-sinh')}-lop-${slug(lop)}.xlsx`;
+  await saveFile(name, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), all ? `Đã lưu điểm ${S.length} em, mỗi em một trang` : `Đã lưu bảng điểm ${st.ten}`);
+}
+function ndStuMsg() {
+  const lop = cfg.curClass, T = gbTests(lop), S = gbStudents(lop, T), st = S.find(x => stKey(x) === ND.stu); if (!st) return;
+  const D = ndStuData(lop, T, st);
+  const lines = T.map((t, j) => `- ${t.ten} (${KIEU[kieuOf(t)].s}${t.ngay ? ', ' + fmtD(t.ngay) : ''}): ${D.v[j] == null ? 'chưa có điểm' : fmt(D.v[j])}`);
+  copyText(`Kết quả học tập của em ${st.ten}, lớp ${lop}:\n${lines.join('\n')}\nTrung bình môn: ${f1(D.avg)}`, `Đã sao chép điểm của ${st.ten}`);
+}
 function renderNd() {
   if (ND.lop !== cfg.curClass) ndReset();
   const lop = cfg.curClass, R = cfg.classes[lop] || [], T = gbTests(lop);
@@ -2976,6 +3033,7 @@ function renderNd() {
       <p class="hint">${R.length} em · ${T.length} cột điểm, xếp theo danh sách chuẩn. Điểm lưu sẵn trong sổ điểm của app; file Excel có cột STT, Họ và tên, từng cột điểm kèm ghi chú và TB môn.</p>
       ${T.length ? `<ul class="nd-cols">${cols}</ul>` : ''}
       <div class="btnrow"><button class="btn primary" type="button" data-nd="xlsx"${T.length ? '' : ' disabled'}>Xuất bảng điểm tổng hợp (Excel)</button><button class="btn" type="button" data-nd="so"${T.length ? '' : ' disabled'}>Xem sổ điểm</button></div>
+      ${T.length && R.length ? ndStuHtml(lop, T) : ''}
     </section>`;
 }
 
@@ -8219,13 +8277,16 @@ $('#gt_nd').addEventListener('click', async e => {
   else if (a === 'scx') { ND.sc = null; renderClass(true); }
   else if (a === 'xlsx') gbXlsx(lop).catch(err => toast(err?.message || 'Không tạo được file Excel'));
   else if (a === 'so') { gTab = 'so'; renderClass(true); }
+  else if (a === 'stux' || a === 'stuall') ndStuXlsx(a === 'stuall').catch(err => toast(err?.message || 'Không tạo được file Excel'));
+  else if (a === 'stumsg') ndStuMsg();
 });
 $('#gt_nd').addEventListener('input', e => { const t = e.target.closest('[data-ndc]'); if (!t || !ND.sc) return; const [k, f] = t.dataset.ndc.split('|'); ND.sc.cols[+k][f] = t.value; });
 $('#gt_nd').addEventListener('change', e => {
   const t = e.target;
   if (t.matches('[data-ndc]') && ND.sc) { const [k, f] = t.dataset.ndc.split('|'); ND.sc.cols[+k][f] = t.value; return; }
   if (t.matches('[data-ndon]') && ND.sc) { ND.sc.cols[+t.dataset.ndon].on = t.checked; renderClass(true); return; }
-  if (t.matches('[data-ndfix]') && ND.sc) { ND.sc.fix[+t.dataset.ndfix] = +t.value; renderClass(true); }
+  if (t.matches('[data-ndfix]') && ND.sc) { ND.sc.fix[+t.dataset.ndfix] = +t.value; renderClass(true); return; }
+  if (t.matches('[data-ndstu]')) { ND.stu = t.value; renderClass(true); setTimeout(() => $('#ndStu')?.scrollIntoView({ block: 'nearest' }), 30); }
 });
 $('#ndStdIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { ndStdRead(await ndFileAoa(f), f.name); } catch (err) { toast('Không mở được file: ' + (err.message || 'lỗi')); } });
 $('#ndScIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { ndScoreRead(await ndFileAoa(f), f.name); } catch (err) { toast('Không mở được file: ' + (err.message || 'lỗi')); } });
@@ -9729,7 +9790,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.14-0841';
+var APP_VER = '2026.12.14-0901';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
