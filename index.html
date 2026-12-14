@@ -1014,7 +1014,24 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .dual-l{margin:6px 0;padding-left:18px;display:grid;gap:3px}
 
 /* — Thông tin lớp, kiểm tra danh sách, so sánh, nhận xét quá trình — */
-.gtabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gtabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:560px){.gtabs{grid-template-columns:repeat(3,minmax(0,1fr))}.gtabs button{min-height:38px}}
+.nd-rep{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--surface)}
+.nd-rep.ok{border-left-color:var(--ok)}.nd-rep.bad{border-left-color:var(--warn)}
+.nd-rep p{margin:0}.nd-sum{font-size:15px}
+.nd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.nd-c{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sunken);color:var(--muted)}
+.nd-c.ok{background:var(--ok-soft);color:var(--ok)}.nd-c.bad{background:var(--bad-soft);color:var(--bad)}.nd-c.warn{background:var(--warn-soft);color:var(--warn)}.nd-c.new{background:var(--accent-soft);color:var(--accent)}
+.nd-s{display:inline-block;font-size:12.5px;font-weight:600;margin:1px 4px 1px 0}
+.nd-s.ok{color:var(--ok)}.nd-s.bad{color:var(--bad)}.nd-s.warn{color:var(--warn)}.nd-s.new{color:var(--accent)}
+tr.nd-bad td{background:var(--bad-soft)}tr.nd-new td{background:var(--accent-soft)}
+.nd-paste{display:grid;gap:8px}.nd-paste textarea{width:100%;min-height:120px;font:14px var(--f-mono);padding:10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.nd-fix{display:grid;gap:6px;padding:10px;border-radius:var(--r);background:var(--warn-soft)}
+.nd-col{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:var(--r)}.nd-col.off{opacity:.7}
+.nd-ok{margin:0;color:var(--ok);font-weight:600}
+.nd-cols{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nd-cols li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.nd-cols small{color:var(--muted);font-size:12.5px}
 .chead{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line-strong);border-left:4px solid var(--tn-teal);border-radius:10px;background:var(--surface)}
 .chead-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .chead-top>div{flex:1;min-width:160px}
@@ -1458,6 +1475,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
         <button type="button" role="tab" data-gtab="so">Sổ điểm</button>
         <button type="button" role="tab" data-gtab="tb">Tiến bộ</button>
         <button type="button" role="tab" data-gtab="ss">So sánh</button>
+        <button type="button" role="tab" data-gtab="nd">Nhập điểm</button>
       </div>
       <div id="gt_hs" class="stack" hidden>
       <div class="import" id="rosActions" hidden>
@@ -1484,6 +1502,9 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
       <div id="gt_so" class="stack gdyn" hidden></div>
       <div id="gt_tb" class="stack gdyn" hidden></div>
       <div id="gt_ss" class="stack gdyn" hidden></div>
+      <div id="gt_nd" class="stack gdyn" hidden></div>
+      <input type="file" id="ndStdIn" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" hidden>
+      <input type="file" id="ndScIn" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" hidden>
       <p class="hint tip" id="gbStore"></p>
       <input type="file" id="gbIn" accept=".json,application/json" hidden>
       <datalist id="gbLops"></datalist>
@@ -2699,7 +2720,7 @@ function renderClass(force) {
   $('#stepClass').classList.toggle('done', R.length > 0);
   $('#gTabs').hidden = !lop; $('#clsCards').hidden = false; $('#rosActions').hidden = !lop; $('#clsHead').hidden = !lop;
   document.querySelectorAll('#gTabs [data-gtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.gtab === gTab)));
-  ['hs', 'bai', 'so', 'tb', 'ss'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
+  ['hs', 'bai', 'so', 'tb', 'ss', 'nd'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
   $('#gbStore').innerHTML = gbStoreNote();
   if (openPaneId !== 'cls' && !force) return;
   const a = document.activeElement;
@@ -2707,8 +2728,257 @@ function renderClass(force) {
   renderClsCards(names, lop);
   if (!lop) return;
   renderClsHead();
-  ({ hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp })[gTab]();
+  ({ hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp, nd: renderNd })[gTab]();
 }
+/* ---------- Nhập điểm: danh sách chuẩn (STT + họ tên), ghép điểm từ Excel theo tên, xuất bảng tổng hợp ---------- */
+const ND = { lop: null, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null };
+function ndReset() { Object.assign(ND, { lop: cfg.curClass, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null }); }
+function ndLev(a, b) {
+  if (a === b) return 0; if (Math.abs(a.length - b.length) > 3) return 9;
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
+  return d[b.length];
+}
+// ghép từng dòng (họ tên, có thể kèm STT) với danh sách lớp: trùng tên trước, gần đúng sau (sai 1–2 chữ, thiếu dấu, dính chữ)
+function ndMatch(R, items) {
+  const used = new Set(), res = items.map(() => ({ i: -1, how: '' })), byN = new Map();
+  R.forEach((r, i) => { const n = normName(r.ten); if (!byN.has(n)) byN.set(n, []); byN.get(n).push(i); });
+  items.forEach((it, k) => {
+    const L = (byN.get(normName(it.ten)) || []).filter(i => !used.has(i)); if (!L.length) return;
+    let i = L[0]; if (L.length > 1 && normSbd(it.stt)) { const s = L.find(j => normSbd(R[j].stt) === normSbd(it.stt)); if (s != null) i = s; }
+    used.add(i); res[k] = { i, how: 'ten' };
+  });
+  items.forEach((it, k) => {
+    if (res[k].i >= 0) return; const n = normName(it.ten), c = n.replace(/ /g, ''); if (!n) return;
+    let best = -1, bd = 9, tie = false;
+    R.forEach((r, i) => { if (used.has(i)) return; const m = normName(r.ten), dd = m.replace(/ /g, '') === c ? 0 : ndLev(n, m); if (dd < bd) { bd = dd; best = i; tie = false; } else if (dd === bd) tie = true; });
+    if (best >= 0 && bd <= (c.length >= 12 ? 2 : 1) && !tie) { used.add(best); res[k] = { i: best, how: 'gan' }; }
+  });
+  return res;
+}
+function ndTxtAoa(t) {
+  return String(t || '').split(/\r?\n/).filter(l => l.trim()).map(l => {
+    if (l.includes('\t')) return l.split('\t').map(v => v.trim());
+    const m = l.match(/^\s*(\d{1,3})[.)\-:\s]+(.+?)\s*$/); let a = m ? [m[1], m[2]] : [l.trim()];
+    const sm = a[a.length - 1].match(/^(.*?[^\d\s.,])\s+((?:\d+(?:[.,]\d+)?\s*)+)$/u);
+    if (sm) a = [...a.slice(0, -1), sm[1].trim(), ...sm[2].trim().split(/\s+/)];
+    return a;
+  });
+}
+async function ndFileAoa(file) {
+  if (/\.(txt|tsv)$/i.test(file.name)) return ndTxtAoa(await file.text());
+  if (!window.XLSX) await loadScript(XLSX_SRC);
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }), lop = normName(cfg.curClass || '');
+  const names = wb.SheetNames.slice().sort((a, b) => (normName(b) === lop) - (normName(a) === lop));
+  for (const n of names) { const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }); if (aoa.some(r => r.some(v => HAS_LETTER.test(String(v))))) return aoa; }
+  return [];
+}
+const ND_SKIP = /(^|\s)(sbd|so bao danh|bao danh|ma hs|ma hoc sinh|ma so|ma dinh danh|email|e mail|mail|ngay sinh|nam sinh|gioi tinh|nu|lop|dan toc|ghi chu|sdt|so dien thoai|dien thoai|dia chi|noi sinh|xep loai|nhan xet)(\s|$)/;
+// đọc bảng: tìm cột họ tên, STT, các cột điểm (đầu cột 1 hoặc 2 dòng)
+function ndParse(aoa) {
+  const G = (aoa || []).map(r => (r || []).map(v => String(v ?? '').replace(/\s+/g, ' ').trim()));
+  const W = Math.max(0, ...G.map(r => r.length)), num = v => { const s = String(v).replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; };
+  let hr = -1, cN = -1, cH = -1, cT = -1, cStt = -1;
+  for (let r = 0; r < Math.min(G.length, 15) && hr < 0; r++) {
+    let n = -1, h = -1, t = -1, s = -1;
+    G[r].forEach((v, c) => { const x = normName(v);
+      if (/^(ho va ten|ho ten|ho va ten hoc sinh|ho ten hoc sinh|ten hoc sinh|hoc sinh|ho va ten hs|ho ten hs)$/.test(x)) n = c;
+      else if (/^(ho|ho dem|ho va dem|ho lot|ho va ten dem)$/.test(x)) h = c; else if (x === 'ten') t = c;
+      else if (/^(stt|tt|so tt|so thu tu)$/.test(x)) s = c; });
+    if (n >= 0 || (h >= 0 && t >= 0)) { hr = r; cN = n; cH = h; cT = t; cStt = s; }
+  }
+  const isName = v => /[a-zà-ỹđ]{2,}\s+[a-zà-ỹđ]/iu.test(v);
+  if (hr < 0) { let bn = 0; for (let c = 0; c < W; c++) { const k = G.filter(r => isName(r[c] || '')).length; if (k > bn) { bn = k; cN = c; } } if (cN < 0) return null; }
+  let r0 = hr + 1, sub = null;
+  if (hr >= 0 && G[r0] && !((cN >= 0 ? G[r0][cN] : (G[r0][cH] || '') + (G[r0][cT] || '')) || '').trim() && G[r0].some(v => v && num(v) == null)) { sub = G[r0]; r0++; }
+  const rows = [];
+  for (let r = Math.max(0, r0); r < G.length; r++) {
+    const row = G[r], ten = (cN >= 0 ? row[cN] || '' : [row[cH] || '', row[cT] || ''].join(' ')).replace(/\s+/g, ' ').trim();
+    if (!ten || !HAS_LETTER.test(ten) || (hr < 0 && !isName(ten))) continue;
+    if (/^(tong|tb|trung binh|si so|cong)\b/.test(normName(ten))) continue;
+    rows.push({ ten, stt: cStt >= 0 ? row[cStt] || '' : '', cells: row });
+  }
+  const head = c => { if (hr < 0) return ''; let top = G[hr][c] || ''; if (!top && sub) for (let k = c - 1; k >= 0 && !top; k--) { if (k === cN || k === cStt) break; top = G[hr][k] || ''; } return [top, sub ? sub[c] || '' : ''].filter(Boolean).join(' – '); };
+  const cols = [];
+  for (let c = 0; c < W; c++) {
+    if ([cN, cH, cT, cStt].includes(c)) continue;
+    const h = head(c); if (h && ND_SKIP.test(normName(h))) continue;
+    const vals = rows.map(x => num(x.cells[c] ?? '')), nn = vals.filter(v => v != null).length;
+    if (!nn || nn < Math.max(1, rows.length * 0.3) || vals.some(v => v != null && (v < 0 || v > 100))) continue;
+    if (cStt < 0 && c < (cN < 0 ? cH : cN) && vals.every((v, i) => v != null && Number.isInteger(v) && v <= 999)) { cStt = c; rows.forEach((x, i) => { x.stt = String(vals[i]); }); continue; }
+    if (vals.filter(v => v != null).every(v => Number.isInteger(v)) && vals.filter(v => v != null).some(v => v > 100)) continue;
+    cols.push({ c, h: h || `Cột ${XLSX_COL(c)}`, vals });
+  }
+  return { rows, cols };
+}
+const XLSX_COL = c => { let s = ''; c++; while (c) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; };
+// so danh sách chuẩn với danh sách đang có
+function ndStdCompare(oldR, list) {
+  const items = list.map((x, k) => ({ ten: x.ten.replace(/\s+/g, ' ').trim(), stt: String(x.stt || k + 1).trim() }));
+  const m = ndMatch(oldR, items);
+  const rows = items.map((it, k) => {
+    const oi = m[k].i, o = oi >= 0 ? oldR[oi] : null, os = o ? (parseInt(o.stt, 10) || oi + 1) : null, ns = parseInt(it.stt, 10) || k + 1;
+    return { stt: String(ns), ten: it.ten, oi, old: o, oldStt: os, how: m[k].how, moi: !o, doiTen: !!o && String(o.ten).replace(/\s+/g, ' ').trim() !== it.ten, saiTT: !!o && os !== ns };
+  });
+  const used = new Set(m.map(x => x.i).filter(i => i >= 0)), removed = oldR.filter((r, i) => !used.has(i));
+  const seen = new Set(), dupStt = rows.filter(r => { if (seen.has(r.stt)) return true; seen.add(r.stt); return false; }).map(r => r.stt);
+  const nSai = rows.filter(r => r.saiTT).length, nMoi = rows.filter(r => r.moi).length, nTen = rows.filter(r => r.doiTen).length;
+  return { rows, removed, nSai, nMoi, nTen, nDung: rows.length - nSai - nMoi, dupStt, empty: !oldR.length, ok: !!oldR.length && !nSai && !nMoi && !nTen && !removed.length };
+}
+async function ndStdRead(aoa, src) {
+  const p = ndParse(aoa);
+  if (!p || !p.rows.length) { toast(`Không thấy họ tên học sinh trong ${src}. Cần cột STT và cột Họ và tên.`); return; }
+  const list = p.rows.map((r, i) => ({ stt: normSbd(r.stt) ? String(parseInt(r.stt, 10)) : String(i + 1), ten: r.ten }));
+  ND.std = { src, list, ...ndStdCompare(cfg.classes[cfg.curClass] || [], list) }; ND.stdAll = false; ND.stdPaste = false;
+  renderClass(true); setTimeout(() => $('#ndStdRep')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+}
+function ndStdApply() {
+  const lop = cfg.curClass, C = ND.std; if (!lop || !C) return;
+  const oldR = (cfg.classes[lop] || []).map(r => ({ ...r }));
+  const sttScheme = !oldR.length || oldR.every(r => !normSbd(r.sbd) || normSbd(r.sbd) === normSbd(r.stt));
+  const newR = C.rows.map(x => { const o = x.old ? { ...x.old } : {}; delete o.extra; return { ...o, stt: x.stt, ten: x.ten, sbd: sttScheme || !x.old ? x.stt : x.old.sbd }; });
+  const sbdSeen = new Map(); newR.forEach((r, i) => { const s = normSbd(r.sbd); if (!s) return; if (sbdSeen.has(s) && !C.rows[i].old) r.sbd = ''; else sbdSeen.set(s, i); });
+  // chuyển điểm trong sổ theo đúng em (SBD đổi theo STT thì điểm cũ không lạc sang em khác)
+  const T = gbTests(lop), oldT = T.map(t => JSON.parse(JSON.stringify(t)));
+  const map = new Map(); C.rows.forEach((x, k) => { if (x.oi >= 0) map.set(x.oi, k); });
+  const oS = new Map(), oN = new Map(); oldR.forEach((r, i) => { const s = normSbd(r.sbd), n = normName(r.ten); if (s && !oS.has(s)) oS.set(s, i); if (n && !oN.has(n)) oN.set(n, i); });
+  const nS = new Map(newR.map(r => [normSbd(r.sbd), r]).filter(([s]) => s));
+  let moved = 0;
+  T.forEach(t => {
+    const nt = JSON.parse(JSON.stringify(t)); let ch = 0;
+    (nt.hs || []).forEach(h => {
+      const s = normSbd(h.sbd), n = normName(h.ten), oi = s && oS.has(s) ? oS.get(s) : n && oN.has(n) ? oN.get(n) : -1, k = oi >= 0 ? map.get(oi) : undefined;
+      if (k != null) { const st = newR[k]; if (h.sbd !== st.sbd || String(h.stt || '') !== st.stt || h.ten !== st.ten) { h.sbd = st.sbd; h.stt = st.stt; h.ten = st.ten; ch++; } return; }
+      const hit = s && nS.get(s); if (hit && normName(hit.ten) !== n) { h.sbd = ''; h.stt = ''; ch++; }   // em không còn trong danh sách: bỏ SBD để khỏi trùng em khác
+    });
+    if (ch) { gbPut(nt); moved++; }
+  });
+  cfg.classes[lop] = newR; gbClassOut(lop); saveCfg(); rematchAll(true);
+  const msg = C.empty ? `Đã lưu danh sách chuẩn lớp ${lop}: ${newR.length} em` : `Đã sửa danh sách lớp ${lop} theo danh sách mới: ${C.nSai} em đổi thứ tự${C.nTen ? `, ${C.nTen} em sửa tên` : ''}${C.nMoi ? `, thêm ${C.nMoi} em` : ''}${C.removed.length ? `, bỏ ${C.removed.length} em` : ''}`;
+  ND.std = null; renderAll(); renderClass(true);
+  toast(msg, { label: 'Hoàn tác', fn: () => { cfg.classes[lop] = oldR; gbClassOut(lop); oldT.forEach(t => gbPut(t)); saveCfg(); rematchAll(true); renderAll(); renderClass(true); } });
+}
+async function ndScoreRead(aoa, src) {
+  const R = cfg.classes[cfg.curClass] || [];
+  if (!R.length) { toast('Lớp chưa có danh sách. Thầy làm bước 1 (danh sách chuẩn) trước.'); return; }
+  const p = ndParse(aoa);
+  if (!p || !p.rows.length) { toast(`Không thấy họ tên học sinh trong ${src}.`); return; }
+  if (!p.cols.length) { toast(`Không thấy cột điểm nào trong ${src}. Cột điểm cần có số từ 0 đến 10.`); return; }
+  const m = ndMatch(R, p.rows.map(r => ({ ten: r.ten, stt: r.stt })));
+  const base = src.replace(/\.[^.]+$/, '');
+  const cols = p.cols.map(c => { const mx = Math.max(...c.vals.filter(v => v != null)); const h = c.h.replace(/\s+/g, ' ').trim();
+    const ten = /^(diem|diem so|cot [a-z]+)$/.test(normName(h)) ? base : h;
+    return { ...c, on: true, ten, ghi: `Từ file ${src}, cột “${h}”`, kieu: guessKieu(ten + ' ' + h), ngay: todayISO(), max: mx <= 10 ? 10 : mx <= 20 ? 20 : 100 }; });
+  ND.sc = { src, rows: p.rows, cols, m, fix: {} }; ND.scPaste = false; ND.saved = null;
+  renderClass(true); setTimeout(() => $('#ndScRep')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+}
+function ndScIdx(k) { const S = ND.sc, f = S.fix[k]; return f != null ? f : S.m[k].i; }
+async function ndScoreSave() {
+  const S = ND.sc, lop = cfg.curClass, R = cfg.classes[lop] || []; if (!S) return;
+  const on = S.cols.filter(c => c.on); if (!on.length) { toast('Thầy chọn ít nhất một cột điểm'); return; }
+  const T = gbTests(lop), done = [];
+  for (const col of on) {
+    const ten = (col.ten || col.h).trim(), max = Math.max(1, parseFloat(String(col.max).replace(',', '.')) || 10), used = new Set(), hs = [];
+    S.rows.forEach((row, k) => { const ri = ndScIdx(k), v = col.vals[k]; if (ri < 0 || v == null || used.has(ri)) return; used.add(ri); const st = R[ri];
+      hs.push({ sbd: st.sbd || '', stt: st.stt || '', ten: st.ten, d: r2(Math.min(10, v * 10 / max)), goc: v }); });
+    const nk = v => String(v || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(), ex = T.find(t => t.loai !== 'tn' && nk(t.ten) === nk(ten));
+    if (ex) { const nt = JSON.parse(JSON.stringify(ex)), ix = gbIndex(nt); nt.hs = nt.hs || [];
+      hs.forEach(h => { const o = gbGet(ix, h); if (o) Object.assign(o, h, { sua: false }); else nt.hs.push(h); });
+      Object.assign(nt, { ghi: col.ghi, kieu: col.kieu, ngay: col.ngay || nt.ngay, max }); await gbPut(nt); done.push({ id: nt.id, ten, n: hs.length, upd: true });
+    } else { const nt = { id: gbNewId(), lop, created: Date.now(), ten, ghi: col.ghi, kieu: col.kieu, ngay: col.ngay || todayISO(), loai: 'tay', max, qs: [], hs }; await gbPut(nt); done.push({ id: nt.id, ten, n: hs.length }); }
+  }
+  ND.sc = null; ND.saved = { at: Date.now(), cols: done }; renderClass(true);
+  toast(`Đã lưu ${done.length} cột điểm vào sổ lớp ${lop}`, { label: 'Xuất Excel', fn: () => gbXlsx(lop) });
+  setTimeout(() => $('#ndOut')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 80);
+}
+async function ndTemplate(kind) {
+  try {
+    if (!window.XLSX) await loadScript(XLSX_SRC);
+    const lop = cfg.curClass || 'Lớp', R = cfg.classes[cfg.curClass] || [];
+    const body = R.length ? R.map(r => [r.stt, r.ten]) : Array.from({ length: 45 }, (_, i) => [i + 1, '']);
+    const aoa = kind === 'std' ? [['STT', 'Họ và tên'], ...body] : [['STT', 'Họ và tên', 'Điểm 15 phút', 'Điểm giữa kì'], ...body.map(r => [...r, '', ''])];
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 13 }, { wch: 13 }];
+    const g = kind === 'std'
+      ? [['Danh sách lớp chuẩn: chỉ cần STT và Họ và tên, xếp đúng thứ tự mới.'], ['App so với danh sách đang có: đúng thì giữ nguyên, sai thì sửa theo danh sách này.']]
+      : [['Bảng điểm: cột Họ và tên và một hoặc nhiều cột điểm (thang 10, ghi 7,5 hoặc 7.5).'], ['Đổi tên đầu cột điểm theo bài, ví dụ "KT 15 phút lần 2". Tên này thành tên cột trong sổ điểm.'], ['Thứ tự học sinh khác danh sách chuẩn cũng được: app ghép điểm theo họ tên.']];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, String(lop).replace(/[\\/?*[\]:]/g, '-').slice(0, 31) || 'Lớp');
+    const gw = XLSX.utils.aoa_to_sheet([['Hướng dẫn'], ...g]); gw['!cols'] = [{ wch: 95 }]; XLSX.utils.book_append_sheet(wb, gw, 'Hướng dẫn');
+    await saveFile(`${kind === 'std' ? 'danh-sach-chuan' : 'bang-diem-mau'}-lop-${slug(lop)}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), 'Đã lưu file mẫu');
+  } catch (e) { toast('Chưa tạo được file mẫu: ' + (e.message || 'lỗi')); }
+}
+function ndStdHtml() {
+  const C = ND.std; if (!C) return '';
+  if (C.ok) return `<div class="nd-rep ok" id="ndStdRep"><b>Danh sách đúng thứ tự.</b> ${C.rows.length} em trong file ${esc(C.src)} trùng khớp STT và họ tên với danh sách đang có. Giữ nguyên, không cần sửa.<div class="btnrow"><button class="btn" type="button" data-nd="stdx">Xong</button></div></div>`;
+  const chip = (n, t, c) => n ? `<span class="nd-c ${c}">${n} ${t}</span>` : '';
+  const bad = C.rows.filter(r => r.saiTT || r.moi || r.doiTen), show = C.empty || ND.stdAll || C.rows.length <= 12 ? C.rows : bad;
+  const st = r => r.moi ? `<span class="nd-s new">${C.empty ? 'Thêm' : 'Mới thêm'}</span>`
+    : [r.saiTT ? `<span class="nd-s bad">Sai thứ tự · trước là STT ${r.oldStt}</span>` : '', r.doiTen ? `<span class="nd-s warn">Sửa tên · trước ghi “${esc(r.old.ten)}”</span>` : '', !r.saiTT && !r.doiTen ? '<span class="nd-s ok">Đúng</span>' : ''].join('');
+  const sttScheme = !C.empty && (cfg.classes[cfg.curClass] || []).every(r => !normSbd(r.sbd) || normSbd(r.sbd) === normSbd(r.stt));
+  return `<div class="nd-rep${C.empty ? '' : ' bad'}" id="ndStdRep">
+    <p class="nd-sum">${C.empty ? `<b>Lớp chưa có danh sách.</b> File ${esc(C.src)} có ${C.rows.length} em.` : `<b>Danh sách chưa khớp.</b> So file ${esc(C.src)} (${C.rows.length} em) với danh sách đang có (${(cfg.classes[cfg.curClass] || []).length} em):`}</p>
+    ${C.empty ? '' : `<p class="nd-chips">${chip(C.nDung, 'đúng thứ tự', 'ok')}${chip(C.nSai, 'sai thứ tự', 'bad')}${chip(C.nTen, 'sửa tên', 'warn')}${chip(C.nMoi, 'mới thêm', 'new')}${chip(C.removed.length, 'không còn trong danh sách', 'muted')}</p>`}
+    ${C.dupStt.length ? `<p class="hint bad-t">STT bị trùng trong file: ${esc([...new Set(C.dupStt)].join(', '))}. Thầy kiểm tra lại file.</p>` : ''}
+    <div class="ros"><div class="ros-wrap"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>Kiểm tra</th></tr></thead><tbody>${show.map(r => `<tr class="${r.saiTT ? 'nd-bad' : r.moi ? 'nd-new' : ''}"><td class="mono">${esc(r.stt)}</td><td>${esc(r.ten)}</td><td>${st(r)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${!C.empty && C.rows.length > 12 ? `<button class="btn link inline" type="button" data-nd="stdall">${ND.stdAll ? `Chỉ hiện ${bad.length} dòng cần sửa` : `Hiện đủ ${C.rows.length} dòng`}</button>` : ''}
+    ${C.removed.length ? `<p class="hint">Không còn trong danh sách mới: ${C.removed.map(r => esc(r.ten)).join(', ')}. Các em này bỏ khỏi danh sách; điểm cũ vẫn giữ trong sổ, ghi “ngoài DS”.</p>` : ''}
+    ${sttScheme && C.nSai ? '<p class="hint">Lớp đang dùng STT làm SBD: em đổi STT thì SBD đổi theo, lần sau em tô SBD mới trên phiếu. Điểm đã có trong sổ chuyển theo đúng em.</p>' : ''}
+    <div class="btnrow"><button class="btn primary" type="button" data-nd="stdok">${C.empty ? `Lưu danh sách ${C.rows.length} em` : 'Sửa theo danh sách mới'}</button><button class="btn" type="button" data-nd="stdx">Hủy</button></div></div>`;
+}
+function ndScHtml() {
+  const S = ND.sc; if (!S) return '';
+  const R = cfg.classes[cfg.curClass] || [], idx = S.rows.map((r, k) => ndScIdx(k));
+  const nOk = S.m.filter((x, k) => x.how === 'ten' && S.fix[k] == null).length, gan = S.rows.map((r, k) => ({ r, k })).filter(o => S.m[o.k].how === 'gan' && S.fix[o.k] == null);
+  const un = S.rows.map((r, k) => ({ r, k })).filter(o => S.m[o.k].i < 0);
+  const usedSet = new Set(idx.filter(i => i >= 0)), miss = R.filter((r, i) => !usedSet.has(i));
+  const mi = idx.filter(i => i >= 0); let saiTT = 0; for (let j = 0; j < mi.length; j++) if (mi[j] !== j) saiTT++;
+  const ordered = mi.length && mi.every((v, j) => j === 0 || v > mi[j - 1]);
+  const opts = k => `<option value="-1">— Bỏ qua dòng này —</option>${R.map((r, i) => (!usedSet.has(i) || idx[k] === i) ? `<option value="${i}"${idx[k] === i ? ' selected' : ''}>${esc(r.stt)}. ${esc(r.ten)}</option>` : '').join('')}`;
+  const nOn = S.cols.filter(c => c.on).length;
+  return `<div class="nd-rep" id="ndScRep">
+    <p class="nd-sum"><b>File ${esc(S.src)}:</b> ${S.rows.length} dòng học sinh · ${S.cols.length} cột điểm.</p>
+    <p class="nd-chips"><span class="nd-c ok">${nOk} em khớp tên</span>${gan.length ? `<span class="nd-c warn">${gan.length} em gần đúng</span>` : ''}${un.length ? `<span class="nd-c bad">${un.filter(o => S.fix[o.k] == null || S.fix[o.k] < 0).length} dòng chưa khớp</span>` : ''}${miss.length ? `<span class="nd-c muted">${miss.length} em chưa có điểm</span>` : ''}</p>
+    <p class="hint">${ordered ? 'Thứ tự học sinh trong file đúng với danh sách chuẩn.' : `<b>Thứ tự trong file khác danh sách chuẩn</b> (${saiTT} dòng lệch). Điểm vẫn ghép đúng em theo họ tên.`}</p>
+    ${gan.length ? `<p class="hint">Gần đúng: ${gan.map(o => `“${esc(o.r.ten)}” → ${esc(R[S.m[o.k].i].ten)}`).join(' · ')}</p>` : ''}
+    ${un.length ? `<div class="nd-fix"><b>Dòng chưa khớp tên nào trong lớp, thầy chọn đúng em:</b>${un.map(o => `<label class="field"><span>Dòng “${esc(o.r.ten)}”</span><select data-ndfix="${o.k}">${opts(o.k)}</select></label>`).join('')}</div>` : ''}
+    ${miss.length ? `<p class="hint">Chưa có điểm trong file: ${miss.slice(0, 12).map(r => esc(r.ten)).join(', ')}${miss.length > 12 ? ` và ${miss.length - 12} em nữa` : ''}.</p>` : ''}
+    ${S.cols.map((c, k) => { const v = c.vals.filter((x, i) => x != null && idx[i] >= 0), avg = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+      return `<div class="nd-col${c.on ? '' : ' off'}"><label class="check"><input type="checkbox" data-ndon="${k}" ${c.on ? 'checked' : ''}> Cột “${esc(c.h)}” · ${v.length} điểm · TB ${f1(avg)}</label>
+      ${c.on ? `<div class="repgrid"><label class="field"><span>Tên cột điểm trong sổ</span><input type="text" data-ndc="${k}|ten" value="${esc(c.ten)}" autocomplete="off"></label>
+        <label class="field"><span>Ghi chú</span><input type="text" data-ndc="${k}|ghi" value="${esc(c.ghi)}" autocomplete="off"></label>
+        <label class="field"><span>Loại điểm</span><select data-ndc="${k}|kieu">${kieuOpts(c.kieu)}</select></label>
+        <label class="field"><span>Ngày</span><input type="date" data-ndc="${k}|ngay" value="${esc(c.ngay)}"></label>
+        <label class="field"><span>Thang điểm</span><input type="text" inputmode="decimal" data-ndc="${k}|max" value="${esc(c.max)}"></label></div>` : ''}</div>`; }).join('')}
+    <div class="btnrow"><button class="btn primary" type="button" data-nd="scok"${nOn ? '' : ' disabled'}>Lưu ${nOn} cột vào sổ điểm</button><button class="btn" type="button" data-nd="scx">Hủy</button></div></div>`;
+}
+function renderNd() {
+  if (ND.lop !== cfg.curClass) ndReset();
+  const lop = cfg.curClass, R = cfg.classes[lop] || [], T = gbTests(lop);
+  const sv = ND.saved, cols = T.map(t => { const s = gbStat(t); return `<li><span class="kb k-${kieuOf(t)}">${KIEU[kieuOf(t)].s}</span><b>${esc(t.ten)}</b>${t.ghi ? `<small>${esc(t.ghi)}</small>` : ''}<small>${s.n} điểm · TB ${f1(s.avg)}</small></li>`; }).join('');
+  $('#gt_nd').innerHTML = `
+    <section class="qr-step${!R.length || ND.std ? ' focus' : ''}">
+      <h4><span class="qr-n">1</span>Danh sách lớp chuẩn</h4>
+      <p class="hint">Chỉ cần 2 cột <b>STT</b> và <b>Họ và tên</b>, xếp theo thứ tự mới. App so với danh sách đang có (${R.length} em): đúng thì giữ nguyên, sai thì báo và sửa theo danh sách mới.</p>
+      <div class="btnrow"><button class="btn primary-soft" type="button" data-nd="stdfile">Chọn file danh sách</button><button class="btn" type="button" data-nd="stdpaste" aria-expanded="${ND.stdPaste}">Dán danh sách</button><button class="btn" type="button" data-nd="stdtpl">File mẫu</button></div>
+      ${ND.stdPaste ? `<div class="nd-paste"><textarea id="ndStdTxt" rows="6" placeholder="Dán từ Excel 2 cột STT và Họ và tên, hoặc mỗi dòng: 1. Nguyễn Văn An"></textarea><div class="btnrow"><button class="btn primary-soft" type="button" data-nd="stdchk">Kiểm tra thứ tự</button></div></div>` : ''}
+      ${ndStdHtml()}
+    </section>
+    <section class="qr-step${ND.sc ? ' focus' : ''}">
+      <h4><span class="qr-n">2</span>Tải điểm từ Excel</h4>
+      <p class="hint">File có cột <b>Họ và tên</b> và một hoặc nhiều cột điểm. Thứ tự học sinh khác danh sách chuẩn cũng được: app ghép điểm theo họ tên vào đúng em. Mỗi cột điểm thầy đặt tên và ghi chú trước khi lưu.</p>
+      <div class="btnrow"><button class="btn primary-soft" type="button" data-nd="scfile"${R.length ? '' : ' disabled'}>Chọn file điểm</button><button class="btn" type="button" data-nd="scpaste" aria-expanded="${ND.scPaste}"${R.length ? '' : ' disabled'}>Dán bảng điểm</button><button class="btn" type="button" data-nd="sctpl">File mẫu</button></div>
+      ${R.length ? '' : '<p class="hint">Làm bước 1 trước để có danh sách chuẩn.</p>'}
+      ${ND.scPaste ? `<div class="nd-paste"><textarea id="ndScTxt" rows="6" placeholder="Dán từ Excel: cột Họ và tên và các cột điểm, có cả dòng tiêu đề"></textarea><div class="btnrow"><button class="btn primary-soft" type="button" data-nd="scchk">Đọc bảng điểm</button></div></div>` : ''}
+      ${ndScHtml()}
+    </section>
+    <section class="qr-step${sv ? ' focus' : ''}" id="ndOut">
+      <h4><span class="qr-n">3</span>Bảng điểm tổng hợp lớp ${esc(lop)}</h4>
+      ${sv ? `<p class="nd-ok">Đã lưu vào sổ điểm: ${sv.cols.map(c => `<b>${esc(c.ten)}</b> (${c.n} em${c.upd ? ', cập nhật cột có sẵn' : ''})`).join(', ')}.</p>` : ''}
+      <p class="hint">${R.length} em · ${T.length} cột điểm, xếp theo danh sách chuẩn. Điểm lưu sẵn trong sổ điểm của app; file Excel có cột STT, Họ và tên, từng cột điểm kèm ghi chú và TB môn.</p>
+      ${T.length ? `<ul class="nd-cols">${cols}</ul>` : ''}
+      <div class="btnrow"><button class="btn primary" type="button" data-nd="xlsx"${T.length ? '' : ' disabled'}>Xuất bảng điểm tổng hợp (Excel)</button><button class="btn" type="button" data-nd="so"${T.length ? '' : ' disabled'}>Xem sổ điểm</button></div>
+    </section>`;
+}
+
 // thông tin gọn của một lớp cho thẻ: sĩ số, số bài, TB các bài theo thời gian, phổ điểm bài gần nhất, bài còn phải chấm
 function clsSnap(n) {
   const R = cfg.classes[n] || [], T = gbTests(n).slice().sort((a, b) => String(a.ngay || '').localeCompare(String(b.ngay || '')) || (a.created || 0) - (b.created || 0));
@@ -7931,6 +8201,34 @@ $('#ovVanBody').addEventListener('click', e => {
 });
 
 /* — Sự kiện: Quản lý lớp — */
+$('#gt_nd').addEventListener('click', async e => {
+  const b = e.target.closest('[data-nd]'); if (!b || b.disabled) return;
+  const a = b.dataset.nd, lop = cfg.curClass;
+  if (a === 'stdfile') $('#ndStdIn').click();
+  else if (a === 'scfile') $('#ndScIn').click();
+  else if (a === 'stdpaste') { ND.stdPaste = !ND.stdPaste; renderClass(true); if (ND.stdPaste) $('#ndStdTxt')?.focus(); }
+  else if (a === 'scpaste') { ND.scPaste = !ND.scPaste; renderClass(true); if (ND.scPaste) $('#ndScTxt')?.focus(); }
+  else if (a === 'stdchk') { const t = $('#ndStdTxt').value; if (!t.trim()) { toast('Thầy dán danh sách vào ô trước'); return; } ndStdRead(ndTxtAoa(t), 'dán vào'); }
+  else if (a === 'scchk') { const t = $('#ndScTxt').value; if (!t.trim()) { toast('Thầy dán bảng điểm vào ô trước'); return; } ndScoreRead(ndTxtAoa(t), 'dán vào'); }
+  else if (a === 'stdtpl') ndTemplate('std');
+  else if (a === 'sctpl') ndTemplate('sc');
+  else if (a === 'stdok') ndStdApply();
+  else if (a === 'stdx') { ND.std = null; renderClass(true); }
+  else if (a === 'stdall') { ND.stdAll = !ND.stdAll; renderClass(true); }
+  else if (a === 'scok') { b.disabled = true; try { await ndScoreSave(); } finally { b.disabled = false; } }
+  else if (a === 'scx') { ND.sc = null; renderClass(true); }
+  else if (a === 'xlsx') gbXlsx(lop).catch(err => toast(err?.message || 'Không tạo được file Excel'));
+  else if (a === 'so') { gTab = 'so'; renderClass(true); }
+});
+$('#gt_nd').addEventListener('input', e => { const t = e.target.closest('[data-ndc]'); if (!t || !ND.sc) return; const [k, f] = t.dataset.ndc.split('|'); ND.sc.cols[+k][f] = t.value; });
+$('#gt_nd').addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('[data-ndc]') && ND.sc) { const [k, f] = t.dataset.ndc.split('|'); ND.sc.cols[+k][f] = t.value; return; }
+  if (t.matches('[data-ndon]') && ND.sc) { ND.sc.cols[+t.dataset.ndon].on = t.checked; renderClass(true); return; }
+  if (t.matches('[data-ndfix]') && ND.sc) { ND.sc.fix[+t.dataset.ndfix] = +t.value; renderClass(true); }
+});
+$('#ndStdIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { ndStdRead(await ndFileAoa(f), f.name); } catch (err) { toast('Không mở được file: ' + (err.message || 'lỗi')); } });
+$('#ndScIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { ndScoreRead(await ndFileAoa(f), f.name); } catch (err) { toast('Không mở được file: ' + (err.message || 'lỗi')); } });
 $('#gTabs').addEventListener('click', e => { const b = e.target.closest('[data-gtab]'); if (!b) return; gTab = b.dataset.gtab; gEdit = -1; renderClass(true); });
 $('#stepClass').addEventListener('click', e => {
   const c = e.target.closest('[data-gcls]'); if (c) {
@@ -9431,7 +9729,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.13-0913';
+var APP_VER = '2026.12.14-0841';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
