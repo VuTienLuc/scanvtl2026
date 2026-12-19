@@ -1182,6 +1182,13 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .note.ok{background:var(--ok-soft);color:var(--ok)}
 .note.info{background:var(--sunken);color:var(--ink)}
 #aiNote{font-family:var(--f-body);letter-spacing:0;font-size:15px;line-height:1.5}
+.qk-err{flex:1 1 100%;display:grid;gap:8px;padding:10px 12px;border-radius:var(--r-sm);background:var(--bad-soft);font-size:14px;line-height:1.5;color:var(--ink)}
+.qk-err.warn{background:var(--warn-soft)}
+.qk-err p{margin:0}.qk-err p b,.qk-prog .qk-err b{font:700 14px/1.5 var(--f-body);color:var(--bad)}
+.qk-err.warn p b{color:var(--warn)}
+.qk-err .qk-tip{color:var(--muted);font-size:13.5px}
+.qk-err .btnrow{gap:6px}.qk-err .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.res-err{margin-bottom:12px}
 .qrow.x2{box-shadow:inset 0 0 0 2px var(--omr)}
 .q2 .qrow.x2{border-radius:8px}
 @media (prefers-reduced-motion:reduce){.ahd-sw span,.ahd-sw span::after{transition:none}}
@@ -4256,6 +4263,7 @@ function normDS(v) {
   return '';
 }
 function normResult(o) {
+  if (Array.isArray(o)) o = o.find(x => x && typeof x === 'object' && !Array.isArray(x)) || {};
   o = o && typeof o === 'object' ? o : {};
   const a1 = Array.isArray(o.p1) ? o.p1 : [], a2 = Array.isArray(o.p2) ? o.p2 : [], a3 = Array.isArray(o.p3) ? o.p3 : [];
   const p1 = [], p2 = [], p3 = [];
@@ -4542,6 +4550,7 @@ function gErr(status, m, body) {
     const rd = (body?.error?.details || []).map(d => d.retryDelay).find(Boolean);
     e.retry = rd ? Math.min(120000, parseFloat(rd) * 1000 + 500) : 60000;
   }
+  else if (status >= 500 || status === 408 || /overload|unavailable|high demand|try again later|deadline exceeded/i.test(m)) e.kind = 'busy';
   else if (/api key|api_key|permission|denied|billing|consumer/i.test(m) || status === 401 || status === 403) e.kind = 'badkey';
   else if (status === 404 || /not found|not supported|is not available|deprecated|no longer/i.test(m)) e.kind = 'nomodel';
   return e;
@@ -4576,12 +4585,21 @@ function modelScore(id) {
 const bestModel = list => [...list].filter(m => modelScore(m.id) >= 0).sort((a, b) => modelScore(b.id) - modelScore(a.id))[0]?.id || '';
 async function modelFor(key) {
   if (!cfg.gAuto) return cfg.gModel.trim();
-  if (cfg.gKeyModel[key]) return cfg.gKeyModel[key];
-  const best = bestModel((await listModels(key)).filter(m => !ks(key).skip.has(m.id)));
+  const st = ks(key), hot = id => (st.hot?.get(id) || 0) > Date.now();
+  if (cfg.gKeyModel[key] && !hot(cfg.gKeyModel[key])) return cfg.gKeyModel[key];
+  const list = (await listModels(key)).filter(m => !st.skip.has(m.id)), cool = list.filter(m => !hot(m.id));
+  const best = bestModel(cool.length ? cool : list);
   if (!best) throw { kind: 'badkey', message: 'Key không có model Gemini nào đọc được ảnh' };
-  cfg.gKeyModel[key] = best; saveCfg();
+  if (!cfg.gKeyModel[key]) { cfg.gKeyModel[key] = best; saveCfg(); }   // model quá tải chỉ đổi tạm trong phiên
   return best;
 }
+// chờ có thể dừng ngang (nút Dừng)
+const sleep = (ms, signal) => new Promise((res, rej) => {
+  const ab = () => rej(new DOMException('Đã dừng', 'AbortError'));
+  if (signal?.aborted) return ab();
+  const t = setTimeout(res, ms);
+  signal?.addEventListener('abort', () => { clearTimeout(t); ab(); }, { once: true });
+});
 async function genWith(key, model, parts, opt) {
   const cands = opt.think ? [null] : thinkCands(model);
   let i = opt.think ? 0 : Math.min(cfg.gThinkIdx[model] ?? 0, cands.length - 1);
@@ -4605,17 +4623,24 @@ async function genWith(key, model, parts, opt) {
 }
 async function geminiGen(parts, opt = {}) {
   if (!cfg.gKeys.length) throw { code: 'not_granted', message: 'Chưa nhập Gemini API key' };
-  let lastErr = null;
-  for (let t = 0; t < cfg.gKeys.length * 2 + 1; t++) {
+  let lastErr = null, busy = 0;
+  for (let t = 0; t < cfg.gKeys.length * 2 + 5; t++) {
     const key = pickKey();
     if (!key) break;
+    let model = '';
     try {
-      const model = await modelFor(key);
+      model = await modelFor(key);
       return await genWith(key, model, parts, opt);
     } catch (e) {
       if (e?.name === 'AbortError') throw e;
       lastErr = e;
       const st = ks(key);
+      if (e.kind === 'busy') {
+        if (++busy >= 5) throw { code: 'rate_limited', busy: 1, message: 'Máy chủ Gemini đang quá tải, app đã tự thử lại 5 lần. Đợi 1–2 phút rồi bấm Chấm để đọc tiếp, phiếu chưa đọc vẫn giữ nguyên.' };
+        if (cfg.gAuto && model && busy >= 2) (st.hot || (st.hot = new Map())).set(model, Date.now() + 5 * 60000);   // model này đang quá tải: tạm dùng model khác
+        await sleep(Math.min(8000, 900 * 2 ** busy) + Math.random() * 700, opt.signal);
+        continue;
+      }
       if (e.kind === 'quota') st.cool = Date.now() + (e.retry || 60000);
       else if (e.kind === 'badkey') st.bad = e.message || 'Key không dùng được';
       else if (e.kind === 'nomodel' && cfg.gAuto) { if (cfg.gKeyModel[key]) st.skip.add(cfg.gKeyModel[key]); delete cfg.gKeyModel[key]; saveCfg(); }
@@ -4682,10 +4707,10 @@ async function testGemini() {
   } finally { btn.disabled = false; renderEngine(); updateBar(); }
 }
 
-let running = false, halt = '', ctrls = new Set(), runInfo = null, wakeLock = null;
+let running = false, halt = '', lastHalt = '', ctrls = new Set(), runInfo = null, wakeLock = null;
 async function readOne(sh, fresh, mode) {
   const ctl = new AbortController(); ctrls.add(ctl);
-  sh.status = 'busy'; sh.err = ''; renderSheets();
+  sh.status = 'busy'; sh.err = ''; sh.omrFail = false; renderSheets();
   const t0 = performance.now(), keep = sh.data ? { tl: sh.data.tl, nx: sh.nxAuto ? null : sh.data.nx } : null;
   try {
     let d;
@@ -4702,11 +4727,13 @@ async function readOne(sh, fresh, mode) {
     else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'images_unavailable', 'session_expired'].includes(code)) {
       sh.status = sh.data ? 'done' : 'wait';
       halt = code === 'not_granted' && engine() === 'claude' ? 'Chưa cho phép trang dùng Claude. Bấm Chấm và chọn Cho phép.' : (e.message && engine() === 'gemini' ? e.message : 'AI không dùng được ở đây.');
-    } else if (code === 'rate_limited') {
-      sh.status = sh.data ? 'done' : 'wait'; halt = engine() === 'claude' ? 'Claude đang giới hạn lượt. Đợi một lát rồi bấm Chấm tiếp.' : (e.message || 'Hết lượt, thử lại sau.');
+    } else if (code === 'rate_limited' || code === 'overloaded') {
+      sh.status = sh.data ? 'done' : 'wait'; halt = engine() === 'claude' ? (code === 'overloaded' ? 'Claude đang quá tải, app đã tự thử lại. Đợi một lát rồi bấm Chấm tiếp.' : 'Claude đang giới hạn lượt. Đợi một lát rồi bấm Chấm tiếp.') : (e.message || 'Hết lượt, thử lại sau.');
+    } else if (!navigator.onLine) {
+      sh.status = sh.data ? 'done' : 'wait'; halt = 'Mất mạng nên AI chưa đọc được. Có mạng lại thì bấm Chấm để đọc tiếp, hoặc chọn phiếu máy chấm để chấm không cần mạng.';
     } else {
       sh.status = 'error';
-      sh.err = { invalid_json: 'AI trả về sai định dạng', image_rejected: 'Ảnh quá lớn hoặc hỏng', refused: 'AI từ chối đọc ảnh này', empty_completion: 'AI không trả lời' }[code] || (e.message || 'Lỗi kết nối');
+      sh.err = { invalid_json: 'AI trả về sai định dạng (đã thử lại 3 lần)', image_rejected: 'Ảnh quá lớn hoặc hỏng', refused: 'AI từ chối đọc ảnh này', empty_completion: 'AI không trả lời (đã thử lại 3 lần)' }[code] || viErr(e.message || 'Lỗi kết nối');
     }
   } finally { ctrls.delete(ctl); }
   renderAll();
@@ -4716,7 +4743,7 @@ async function runAll(ids, fresh, how, mode) {
   if (running || !engineReady()) return;
   const todo = ids ? sheets.filter(s => ids.includes(s.id)) : sheets.filter(s => s.status === 'wait' || s.status === 'error');
   if (!todo.length) return;
-  running = true; halt = '';
+  running = true; halt = ''; lastHalt = '';
   runInfo = { total: todo.length, done: 0, t0: performance.now() };
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) { wakeLock = null; }
   updateBar();
@@ -4729,6 +4756,7 @@ async function runAll(ids, fresh, how, mode) {
   const secs = (performance.now() - runInfo.t0) / 1000, n = runInfo.done, X2 = runInfo.x2;
   running = false; runInfo = null;
   try { await wakeLock?.release(); } catch (e) {}
+  if (halt && !/^Đã dừng/.test(halt)) lastHalt = halt;
   renderAll();
   if (halt) toast(halt);
   else if (scan.on) { if (cfg.scanGrade && sheets.some(s => s.status === 'wait')) setTimeout(() => runAll(), 30); }
@@ -4797,7 +4825,28 @@ async function readGemini(sh, signal, o = {}) {
   if (!t) throw { code: 'empty_completion', message: j.promptFeedback?.blockReason ? 'Gemini chặn ảnh này (' + j.promptFeedback.blockReason + ')' : 'Gemini không trả lời' };
   return tolerantJSON(t);
 }
-const readRaw = (sh, signal, o) => engine() === 'claude' ? readClaude(sh, signal, o) : readGemini(sh, signal, o);
+const readRaw0 = (sh, signal, o) => engine() === 'claude' ? readClaude(sh, signal, o) : readGemini(sh, signal, o);
+// lỗi tạm thời (AI trả lời hỏng, máy chủ lỗi, rớt mạng chốc lát): tự thử lại 2 lần, cách nhau vài giây
+const AI_RETRY = new Set(['invalid_json', 'empty_completion', 'upstream_error', 'overloaded', 'timeout', 'server_error', 'internal_error', 'unavailable']);
+async function readRaw(sh, signal, o = {}) {
+  for (let a = 0; ; a++) {
+    try { return await readRaw0(sh, signal, a ? { ...o, fresh: true, temp: o.temp ?? 0.2 } : o); }
+    catch (e) {
+      if (isAbort(e) || a >= 2 || !AI_RETRY.has(e?.code) || !navigator.onLine || e?.noRetry) throw e;
+      await sleep(1500 * (a + 1) + Math.random() * 600, signal);
+    }
+  }
+}
+function viErr(m) {
+  m = String(m || '');
+  if (/overload|unavailable|high demand/i.test(m)) return 'Máy chủ AI đang quá tải, thử lại sau ít phút';
+  if (/internal|server error|\b50\d\b/i.test(m)) return 'Máy chủ AI gặp lỗi tạm thời, thử lại sau ít phút';
+  if (/deadline|timed? ?out|timeout/i.test(m)) return 'AI trả lời quá lâu, thử lại sau';
+  if (/unable to process input image|invalid image|image.*(invalid|corrupt)/i.test(m)) return 'AI không mở được ảnh này, chụp lại ảnh khác';
+  if (/safety|blocked|block reason/i.test(m)) return 'AI chặn ảnh này, chụp lại ảnh khác';
+  if (/payload|too large|exceeds/i.test(m)) return 'Ảnh quá lớn để gửi AI';
+  return m;
+}
 // Đọc kỹ: luôn 2 nửa ảnh, Claude lên một bậc (Nhanh → Kỹ hơn → Kỹ nhất), Gemini bật suy nghĩ
 const strongOpt = () => ({ split: true, tier: cfg.tier === 'quick' ? 'default' : 'complex', think: true, fresh: true });
 const strongName = () => engine() === 'claude' ? (cfg.tier === 'quick' ? 'Claude Kỹ hơn' : 'Claude Kỹ nhất') : 'Gemini có suy nghĩ';
@@ -5187,7 +5236,8 @@ function renderResults() {
   const rows = sheets.map((s, i) => ({ s, i, g: s.data ? grade(s.data) : null })).filter(x => x.s.status === 'done').sort((a, b) => byOrder(a.s, b.s));
   $('#stepRes').classList.toggle('done', rows.length > 0);
   if (!rows.length) {
-    B.innerHTML = `<div class="empty">Chưa có phiếu nào được chấm. Tải phiếu ở bước 3 rồi bấm <b>Chấm</b> ở thanh dưới cùng.</div><section class="tep" id="resTep" hidden></section>`;
+    const eb = errBoxHtml();
+    B.innerHTML = `${eb ? `<div class="res-err">${eb}</div>` : ''}<div class="empty">Chưa có phiếu nào được chấm.${eb ? ' Sửa các phiếu lỗi ở trên, hoặc tải phiếu khác' : ' Tải phiếu ở bước 3'} rồi bấm <b>Chấm</b> ở thanh dưới cùng.</div><section class="tep" id="resTep" hidden></section>`;
     return;
   }
   const scored = rows.filter(r => r.g).map(r => r.g.total), mx = maxScore() || 10;
@@ -11188,7 +11238,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1932';
+var APP_VER = '2026.12.19-2119';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -13287,9 +13337,48 @@ function renderQuick() {
   const G = graded(), nW = sheets.filter(x => x.status === 'wait' || x.status === 'busy').length, nE = sheets.filter(x => x.status === 'error').length;
   const pr = $('#qkProg'), got = new Set(G.map(({ s }) => s.match && s.match.how !== 'none' && s.match.stt ? s.match.stt : null).filter(Boolean)).size;
   pr.hidden = !sheets.length;
-  if (sheets.length) pr.innerHTML = `<span><b>${G.length}</b> phiếu đã chấm${R.length ? ` · <b>${Math.min(got || G.length, R.length)}</b>/${R.length} em` : ''}${nW ? ` · ${nW} đang chờ` : ''}${nE ? ` · <span class="w">${nE} lỗi</span>` : ''}</span><span class="qk-pa">${(() => { try { const x = tnState(); return x && x.need ? `<button class="btn primary-soft" type="button" data-tn="save">${x.need === 'save' ? 'Lưu sổ điểm' : 'Cập nhật sổ'}</button>` : x ? '<span class="ok">✓ đã lưu sổ</span>' : ''; } catch (e) { return ''; } })()}<button class="btn link" type="button" data-pane="res">Xem kết quả</button></span>`;
+  if (sheets.length) pr.innerHTML = `<span><b>${G.length}</b> phiếu đã chấm${R.length ? ` · <b>${Math.min(got || G.length, R.length)}</b>/${R.length} em` : ''}${nW ? ` · ${nW} đang chờ` : ''}${nE ? ` · <span class="w">${nE} phiếu lỗi</span>` : ''}</span><span class="qk-pa">${(() => { try { const x = tnState(); return x && x.need ? `<button class="btn primary-soft" type="button" data-tn="save">${x.need === 'save' ? 'Lưu sổ điểm' : 'Cập nhật sổ'}</button>` : x ? '<span class="ok">✓ đã lưu sổ</span>' : ''; } catch (e) { return ''; } })()}<button class="btn link" type="button" data-pane="res">Xem kết quả</button></span>${errBoxHtml()}`;
   box.classList.toggle('ready', !st.first);
 }
+// Phiếu chưa đọc được: nói rõ vì sao và cho sửa ngay
+function errShort(s) {
+  let m = String(s.err || 'Lỗi không rõ').replace(/\s+/g, ' ').trim();
+  const cut = m.search(/\. (Thầy|Chụp|Phiếu khác)/); if (cut > 20) m = m.slice(0, cut);
+  return m.length > 150 ? m.slice(0, 147) + '…' : m.replace(/\.$/, '');
+}
+function errBoxHtml() {
+  const E = sheets.filter(s => s.status === 'error'), W = sheets.filter(s => s.status === 'wait');
+  if (!E.length) {
+    if (!lastHalt || running || !W.length) return '';
+    return `<div class="qk-err warn" role="status"><p><b>Lượt chấm vừa rồi dừng giữa chừng.</b> ${esc(lastHalt)}</p><div class="btnrow">${engineReady() || omrOn() ? `<button class="btn primary-soft" type="button" data-qkerr="go">Chấm tiếp ${W.length} phiếu</button>` : ''}</div></div>`;
+  }
+  const cnt = new Map(); E.forEach(s => { const k = errShort(s); cnt.set(k, (cnt.get(k) || 0) + 1); });
+  const top = [...cnt.entries()].sort((a, b) => b[1] - a[1]), om = E.filter(s => s.omrFail), ai = E.filter(s => !s.omrFail), ready = engineReady();
+  const why = top.slice(0, 2).map(([m, n]) => `${top.length > 1 ? n + ' phiếu: ' : ''}${esc(m)}.`).join(' ') + (top.length > 2 ? ` Còn ${top.length - 2} lý do khác.` : '');
+  const nq = E.filter(s => s.q?.length), qs = [...new Set(nq.flatMap(s => s.q))].map(k => (Q_LAB[k] || '').replace(/^Ảnh /, '')).join(', '), canAi = om.length && ready;
+  const tip = nq.length ? `${nq.length} ảnh bị ${qs}: mở từng phiếu, bấm Chụp lại ảnh${canAi ? ', hoặc nhờ AI đọc' : ''}.`
+    : om.length && om.some(s => /4 ô vuông|góc phiếu/i.test(s.err)) ? `Máy không thấy đủ 4 ô vuông đen ở góc: chụp lại cho phẳng, đủ sáng, thấy rõ cả 4 góc${canAi ? ', hoặc nhờ AI đọc' : ''}.`
+    : om.length ? `Phiếu không giống mẫu nào của máy chấm, hoặc ảnh bị nghiêng, cong: ${canAi ? 'nhờ AI đọc, hoặc ' : ''}chụp lại cho phẳng. Phiếu mẫu riêng của trường thì chọn loại Phiếu AI.`
+    : ai.some(s => /quá tải|tạm thời|quá lâu|kết nối|mạng|định dạng|không trả lời/i.test(s.err)) ? 'Thường là lỗi tạm thời phía AI: bấm Đọc lại, app tự thử lại khi máy chủ bận.' : 'Mở từng phiếu để xem ảnh; ảnh mờ hoặc nghiêng thì bấm Chụp lại ảnh.';
+  const btn = (k, lab, pri, dis) => `<button class="btn${pri ? ' primary-soft' : ''}" type="button" data-qkerr="${k}"${dis ? ' disabled' : ''}>${lab}</button>`;
+  return `<div class="qk-err" role="status"><p><b>${E.length} phiếu chưa đọc được.</b> ${why}<br><span class="qk-tip">${tip}</span></p><div class="btnrow">${[
+    ai.length ? btn('retry', `Đọc lại ${ai.length} phiếu`, true, running || !ready) : '',
+    om.length && ready ? btn('ai', `Nhờ AI đọc ${om.length} phiếu`, true, running) : '',
+    om.length ? btn('rdr', 'Đổi loại phiếu') : '',
+    btn('view', 'Xem từng phiếu'),
+    btn('del', `Xóa ${E.length} phiếu lỗi`, false, running)
+  ].join('')}</div>${ai.length && !ready ? '<p class="qk-tip">AI chưa sẵn sàng: mở ô AI đọc phiếu để kết nối rồi bấm Đọc lại.</p>' : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-qkerr]'); if (!b || b.disabled) return;
+  const a = b.dataset.qkerr, E = sheets.filter(s => s.status === 'error');
+  if (a === 'go') { lastHalt = ''; $('#runBtn').click(); return; }
+  if (a === 'retry') { const L = E.filter(s => !s.omrFail).map(s => s.id); if (L.length) runAll(L, true, 'ai'); return; }
+  if (a === 'ai') { const L = E.filter(s => s.omrFail); L.forEach(s => { if (cfg.reader === 'auto') s.viaAi = true; }); if (L.length) runAll(L.map(s => s.id), true, 'ai'); return; }
+  if (a === 'rdr') { if (openPaneId) closePane(); qkOpen = 1; renderQuick(); setTimeout(() => $('#qk1')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); return; }
+  if (a === 'view') { openFilter('error'); return; }
+  if (a === 'del') { deleteSheets(E, 'phiếu lỗi'); return; }
+});
 function qkKeyHtml() {
   const mine = Array.isArray(cfg.presets) ? cfg.presets : [], all = [...BUILTIN_PRESETS, ...mine];
   const cur = all.findIndex(presetMatch);
