@@ -1139,6 +1139,8 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-mini button:hover{background:var(--sunken)}.kh-mini b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kh-mini li:nth-child(-n+3) b{font-weight:800}.kh-t2{font:800 18px var(--f-mono);color:var(--gold);text-align:right}
 .kh-icsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.offbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--warn);border-radius:var(--r);background:var(--warn-soft);color:var(--ink);font-size:14.5px;line-height:1.45}
+.offbar[hidden]{display:none}.offbar svg{flex:none;color:var(--warn)}.offbar div{flex:1 1 220px;min-width:0}
 .kh-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;min-width:0;max-width:100%}
 .kh-chips button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body,inherit);cursor:pointer}
 .kh-chips button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -1480,6 +1482,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
 </header>
 
 <main class="wrap">
+  <div class="offbar" id="offBar" role="status" hidden></div>
   <section class="quick" id="quick" aria-labelledby="qkH">
     <div class="qk-h"><h2 id="qkH">Chấm nhanh</h2><button class="qk-bai" type="button" data-pane="bai" id="qkBai"><span id="qkBaiT">Chưa có bài</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="btn qk-new" type="button" id="qkNew">+ Bài mới</button></div>
     <ol class="qk-steps">
@@ -2548,7 +2551,7 @@ function migrateCfg() {
   cfg.gKey = ''; if (typeof cfg.gKeyModel !== 'object' || !cfg.gKeyModel) cfg.gKeyModel = {};
   if (cfg.gAuto === undefined) cfg.gAuto = true;
   if (!cfg.clsTs || typeof cfg.clsTs !== 'object') cfg.clsTs = {};
-  if (!['omr', 'omrd', 'omr50', 'omrtl', 'ai', 'auto'].includes(cfg.reader)) cfg.reader = 'ai';
+  if (!['omr', 'omrd', 'omr50', 'omrtl', 'omrbgd', 'ai', 'auto'].includes(cfg.reader)) cfg.reader = 'ai';
 }
 migrateCfg();
 function saveCfg() { baiSync(); try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} }
@@ -4371,6 +4374,20 @@ async function addDemo() {
 /* ---------- AI ---------- */
 let sampleFn = null, maxImgs = 0, engineProbe = true, downloadsCap = null, mcpCap = null, dbCap = null, userCap = null;
 const inClaude = !!(window.claude && window.claude.use);
+/* ---------- Dùng khi mất mạng: lưu app và thư viện trong máy (service worker), báo khi mất mạng ---------- */
+const swOn = () => 'serviceWorker' in navigator && location.protocol === 'https:' && !inClaude && !/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
+function swReg() { navigator.serviceWorker.register('sw.js').then(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {} }).catch(() => {}); }
+if (swOn()) { if (document.readyState === 'complete') swReg(); else addEventListener('load', swReg); }
+function renderOff() {
+  const el = document.getElementById('offBar'); if (!el) return;
+  const off = navigator.onLine === false; el.hidden = !off; if (!off) { el.innerHTML = ''; return; }
+  const ai = ['ai', 'auto'].includes(cfg.reader);
+  el.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 5.2-2.6M16.9 10.7A10 10 0 0 1 19 12.6M8.5 16.1a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>
+    <div><b>Đang mất mạng.</b> Chấm bằng máy chấm (phiếu tô), nhập điểm, sổ điểm, quản lý lớp, khen thưởng vẫn dùng bình thường, dữ liệu lưu trong máy.${ai ? ' <b>Phiếu AI cần mạng</b>: thầy chọn loại phiếu máy chấm để chấm ngay.' : ' Phiếu AI, gửi Gmail, đồng bộ Drive chờ có mạng lại.'}</div>${ai ? '<button class="btn" type="button" id="offRdr">Chọn phiếu máy chấm</button>' : ''}`;
+}
+addEventListener('offline', () => { try { renderOff(); } catch (e) {} });
+addEventListener('online', () => { try { renderOff(); toast('Đã có mạng lại'); } catch (e) {} });
+document.addEventListener('click', e => { if (e.target.closest('#offRdr')) { try { qkOpen = 1; renderQuick(); } catch (err) {} setTimeout(() => document.getElementById('qk1')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } });
 const claudeOK = () => !!sampleFn && maxImgs > 0;
 const engine = () => (cfg.engine === 'gemini' || !claudeOK()) ? 'gemini' : 'claude';
 const geminiOK = () => !inClaude && cfg.gKeys.length > 0 && (cfg.gAuto || !!cfg.gModel.trim());
@@ -7938,7 +7955,7 @@ $('#demoBtn').addEventListener('click', addDemo);
 $('#camBtn').addEventListener('click', openScanner);
 $('#readerSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-reader]'); if (!b || cfg.reader === b.dataset.reader) return;
-  cfg.reader = b.dataset.reader; saveCfg(); try { qkOpen = null; } catch (e) {} renderEngine(); renderFmt(); renderAll();
+  cfg.reader = b.dataset.reader; saveCfg(); try { qkOpen = null; } catch (e) {} renderEngine(); renderFmt(); renderAll(); try { renderOff(); } catch (e) {}
   toast({ omr: 'Đã chọn phiếu ngang: máy chấm, quét là có điểm', omrd: 'Đã chọn phiếu dọc: máy chấm, quét là có điểm', omr50: 'Đã chọn phiếu 50 câu: máy chấm, chỉ trắc nghiệm ABCD', omrbgd: 'Đã chọn phiếu mẫu Bộ 40 · 8 · 6: máy chấm, quét là có điểm', omrtl: 'Đã chọn phiếu A4: máy chấm trắc nghiệm, thầy nhập điểm tự luận', auto: 'Tự nhận: máy đọc phiếu ngang, phiếu dọc, phiếu 50 câu và phiếu A4, mẫu khác chuyển AI', ai: 'Đã chọn phiếu AI: AI đọc phiếu' }[cfg.reader]);
   if (cfg.reader === 'omrtl' && (cfg.n2 || cfg.n3 || !cfg.tl || cfg.n1 > 50)) {
     const n1 = Math.min(50, Math.max(cfg.n1 || 12, 1)), tl = cfg.tl || 7, t1 = Math.max(0, 10 - tl);
@@ -10821,7 +10838,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1853';
+var APP_VER = '2026.12.19-1904';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -13509,6 +13526,7 @@ function ensureMonDe() {
 }
 { const m0 = cfg.van.mon; for (const m of ['toan', 'van']) { cfg.van.mon = m; ensureMonDe(); } cfg.van.mon = m0 === 'toan' ? 'toan' : 'van'; }
 renderFmt(); renderKeys(); setKeyOpen(cfg.keyOpen !== false); setClsOpen(cfg.clsOpen !== false); renderGas(); renderEngine(); renderAll(); renderVan(); renderSet();
+try { renderOff(); } catch (e) {}
 psRestore().then(() => k12Load()).then(() => renderTiles()).catch(() => {}).then(() => { try { qrHash(); } catch (e) {} });
 try {   // mỗi lần lên bản mới: giữ một bản sao cấu hình (lớp, bài, đáp án) của bản trước
   if (localStorage.getItem('cham-phieu-ai-ver') !== APP_VER) { const c0 = localStorage.getItem(LS); if (c0) localStorage.setItem(LS + '-bak', c0); localStorage.setItem('cham-phieu-ai-ver', APP_VER); }
