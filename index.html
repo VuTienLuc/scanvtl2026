@@ -1139,6 +1139,11 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-mini button:hover{background:var(--sunken)}.kh-mini b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kh-mini li:nth-child(-n+3) b{font-weight:800}.kh-t2{font:800 18px var(--f-mono);color:var(--gold);text-align:right}
 .kh-icsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kh-lbl{margin:2px 0 -4px;font:700 13px var(--f-body,inherit);color:var(--muted)}
+.kh-tpl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch}
+.kh-tpl button{flex:none;display:grid;justify-items:center;gap:4px;width:92px;padding:5px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:600 12.5px var(--f-body,inherit);cursor:pointer}
+.kh-tpl img{width:80px;height:100px;object-fit:cover;border-radius:6px;display:block}
+.kh-tpl button[aria-checked="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
 .kh-icsel button{display:grid;justify-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:600 12.5px var(--f-body,inherit);cursor:pointer;text-align:center}
 .kh-icsel button[aria-checked="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){.kh-st.pop{animation:none}.kh-st{transition:none}}
@@ -3349,7 +3354,8 @@ function khPerHtml(lop) {
   return `<section class="kh-per"><div class="kh-ph"><h5>Vinh danh theo</h5><div class="seg kh-pseg" role="tablist">${[['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng']].map(([k, t]) => `<button type="button" role="tab" data-khper="${k}" aria-selected="${KH.per === k}">${t}</button>`).join('')}</div></div>
     <p class="kh-sum"><b>${esc(P.lab)}</b>: ${PS.tot} lượt khen · ${on.length} em${P.k !== 'ngay' ? ` · ${PS.dates.length} buổi` : ''}</p>
     ${on.length ? `<ol class="kh-mini">${on.map((s, i) => `<li><button type="button" data-khcert="${esc(khKey(lop, s.st))}" data-khp="1"><span class="kh-rk">${i + 1}</span><b>${esc(s.st.ten)}</b>${STAR(s.tot, '', th)}<span class="kh-t2">${s.tot}</span></button></li>`).join('')}</ol><p class="hint">Chạm tên một em để tạo ảnh vinh danh riêng gửi phụ huynh.</p>` : `<p class="hint">Chưa có lượt khen nào trong ${P.k === 'ngay' ? 'ngày' : P.short} này.</p>`}
-    <div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng khen">${Object.entries(KH_IC).map(([k, T]) => `<button type="button" role="radio" data-khic="${k}" aria-checked="${th === k}">${khIcSvg(k, 30)}<span>${T.t}</span></button>`).join('')}</div>
+    <p class="kh-lbl">Biểu tượng khen</p><div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng khen">${Object.entries(KH_IC).map(([k, T]) => `<button type="button" role="radio" data-khic="${k}" aria-checked="${th === k}">${khIcSvg(k, 30)}<span>${T.t}</span></button>`).join('')}</div>
+    <p class="kh-lbl">Mẫu ảnh</p>${khTplHtml(lop, th, false)}
     <div class="btnrow"><button class="btn primary" type="button" data-kh="imgper"${on.length ? '' : ' disabled'}>Ảnh vinh danh ${P.k === 'ngay' ? (P.short === 'hôm nay' ? 'hôm nay' : fmtD(KH.day)) : P.short}</button><button class="btn" type="button" data-kh="showper"${on.length ? '' : ' disabled'}>Chiếu lên bảng</button></div></section>`;
 }
 function renderKh() {
@@ -3414,12 +3420,25 @@ const KH_IC = {
   huy: { t: 'Huy chương', main: '#b86e00', deep: '#7d4a00', bg: '#fff6e0', L: [
     { d: 'M13 2h9l5 15h-9z', f: '#3a86ff' }, { d: 'M35 2h-9l-5 15h9z', f: '#ef3b55' },
     { d: khCp(24, 31, 14), f: '#ffc83d', s: '#d99a00' }, { d: khCp(24, 31, 10.5), f: '#ffe07a' }], face: [24, 31, .78] },
-  tim: { t: 'Trái tim', main: '#d9365b', deep: '#a51d3e', bg: '#fff0f4', L: [{ d: 'M24 43C12 35 4 27.5 4 18.5 4 12 9 7 15 7c3.8 0 7 2 9 5 2-3 5.2-5 9-5 6 0 11 5 11 11.5C44 27.5 36 35 24 43z', f: '#ff5a7a', s: '#e0365a' }], face: [24, 23, .95] }
+  tim: { t: 'Trái tim', main: '#d9365b', deep: '#a51d3e', bg: '#fff0f4', L: [{ d: 'M24 43C12 35 4 27.5 4 18.5 4 12 9 7 15 7c3.8 0 7 2 9 5 2-3 5.2-5 9-5 6 0 11 5 11 11.5C44 27.5 36 35 24 43z', f: '#ff5a7a', s: '#e0365a' }], face: [24, 23, .95] },
+  meo: { t: 'Mèo con', main: '#e8590c', deep: '#a23d06', bg: '#fff4e6', L: [
+    { d: 'M9 21L11 5l11 9z', f: '#ffa94d', s: '#e8590c' }, { d: 'M39 21L37 5l-11 9z', f: '#ffa94d', s: '#e8590c' }, { d: 'M12.5 16l1-7 5.5 4.5z', f: '#ffc9c9' }, { d: 'M35.5 16l-1-7-5.5 4.5z', f: '#ffc9c9' },
+    { d: khCp(24, 28, 15), f: '#ffa94d', s: '#e8590c' }, { d: 'M5 27h8M5 32l8-2M43 27h-8M43 32l-8-2', f: 'none', s: '#8a4b1e', w: 1.2 }], face: [24, 28, .95] },
+  gau: { t: 'Gấu nhỏ', main: '#8a5a35', deep: '#5c3a1e', bg: '#f8f0e8', L: [
+    { d: khCp(12, 12, 6), f: '#a9714b', s: '#7a4a2a' }, { d: khCp(36, 12, 6), f: '#a9714b', s: '#7a4a2a' }, { d: khCp(12, 12, 3), f: '#e8b98f' }, { d: khCp(36, 12, 3), f: '#e8b98f' },
+    { d: khCp(24, 27, 16), f: '#c08457', s: '#7a4a2a' }, { d: 'M24 28c5 0 8 2.5 8 6s-3.5 6-8 6-8-2.5-8-6 3-6 8-6z', f: '#f1d3b3' }], face: [24, 24, .9] },
+  tho: { t: 'Thỏ trắng', main: '#d6336c', deep: '#a61e4d', bg: '#fff0f6', L: [
+    { d: 'M15 22c-4-7-4-17 1-19 5-1 6 9 4 19z', f: '#fff', s: '#adb5bd' }, { d: 'M33 22c4-7 4-17-1-19-5-1-6 9-4 19z', f: '#fff', s: '#adb5bd' },
+    { d: 'M16.5 20c-2-6-2-13 .5-15 2.5 0 3 7 2 15z', f: '#ffc9de' }, { d: 'M31.5 20c2-6 2-13-.5-15-2.5 0-3 7-2 15z', f: '#ffc9de' }, { d: khCp(24, 30, 14), f: '#fff', s: '#adb5bd' }], face: [24, 30, .9] },
+  tenlua: { t: 'Tên lửa', main: '#1c7ed6', deep: '#1864ab', bg: '#e7f5ff', L: [
+    { d: 'M18 37c0 6 3 9 6 10 3-1 6-4 6-10z', f: '#ff922b' }, { d: 'M21 37c0 4 1.5 6 3 7 1.5-1 3-3 3-7z', f: '#ffd43b' },
+    { d: 'M16 26l-7 9 1 4 7-5z', f: '#fa5252', s: '#c92a2a' }, { d: 'M32 26l7 9-1 4-7-5z', f: '#fa5252', s: '#c92a2a' },
+    { d: 'M24 2c8 6 10 17 8 36H16C14 19 16 8 24 2z', f: '#f1f3f5', s: '#868e96' }, { d: khCp(24, 18, 7), f: '#74c0fc', s: '#1c7ed6' }], face: [24, 18, .62] }
 };
 const khTheme = lop => { const v = (cfg.khenIcon || {})[lop]; if (KH_IC[v]) return v; return /^[1-5](?!\d)/.test(String(lop || '')) ? 'hoa' : 'sao'; };
 function khIcSvg(th, size = 20) {
   const T = khIcT(th), [fx, fy, k] = T.face;
-  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${T.L.map(l => `<path d="${l.d}" fill="${l.f}"${l.s ? ` stroke="${l.s}" stroke-width="1.4" stroke-linejoin="round"` : ''}/>`).join('')}
+  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${T.L.map(l => `<path d="${l.d}" fill="${l.f}"${l.s ? ` stroke="${l.s}" stroke-width="${l.w || 1.4}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`).join('')}
     <circle cx="${fx - 7 * k}" cy="${fy + 3.4 * k}" r="${2.2 * k}" fill="#ff7a8a" opacity=".55"/><circle cx="${fx + 7 * k}" cy="${fy + 3.4 * k}" r="${2.2 * k}" fill="#ff7a8a" opacity=".55"/>
     <circle cx="${fx - 4.4 * k}" cy="${fy - .6 * k}" r="${1.9 * k}" fill="#3d2400"/><circle cx="${fx + 4.4 * k}" cy="${fy - .6 * k}" r="${1.9 * k}" fill="#3d2400"/>
     <path d="M${fx - 3.6 * k} ${fy + 3.2 * k}q${3.6 * k} ${3.4 * k} ${7.2 * k} 0" fill="none" stroke="#3d2400" stroke-width="${1.7 * k}" stroke-linecap="round"/></svg>`;
@@ -3427,7 +3446,7 @@ function khIcSvg(th, size = 20) {
 function khIcDraw(x, th, cx, cy, size) {
   const T = khIcT(th), [fx, fy, k] = T.face;
   x.save(); x.translate(cx - size / 2, cy - size / 2); x.scale(size / 48, size / 48); x.lineJoin = 'round';
-  T.L.forEach(l => { const p = new Path2D(l.d); x.fillStyle = l.f; x.fill(p); if (l.s) { x.strokeStyle = l.s; x.lineWidth = 1.4; x.stroke(p); } });
+  x.lineCap = 'round'; T.L.forEach(l => { const p = new Path2D(l.d); if (l.f && l.f !== 'none') { x.fillStyle = l.f; x.fill(p); } if (l.s) { x.strokeStyle = l.s; x.lineWidth = l.w || 1.4; x.stroke(p); } });
   const dot = (a, b, r, c, al = 1) => { x.globalAlpha = al; x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.globalAlpha = 1; };
   dot(fx - 7 * k, fy + 3.4 * k, 2.2 * k, '#ff7a8a', .55); dot(fx + 7 * k, fy + 3.4 * k, 2.2 * k, '#ff7a8a', .55);
   dot(fx - 4.4 * k, fy - .6 * k, 1.9 * k, '#3d2400'); dot(fx + 4.4 * k, fy - .6 * k, 1.9 * k, '#3d2400');
@@ -3443,61 +3462,136 @@ function khPer(kind, day) {
   if (kind === 'thang') { const last = new Date(y, m, 0).getDate(), a = `${y}-${String(m).padStart(2, '0')}-01`; return { k: 'thang', from: a, to: `${y}-${String(m).padStart(2, '0')}-${last}`, lab: `Tháng ${m}/${y}`, short: 'tháng' }; }
   return { k: 'ngay', from: day, to: day, lab: `${khWd(day)}, ${fmtDY(day)}`, short: day === todayISO() ? 'hôm nay' : 'ngày' };
 }
-/* ---- ảnh vinh danh (canvas) ---- */
+/* ---- ảnh vinh danh (canvas): 5 mẫu nền, dùng chung bố cục ---- */
 const KH_F = (w, s) => `${w} ${s}px "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 async function khFonts() { try { await Promise.race([Promise.all(['900 80px "Be Vietnam Pro"', '700 40px "Be Vietnam Pro"', '500 28px "Be Vietnam Pro"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
 function khRR(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
 function khFit(x, t, max, w, s) { let z = s; x.font = KH_F(w, z); while (x.measureText(t).width > max && z > 16) { z -= 2; x.font = KH_F(w, z); } return z; }
 const KH_CONF = ['#ffc83d', '#ff6b8a', '#4dabf7', '#51cf66', '#b197fc', '#ff922b'];
-function khBase(W, H, th) {
-  const T = khIcT(th), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = T.bg; x.fillRect(0, 0, W, H);
-  let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < Math.round(W * H / 9000); i++) {   // giấy màu
-    const px = rnd() * W, py = 120 + rnd() * (H - 120), col = KH_CONF[i % KH_CONF.length], r = rnd();
-    x.save(); x.translate(px, py); x.rotate(rnd() * 6.28); x.globalAlpha = .55; x.fillStyle = col;
-    if (r < .45) x.fillRect(-4, -8, 8, 16); else if (r < .8) { x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); } else khIcDraw(x, 'sao', 0, 0, 18);
-    x.restore();
+const khRnd = seed => { let sd = seed; return () => (sd = (sd * 9301 + 49297) % 233280) / 233280; };
+function khCloud(x, cx, cy, s, col = '#fff') { x.fillStyle = col; [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75], [-.45, -.35, .7], [.45, -.4, .8]].forEach(([a, b, r]) => { x.beginPath(); x.arc(cx + a * s, cy + b * s, r * s, 0, 7); x.fill(); }); x.fillRect(cx - 1.2 * s, cy + .15 * s, 2.4 * s, .85 * s); }
+function khFlower(x, cx, cy, r, col) { x.fillStyle = col; for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, r * .8, 0, 7); x.fill(); } x.fillStyle = '#ffd43b'; x.beginPath(); x.arc(cx, cy, r * .75, 0, 7); x.fill(); }
+const KH_TPL = {
+  leh: { t: 'Lễ hội', sw: ['#ffc83d', '#ff6b8a', '#4dabf7'],
+    bg(x, W, H, T, rnd) {
+      x.fillStyle = T.bg; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < Math.round(W * H / 9000); i++) { const px = rnd() * W, py = 120 + rnd() * (H - 120), r = rnd(); x.save(); x.translate(px, py); x.rotate(rnd() * 6.28); x.globalAlpha = .55; x.fillStyle = KH_CONF[i % 6]; if (r < .45) x.fillRect(-4, -8, 8, 16); else if (r < .8) { x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); } else khIcDraw(x, 'sao', 0, 0, 18); x.restore(); }
+      x.globalAlpha = 1; const sag = 46, yy = X => 18 + sag * (1 - ((X - W / 2) / (W / 2)) ** 2);
+      x.strokeStyle = '#8a6d4a'; x.lineWidth = 3; x.beginPath(); for (let X = 0; X <= W; X += 10) X ? x.lineTo(X, yy(X)) : x.moveTo(X, yy(X)); x.stroke();
+      for (let X = 30, i = 0; X < W - 30; X += 64, i++) { const a = yy(X), b = yy(X + 48); x.fillStyle = KH_CONF[i % 6]; x.beginPath(); x.moveTo(X, a); x.lineTo(X + 48, b); x.lineTo(X + 24, (a + b) / 2 + 52); x.closePath(); x.fill(); }
+    },
+    title(x, W, y, text, T) {
+      const w = Math.min(W - 160, 780), h = 112, X = (W - w) / 2; x.fillStyle = T.deep;
+      x.beginPath(); x.moveTo(X + 10, y + 24); x.lineTo(X - 56, y + 24); x.lineTo(X - 30, y + 24 + h / 2); x.lineTo(X - 56, y + 24 + h); x.lineTo(X + 10, y + 24 + h); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(X + w - 10, y + 24); x.lineTo(X + w + 56, y + 24); x.lineTo(X + w + 30, y + 24 + h / 2); x.lineTo(X + w + 56, y + 24 + h); x.lineTo(X + w - 10, y + 24 + h); x.closePath(); x.fill();
+      x.fillStyle = T.main; khRR(x, X, y, w, h, 18); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; khRR(x, X + 10, y + 10, w - 20, 18, 9); x.fill();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; khFit(x, text, w - 60, 900, 76); x.fillText(text, W / 2, y + h / 2 + 27);
+    },
+    card(x, X, Y, w, h, r) { x.save(); x.shadowColor = 'rgba(40,30,80,.14)'; x.shadowBlur = 22; x.shadowOffsetY = 8; x.fillStyle = '#fff'; khRR(x, X, Y, w, h, r); x.fill(); x.restore(); }
+  },
+  bang: { t: 'Bảng đen', sw: ['#2f5d46', '#a0522d', '#fff3bf'], onBg: '#ffffff',
+    bg(x, W, H, T, rnd) {
+      x.fillStyle = '#9c5a2c'; x.fillRect(0, 0, W, H); x.fillStyle = '#7a4320'; x.fillRect(14, 14, W - 28, H - 28);
+      x.fillStyle = '#2f5d46'; x.fillRect(30, 30, W - 60, H - 60);
+      x.globalAlpha = .07; x.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { x.save(); x.translate(rnd() * W, rnd() * H); x.rotate(rnd() * 3); x.fillRect(-120, -14, 240, 28); x.restore(); }   // vệt phấn mờ
+      x.globalAlpha = .28; x.fillStyle = '#fff'; x.textAlign = 'center';
+      const sy = ['+', '−', '×', '÷', '=', 'π', '√', '∑', '∞', 'x²', 'Δ', '%', '★', 'A+', '10'];
+      for (let i = 0; i < 34; i++) { x.font = KH_F(700, 26 + rnd() * 30); x.fillText(sy[i % sy.length], 50 + rnd() * (W - 100), 60 + rnd() * (H - 120)); }
+      x.globalAlpha = 1; x.fillStyle = '#c9a26b'; x.fillRect(30, H - 46, W - 60, 16);   // máng phấn
+      ['#fff', '#ffd43b', '#ff8fab'].forEach((c, i) => { x.fillStyle = c; x.fillRect(120 + i * 70, H - 58, 46, 12); });
+    },
+    title(x, W, y, text, T) {
+      x.textAlign = 'center'; khFit(x, text, W - 160, 900, 84);
+      x.fillStyle = 'rgba(255,255,255,.35)'; x.fillText(text, W / 2 + 3, y + 84); x.fillStyle = '#fff'; x.fillText(text, W / 2, y + 80);
+      x.strokeStyle = '#ffd43b'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); for (let X = W / 2 - 300; X <= W / 2 + 300; X += 20) x.lineTo(X, y + 112 + Math.sin(X / 20) * 6); x.stroke();
+    },
+    card(x, X, Y, w, h, r, i = 0) {
+      const C = ['#fff3bf', '#ffdeeb', '#d0ebff', '#d3f9d8']; x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 12; x.shadowOffsetY = 6; x.fillStyle = C[i % 4]; x.fillRect(X, Y, w, h); x.restore();
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.save(); x.translate(X + w / 2, Y); x.rotate(-.06); x.fillRect(-46, -12, 92, 24); x.restore();
+    }
+  },
+  may: { t: 'Bầu trời', sw: ['#a5d8ff', '#ffffff', '#ffd43b'],
+    bg(x, W, H, T, rnd) {
+      x.fillStyle = '#cfe9ff'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#ffd43b'; x.beginPath(); x.arc(120, 120, 64, 0, 7); x.fill(); x.strokeStyle = '#ffd43b'; x.lineWidth = 8; x.lineCap = 'round';
+      for (let i = 0; i < 10; i++) { const a = i * .628; x.beginPath(); x.moveTo(120 + Math.cos(a) * 82, 120 + Math.sin(a) * 82); x.lineTo(120 + Math.cos(a) * 104, 120 + Math.sin(a) * 104); x.stroke(); }
+      khIcDraw(x, 'sao', W - 130, 110, 60); khIcDraw(x, 'sao', W - 220, 190, 34);
+      for (let i = 0; i < Math.round(H / 260); i++) khCloud(x, rnd() * W, 260 + rnd() * (H - 400), 30 + rnd() * 30, 'rgba(255,255,255,.85)');
+      x.fillStyle = '#8ce99a'; x.beginPath(); x.ellipse(W * .25, H + 40, W * .45, 150, 0, 0, 7); x.fill(); x.fillStyle = '#69db7c'; x.beginPath(); x.ellipse(W * .8, H + 60, W * .5, 170, 0, 0, 7); x.fill();
+    },
+    title(x, W, y, text, T) {
+      const s = 62; [-3, -1.5, 0, 1.5, 3].forEach((k, i) => khCloud(x, W / 2 + k * s * 1.3, y + 60 + (i % 2) * 8, s));
+      x.fillStyle = T.main; x.textAlign = 'center'; khFit(x, text, W - 220, 900, 70); x.fillText(text, W / 2, y + 92);
+    },
+    card(x, X, Y, w, h, r) { x.save(); x.shadowColor = 'rgba(30,90,160,.16)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#fff'; khRR(x, X, Y, w, h, Math.min(h / 2, 46)); x.fill(); x.restore(); }
+  },
+  vuon: { t: 'Vườn hoa', sw: ['#d3f9d8', '#ff8fab', '#8d5a2b'],
+    bg(x, W, H, T, rnd) {
+      x.fillStyle = '#eefbea'; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < 6; i++) { const bx = 80 + rnd() * (W - 160), by = 160 + rnd() * (H - 420); x.fillStyle = ['#ffa8a8', '#b197fc', '#74c0fc'][i % 3]; x.beginPath(); x.ellipse(bx - 10, by, 14, 9, -.6, 0, 7); x.ellipse(bx + 10, by, 14, 9, .6, 0, 7); x.fill(); x.fillStyle = '#495057'; x.fillRect(bx - 2, by - 8, 4, 16); }   // bướm
+      x.fillStyle = '#8ce99a'; x.fillRect(0, H - 120, W, 120); x.fillStyle = '#51cf66';
+      for (let X = 0; X < W; X += 18) { x.beginPath(); x.moveTo(X, H - 120); x.lineTo(X + 9, H - 150 - rnd() * 18); x.lineTo(X + 18, H - 120); x.fill(); }
+      for (let i = 0; i < 12; i++) { const fx = 40 + i * (W - 80) / 11, fy = H - 140 - rnd() * 30; x.strokeStyle = '#2f9e44'; x.lineWidth = 4; x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx, H - 100); x.stroke(); khFlower(x, fx, fy, 14, KH_CONF[i % 6]); }
+    },
+    title(x, W, y, text, T) {
+      const w = Math.min(W - 180, 760), h = 116, X = (W - w) / 2;
+      x.fillStyle = '#8d5a2b'; x.fillRect(X + 60, y + h - 10, 18, 60); x.fillRect(X + w - 78, y + h - 10, 18, 60);
+      x.fillStyle = '#b07a45'; khRR(x, X, y, w, h, 20); x.fill(); x.strokeStyle = '#8d5a2b'; x.lineWidth = 6; x.stroke();
+      x.strokeStyle = 'rgba(0,0,0,.08)'; x.lineWidth = 3; for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(X + 16, y + k * h / 4); x.lineTo(X + w - 16, y + k * h / 4); x.stroke(); }
+      khFlower(x, X + 8, y + 8, 14, '#ff6b8a'); khFlower(x, X + w - 8, y + 8, 14, '#ffa94d');
+      x.fillStyle = '#fff8e1'; x.textAlign = 'center'; khFit(x, text, w - 80, 900, 70); x.fillText(text, W / 2, y + h / 2 + 25);
+    },
+    card(x, X, Y, w, h, r) { x.save(); x.shadowColor = 'rgba(30,100,40,.15)'; x.shadowBlur = 14; x.shadowOffsetY = 6; x.fillStyle = '#fff'; khRR(x, X, Y, w, h, r); x.fill(); x.restore(); x.strokeStyle = '#69db7c'; x.lineWidth = 4; khRR(x, X + 2, Y + 2, w - 4, h - 4, r - 2); x.stroke(); x.fillStyle = '#51cf66'; x.beginPath(); x.ellipse(X + w - 22, Y + 14, 16, 8, -.6, 0, 7); x.fill(); }
+  },
+  tem: { t: 'Huy hiệu', sw: ['#e5dbff', '#7048e8', '#ffffff'],
+    bg(x, W, H, T) {
+      x.fillStyle = T.bg; x.fillRect(0, 0, W, H); x.fillStyle = T.main; x.globalAlpha = .1;
+      for (let Y = 30; Y < H; Y += 60) for (let X = (Y / 60 % 2) * 30 + 30; X < W; X += 60) { x.beginPath(); x.arc(X, Y, 7, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+    },
+    title(x, W, y, text, T) {
+      const w = Math.min(W - 140, 800), h = 118, X = (W - w) / 2; x.fillStyle = T.main;
+      khRR(x, X, y, w, h, 30); x.fill(); for (let k = X + 20; k < X + w - 10; k += 34) { x.beginPath(); x.arc(k, y, 14, 0, 7); x.arc(k, y + h, 14, 0, 7); x.fill(); }
+      x.setLineDash([12, 10]); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; khRR(x, X + 14, y + 14, w - 28, h - 28, 20); x.stroke(); x.setLineDash([]);
+      x.fillStyle = '#fff'; x.textAlign = 'center'; khFit(x, text, w - 90, 900, 70); x.fillText(text, W / 2, y + h / 2 + 25);
+    },
+    card(x, X, Y, w, h, r, i, T) { x.save(); x.shadowColor = 'rgba(60,40,120,.14)'; x.shadowBlur = 16; x.shadowOffsetY = 6; x.fillStyle = '#fff'; khRR(x, X, Y, w, h, r); x.fill(); x.restore(); x.setLineDash([10, 8]); x.strokeStyle = (T && T.main) || '#7048e8'; x.lineWidth = 3; khRR(x, X + 8, Y + 8, w - 16, h - 16, Math.max(6, r - 8)); x.stroke(); x.setLineDash([]); }
   }
-  x.globalAlpha = 1;
-  // dây cờ đuôi nheo
-  const sag = 46, yy = X => 18 + sag * (1 - ((X - W / 2) / (W / 2)) ** 2);
-  x.strokeStyle = '#8a6d4a'; x.lineWidth = 3; x.beginPath(); for (let X = 0; X <= W; X += 10) X ? x.lineTo(X, yy(X)) : x.moveTo(X, yy(X)); x.stroke();
-  for (let X = 30, i = 0; X < W - 30; X += 64, i++) { const a = yy(X), b = yy(X + 48); x.fillStyle = KH_CONF[i % KH_CONF.length]; x.beginPath(); x.moveTo(X, a); x.lineTo(X + 48, b); x.lineTo(X + 24, (a + b) / 2 + 52); x.closePath(); x.fill(); }
-  return { c, x, T };
-}
-function khRibbon(x, W, y, text, T) {
-  const w = Math.min(W - 160, 760), h = 112, X = (W - w) / 2;
-  x.fillStyle = T.deep;   // đuôi ruy băng
-  x.beginPath(); x.moveTo(X + 10, y + 24); x.lineTo(X - 56, y + 24); x.lineTo(X - 30, y + 24 + h / 2); x.lineTo(X - 56, y + 24 + h); x.lineTo(X + 10, y + 24 + h); x.closePath(); x.fill();
-  x.beginPath(); x.moveTo(X + w - 10, y + 24); x.lineTo(X + w + 56, y + 24); x.lineTo(X + w + 30, y + 24 + h / 2); x.lineTo(X + w + 56, y + 24 + h); x.lineTo(X + w - 10, y + 24 + h); x.closePath(); x.fill();
-  x.fillStyle = T.main; khRR(x, X, y, w, h, 18); x.fill();
-  x.fillStyle = 'rgba(255,255,255,.18)'; khRR(x, X + 10, y + 10, w - 20, 18, 9); x.fill();
-  x.fillStyle = '#fff'; x.textAlign = 'center'; khFit(x, text, w - 60, 900, 78); x.fillText(text, W / 2, y + h / 2 + 27);
+};
+const khTpl = lop => { const v = (cfg.khenTpl || {})[lop]; return KH_TPL[v] ? v : 'leh'; };
+const KH_PICK = a => a[Math.floor(Math.random() * a.length)];
+function khBase(W, H, th, tp) {
+  const T = khIcT(th), P = KH_TPL[tp] || KH_TPL.leh, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  P.bg(x, W, H, T, khRnd(7)); x.globalAlpha = 1; x.textAlign = 'left';
+  return { c, x, T, P };
 }
 function khPill(x, W, y, text, T) {
   x.font = KH_F(700, 34); const w = Math.min(W - 120, x.measureText(text).width + 70), X = (W - w) / 2;
   x.fillStyle = '#fff'; khRR(x, X, y, w, 64, 32); x.fill(); x.strokeStyle = T.main; x.lineWidth = 3; x.stroke();
   x.fillStyle = T.deep; x.textAlign = 'center'; khFit(x, text, w - 40, 700, 34); x.fillText(text, W / 2, y + 44);
 }
-function khCard(x, X, Y, w, h, r) { x.save(); x.shadowColor = 'rgba(40,30,80,.14)'; x.shadowBlur = 22; x.shadowOffsetY = 8; x.fillStyle = '#fff'; khRR(x, X, Y, w, h, r); x.fill(); x.restore(); }
 const KH_MED = [['#ffc83d', '#c98a00'], ['#d5dbe4', '#8b96a6'], ['#f0b07a', '#b86a2e']];
+const KH_TT = {   // tiêu đề theo mẫu
+  ngay: { leh: 'VINH DANH HÔM NAY', bang: 'BẢNG VÀNG HÔM NAY', may: 'NGÔI SAO HÔM NAY', vuon: 'VƯỜN HOA BÉ NGOAN', tem: 'HUY HIỆU HÔM NAY' },
+  tuan: { leh: 'VINH DANH TUẦN', bang: 'BẢNG VÀNG TUẦN', may: 'NGÔI SAO CỦA TUẦN', vuon: 'BÔNG HOA CỦA TUẦN', tem: 'HUY HIỆU TUẦN' },
+  thang: { leh: 'VINH DANH THÁNG', bang: 'BẢNG VÀNG THÁNG', may: 'NGÔI SAO CỦA THÁNG', vuon: 'BÔNG HOA CỦA THÁNG', tem: 'HUY HIỆU THÁNG' },
+  hk: { leh: 'BẢNG VÀNG', bang: 'BẢNG VÀNG HỌC KÌ', may: 'NHỮNG NGÔI SAO SÁNG', vuon: 'VƯỜN HOA ĐIỂM TỐT', tem: 'BỘ SƯU TẬP HUY HIỆU' } };
+const KH_CHUC = ['Chúc mừng các em! Cố gắng hơn nữa nhé!', 'Giỏi lắm! Tiếp tục tỏa sáng nhé!', 'Cả lớp cùng cố gắng như các bạn nhé!', 'Rất tự hào về các em!', 'Học vui, học giỏi, học chăm!'];
 function khImgHonor(lop, rg, kind) {
-  const th = khTheme(lop), S = khSum(lop, rg), on = S.L.filter(s => s.tot), top = on.slice(0, 3), rest = on.slice(3);
-  const W = 1080, y0 = 560, podH = top.length ? 450 : 0, rowH = 132, rows = Math.ceil(rest.length / 2);
-  const H = Math.max(1350, y0 + podH + 30 + rows * rowH + 230);
-  const { c, x, T } = khBase(W, H, th);
+  const th = khTheme(lop), tp = khTpl(lop), S = khSum(lop, rg), on = S.L.filter(s => s.tot), top = on.slice(0, 3), rest = on.slice(3);
+  const W = 1080, y0 = 560, podH = top.length ? 450 : 0, rowH = 132, rows = Math.ceil(rest.length / 2), FG = tp === 'vuon' ? 360 : tp === 'bang' ? 270 : 250;
+  const H = Math.max(1350, y0 + podH + 30 + rows * rowH + FG);
+  const { c, x, T, P } = khBase(W, H, th, tp), card = (X, Y, w, h, r, i) => P.card(x, X, Y, w, h, r, i, T);
   khIcDraw(x, th, W / 2, 200, 170);
-  khRibbon(x, W, 300, kind === 'ngay' ? 'VINH DANH HÔM NAY' : kind === 'tuan' ? 'VINH DANH TUẦN' : kind === 'thang' ? 'VINH DANH THÁNG' : 'BẢNG VÀNG', T);
+  P.title(x, W, 300, (KH_TT[kind] || KH_TT.hk)[tp], T);
   khPill(x, W, 450, `Lớp ${lop} · ${rg.lab}`, T);
   const lvl = (s, i) => kind === 'ngay' ? khLvl(s.tot).t : kind === 'hk' ? khTier(s.tot).t : ['Quán quân', 'Á quân', 'Hạng ba'][i] || 'Được khen';
-  // bục vinh danh 1–2–3
   const cw = 300, gap = 24, X0 = (W - (cw * 3 + gap * 2)) / 2, pos = [1, 0, 2];
   top.forEach((s, i) => {
-    const slot = pos[i], X = top.length === 1 ? (W - cw) / 2 : top.length === 2 ? (W / 2 - cw - gap / 2) + (i === 0 ? 0 : cw + gap) : X0 + slot * (cw + gap);
+    const X = top.length === 1 ? (W - cw) / 2 : top.length === 2 ? (W / 2 - cw - gap / 2) + (i === 0 ? 0 : cw + gap) : X0 + pos[i] * (cw + gap);
     const h = i === 0 ? 420 : 360, Y = y0 + podH - h - 20;
-    khCard(x, X, Y, cw, h, 30);
-    if (i === 0) { x.strokeStyle = '#ffc83d'; x.lineWidth = 6; khRR(x, X + 3, Y + 3, cw - 6, h - 6, 28); x.stroke(); }
+    card(X, Y, cw, h, 30, i);
+    if (i === 0 && tp !== 'bang') { x.strokeStyle = '#ffc83d'; x.lineWidth = 6; khRR(x, X + 3, Y + 3, cw - 6, h - 6, 28); x.stroke(); }
     const [m1, m2] = KH_MED[i]; x.fillStyle = m1; x.beginPath(); x.arc(X + cw / 2, Y, 34, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = m2; x.stroke();
     x.fillStyle = '#3d2400'; x.textAlign = 'center'; x.font = KH_F(900, 38); x.fillText(String(i + 1), X + cw / 2, Y + 14);
     khIcDraw(x, th, X + cw / 2, Y + (i === 0 ? 120 : 105), i === 0 ? 120 : 96);
@@ -3507,48 +3601,57 @@ function khImgHonor(lop, rg, kind) {
     x.fillStyle = T.main; khRR(x, X + (cw - pw) / 2, Y + h - 88, pw, 48, 24); x.fill(); x.fillStyle = '#fff'; x.fillText(pl, X + cw / 2, Y + h - 54);
     x.fillStyle = T.deep; khFit(x, lvl(s, i), cw - 30, 800, 26); x.fillText(lvl(s, i), X + cw / 2, Y + h - 14);
   });
-  // các bạn còn lại: hai cột
   const cw2 = 462, X1 = (W - cw2 * 2 - 24) / 2;
   rest.forEach((s, j) => {
     const X = X1 + (j % 2) * (cw2 + 24), Y = y0 + podH + 30 + Math.floor(j / 2) * rowH;
-    khCard(x, X, Y, cw2, rowH - 22, 24); khIcDraw(x, th, X + 58, Y + (rowH - 22) / 2, 70);
+    card(X, Y, cw2, rowH - 22, 24, j + 3); khIcDraw(x, th, X + 58, Y + (rowH - 22) / 2, 70);
     x.textAlign = 'left'; x.fillStyle = '#1b1d24'; khFit(x, s.st.ten, cw2 - 200, 800, 34); x.fillText(s.st.ten, X + 104, Y + 48);
     const why = Object.entries(s.by).sort((a, b) => b[1] - a[1]).map(([id]) => khLab(id)).join(', ');
     x.fillStyle = '#5b6070'; khFit(x, why, cw2 - 200, 500, 22); x.fillText(why, X + 104, Y + 84);
     x.textAlign = 'right'; x.fillStyle = T.main; x.font = KH_F(900, 44); x.fillText('×' + s.tot, X + cw2 - 22, Y + 70);
   });
-  // lời chúc + chữ ký
-  const fy = H - 190; x.textAlign = 'center';
-  khCard(x, 80, fy, W - 160, 130, 65);
-  x.fillStyle = T.deep; khFit(x, 'Chúc mừng các em! Cố gắng hơn nữa nhé!', W - 260, 800, 36); x.fillText('Chúc mừng các em! Cố gắng hơn nữa nhé!', W / 2, fy + 58);
+  const fy = H - FG + 40, msg = KH_PICK(KH_CHUC); x.textAlign = 'center';
+  card(80, fy, W - 160, 130, 65, 1);
+  x.fillStyle = T.deep; khFit(x, msg, W - 260, 800, 36); x.fillText(msg, W / 2, fy + 58);
   x.fillStyle = '#5b6070'; x.font = KH_F(500, 26); x.fillText([cfg.khenGv, clsInfo(lop).mon ? 'Môn ' + clsInfo(lop).mon : '', `${on.length} bạn được khen`].filter(Boolean).join(' · '), W / 2, fy + 100);
   return c;
 }
 function khImgCert(lop, key, rg) {
   rg = rg || khRange(KH.rg); const S = khSum(lop, rg), s = S.L.find(z => khKey(lop, z.st) === key); if (!s) return null;
-  const th = khTheme(lop), W = 1080, H = 1350, T0 = khTier(s.tot), { c, x, T } = khBase(W, H, th);
-  khCard(x, 70, 150, W - 140, H - 230, 40); x.strokeStyle = T.main; x.lineWidth = 6; khRR(x, 92, 172, W - 184, H - 274, 30); x.stroke();
+  const th = khTheme(lop), tp = khTpl(lop), W = 1080, H = 1350, T0 = khTier(s.tot), { c, x, T, P } = khBase(W, H, th, tp);
+  P.card(x, 70, 150, W - 140, H - 230, 40, 0, T); x.strokeStyle = T.main; x.lineWidth = 6; khRR(x, 92, 172, W - 184, H - 274, 30); x.stroke();
   khIcDraw(x, th, W / 2, 300, 210);
-  khRibbon(x, W, 430, 'VINH DANH', T);
-  x.textAlign = 'center'; x.fillStyle = T.deep; khFit(x, (rg.k === 'tuan' || rg.k === 'thang' || rg.k === 'ngay' ? 'Gương mặt nổi bật' : T0.t).toUpperCase(), W - 260, 900, 50);
-  x.fillText((rg.k === 'tuan' || rg.k === 'thang' || rg.k === 'ngay' ? 'Gương mặt nổi bật' : T0.t).toUpperCase(), W / 2, 640);
+  KH_TPL[tp === 'bang' ? 'leh' : tp].title(x, W, 430, 'VINH DANH', T);
+  const lab = (rg.k === 'tuan' || rg.k === 'thang' || rg.k === 'ngay' ? 'Gương mặt nổi bật' : T0.t).toUpperCase();
+  x.textAlign = 'center'; x.fillStyle = T.deep; khFit(x, lab, W - 260, 900, 50); x.fillText(lab, W / 2, 640);
   x.fillStyle = '#1b1d24'; khFit(x, s.st.ten, W - 260, 900, 84); x.fillText(s.st.ten, W / 2, 760);
   x.fillStyle = '#5b6070'; x.font = KH_F(500, 32); x.fillText(`Lớp ${lop} · ${rg.lab}`, W / 2, 815);
   x.fillStyle = '#1b1d24'; khFit(x, `Được khen ${s.tot} lần trong ${s.days} buổi học`, W - 280, 700, 38); x.fillText(`Được khen ${s.tot} lần trong ${s.days} buổi học`, W / 2, 900);
   const BY = Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  BY.forEach(([id, n], i) => {
-    const t = `${khLab(id)}: ${n} lần`; x.font = KH_F(600, 32); const tw = x.measureText(t).width, X = W / 2 - (tw + 50) / 2;
-    khIcDraw(x, th, X + 18, 962 + i * 56 - 10, 36); x.fillStyle = '#3d4150'; x.textAlign = 'left'; x.fillText(t, X + 50, 962 + i * 56); x.textAlign = 'center';
-  });
+  BY.forEach(([id, n], i) => { const t = `${khLab(id)}: ${n} lần`; x.font = KH_F(600, 32); const tw = x.measureText(t).width, X = W / 2 - (tw + 50) / 2;
+    khIcDraw(x, th, X + 18, 962 + i * 56 - 10, 36); x.fillStyle = '#3d4150'; x.textAlign = 'left'; x.fillText(t, X + 50, 962 + i * 56); x.textAlign = 'center'; });
   if (BY.length < 3) for (let i = 0; i < 5; i++) khIcDraw(x, th, W / 2 + (i - 2) * 92, 1065, i === 2 ? 76 : 56);
-  x.fillStyle = T.deep; x.font = KH_F(800, 34); x.fillText('Chúc mừng em! Tiếp tục phát huy nhé!', W / 2, 1148);
+  x.fillStyle = T.deep; x.font = KH_F(800, 34); x.fillText(KH_PICK(['Chúc mừng em! Tiếp tục phát huy nhé!', 'Giỏi lắm! Cứ thế mà tỏa sáng nhé!', 'Em làm rất tốt! Cố lên nhé!']), W / 2, 1148);
   x.fillStyle = '#5b6070'; x.font = KH_F(500, 26); x.fillText([cfg.khenGv, fmtDY(todayISO())].filter(Boolean).join(' · '), W / 2, 1205);
   return c;
 }
 /* ---- Gọi bài ngẫu nhiên: đúng thì khen, chưa đúng thì vào danh sách "cần cố gắng" ---- */
-const KH_XT = { mam: { t: 'Mầm non cố gắng', main: '#2b8a3e', deep: '#1b5e2a', bg: '#effaf1', L: [
-  { d: 'M23 12h2v8h-2z', f: '#2f9e44' }, { d: 'M24 16c-1-6-6-9-12-8 1 6 6 9 12 8z', f: '#69db7c', s: '#2f9e44' }, { d: 'M24 16c1-6 6-9 12-8-1 6-6 9-12 8z', f: '#51cf66', s: '#2f9e44' },
-  { d: khCp(24, 31, 13), f: '#b2f2bb', s: '#2f9e44' }], face: [24, 31, .85] } };
+const KH_XT = {
+  mam: { t: 'Mầm non', main: '#2b8a3e', deep: '#1b5e2a', bg: '#effaf1', L: [
+    { d: 'M23 12h2v8h-2z', f: '#2f9e44' }, { d: 'M24 16c-1-6-6-9-12-8 1 6 6 9 12 8z', f: '#69db7c', s: '#2f9e44' }, { d: 'M24 16c1-6 6-9 12-8-1 6-6 9-12 8z', f: '#51cf66', s: '#2f9e44' },
+    { d: khCp(24, 31, 13), f: '#b2f2bb', s: '#2f9e44' }], face: [24, 31, .85] },
+  pin: { t: 'Pin sạc', main: '#1971c2', deep: '#0b4f8a', bg: '#e7f5ff', L: [
+    { d: 'M8 14h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z', f: '#fff', s: '#1971c2', w: 2 }, { d: 'M39 20h3a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-3z', f: '#1971c2' },
+    { d: 'M9 18h17v12H9z', f: '#a5d8ff' }, { d: 'M31 15l-5 9h4l-3 9 8-12h-4l3-6z', f: '#ffd43b', s: '#e9a800' }], face: [17, 24, .7] },
+  rua: { t: 'Rùa chăm chỉ', main: '#0c8599', deep: '#0b6b7a', bg: '#e3fafc', L: [
+    { d: 'M11 32h6v7h-6zM29 32h6v7h-6z', f: '#8ce99a', s: '#2b8a3e' }, { d: khCp(41, 28, 6), f: '#8ce99a', s: '#2b8a3e' },
+    { d: 'M5 34a18 16 0 0 1 34 0z', f: '#38d9a9', s: '#087f5b' }, { d: 'M10 34l5-9h12l5 9M15 25l-2-5M27 25l2-5', f: 'none', s: '#087f5b', w: 1.4 }], face: [22, 28, .8] },
+  ong: { t: 'Ong chăm chỉ', main: '#e67700', deep: '#a35400', bg: '#fff9db', L: [
+    { d: khCp(19, 13, 6), f: '#e7f5ff', s: '#74c0fc' }, { d: khCp(30, 13, 6), f: '#e7f5ff', s: '#74c0fc' },
+    { d: 'M24 16c10 0 16 6 16 13s-6 13-16 13S8 36 8 29s6-13 16-13z', f: '#ffd43b', s: '#e67700' },
+    { d: 'M30 17.5c2 3 3 7 3 11.5s-1 8.5-3 11.5M36 21c1.5 2.5 2 5 2 8s-.5 5.5-2 8', f: 'none', s: '#343a40', w: 3 },
+    { d: 'M20 17c-1-4-3-6-5-7M27 17c1-4 3-6 5-7', f: 'none', s: '#343a40', w: 1.6 }], face: [19, 29, .8] } };
+const khCgTheme = lop => { const v = (cfg.khenCgIc || {})[lop]; return KH_XT[v] ? v : 'mam'; };
 const khIcT = th => KH_IC[th] || KH_XT[th] || KH_IC.sao;
 const khGoiAll = lop => ((cfg.khenGoi || {})[lop] || {});
 const khGoiDay = (lop, d) => khGoiAll(lop)[d] || {};
@@ -3567,12 +3670,13 @@ function khCgSum(lop, rg) {
   return [...M.values()].filter(s => s.n).sort((a, b) => b.n - a.n || (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
 }
 function khGoiHtml(lop) {
+  const cgTh = khCgTheme(lop);
   const R = cfg.classes[lop] || [], C = KH.call, G = khGoiDay(lop, KH.day), called = Object.keys(G).length, today = KH.day === todayISO();
   const nD = Object.values(G).filter(v => v === 'd').length, nS = Object.values(G).filter(v => v === 's').length;
   const byK = new Map(R.map(st => [khKey(lop, st), st]));
   const card = k => { const st = byK.get(k); if (!st) return ''; const v = G[k] || '';
     return `<li class="kg-c ${v === 'd' ? 'ok' : v === 's' ? 'cg' : ''}"><div class="kg-n"><span class="kh-no">${esc(st.stt || '')}</span><b>${esc(khGiven(st.ten))}</b><small>${esc(st.ten)}</small>
-      ${v === 'd' ? `<em>${khIcSvg(khTheme(lop), 22)} Được khen</em>` : v === 's' ? `<em>${khIcSvg('mam', 22)} Cần cố gắng</em>` : ''}</div>
+      ${v === 'd' ? `<em>${khIcSvg(khTheme(lop), 22)} Được khen</em>` : v === 's' ? `<em>${khIcSvg(cgTh, 22)} Cần cố gắng</em>` : ''}</div>
       <div class="kg-b"><button type="button" class="kg-ok" data-khgoi="d" data-k="${esc(k)}" aria-pressed="${v === 'd'}">Đúng</button><button type="button" class="kg-no" data-khgoi="s" data-k="${esc(k)}" aria-pressed="${v === 's'}">Chưa đúng</button></div></li>`; };
   const P = khPer(KH.per, KH.day), CG = khCgSum(lop, P);
   return `<div class="kh-day"><button type="button" class="cd-ic" data-kh="prev" aria-label="Ngày trước">‹</button>
@@ -3587,9 +3691,11 @@ function khGoiHtml(lop) {
       <p class="kh-sum">${called ? `${today ? 'Hôm nay' : fmtDY(KH.day)}: gọi ${called} em · <b>${nD} đúng</b> · ${nS} cần cố gắng` : 'Bấm Gọi ngẫu nhiên. Em trả lời đúng được khen ngay, chưa đúng ghi vào danh sách cần cố gắng.'}</p>
       ${called && called > C.picked.filter(k => G[k] !== undefined).length ? `<details class="howto"><summary>Các em đã gọi ${today ? 'hôm nay' : 'ngày này'} (${called})</summary><ol class="kg-list">${Object.keys(G).map(card).join('')}</ol></details>` : ''}
     </section>
-    <section class="kh-per kg-cg"><div class="kh-ph"><h5>${khIcSvg('mam', 28)} Cần cố gắng</h5><div class="seg kh-pseg" role="tablist">${[['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng']].map(([k, t]) => `<button type="button" role="tab" data-khper="${k}" aria-selected="${KH.per === k}">${t}</button>`).join('')}</div></div>
+    <section class="kh-per kg-cg"><div class="kh-ph"><h5>${khIcSvg(cgTh, 28)} Cần cố gắng</h5><div class="seg kh-pseg" role="tablist">${[['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng']].map(([k, t]) => `<button type="button" role="tab" data-khper="${k}" aria-selected="${KH.per === k}">${t}</button>`).join('')}</div></div>
       <p class="kh-sum"><b>${esc(P.lab)}</b>: ${CG.length ? `${CG.length} em cần cố gắng hơn ở buổi học tiếp theo` : 'chưa có em nào trong danh sách'}</p>
-      ${CG.length ? `<ol class="kh-mini">${CG.map((s, i) => `<li><button type="button" tabindex="-1"><span class="kh-rk">${i + 1}</span><b>${esc(s.st.ten)}</b><span class="kg-d">${s.n > 1 ? s.n + ' buổi' : fmtD(s.days[0])}</span><span>${khIcSvg('mam', 22)}</span></button></li>`).join('')}</ol>
+      ${CG.length ? `<ol class="kh-mini">${CG.map((s, i) => `<li><button type="button" tabindex="-1"><span class="kh-rk">${i + 1}</span><b>${esc(s.st.ten)}</b><span class="kg-d">${s.n > 1 ? s.n + ' buổi' : fmtD(s.days[0])}</span><span>${khIcSvg(cgTh, 22)}</span></button></li>`).join('')}</ol>
+        <p class="kh-lbl">Biểu tượng động viên</p><div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng cần cố gắng">${Object.entries(KH_XT).map(([k, T]) => `<button type="button" role="radio" data-khcgic="${k}" aria-checked="${cgTh === k}">${khIcSvg(k, 30)}<span>${T.t}</span></button>`).join('')}</div>
+        <p class="kh-lbl">Mẫu ảnh</p>${khTplHtml(lop, cgTh, true)}
         <div class="btnrow"><button class="btn primary" type="button" data-kh="imgcg">Ảnh “Cố lên nào!”</button><button class="btn" type="button" data-kh="showcg">Chiếu lên bảng</button><button class="btn" type="button" data-kh="msgcg">Sao chép tin nhắn</button></div>
         <p class="hint">Lời nhắn luôn động viên: các em ôn lại bài, buổi sau trả lời tốt hơn. Em trả lời đúng ở buổi sau sẽ được khen như thường.</p>` : ''}
     </section>`;
@@ -3610,30 +3716,47 @@ function khRoll(lop) {
   const tick = () => { const k = pool[Math.floor(Math.random() * pool.length)], st = byK.get(k); box.innerHTML = `<b>${esc(khGiven(st.ten))}</b><small>${esc(st.ten)}</small>`; if ((t += 70) < 1100) setTimeout(tick, 70); else done(); };
   tick();
 }
+const KH_CG_TT = { leh: 'CỐ LÊN NÀO!', bang: 'BUỔI SAU TỐT HƠN NHÉ!', may: 'MÌNH CÙNG CỐ GẮNG!', vuon: 'MẦM NON CHĂM CHỈ', tem: 'TIẾN BỘ MỖI NGÀY' };
+const KH_CG_MSG = ['Tin rằng buổi học tới các em sẽ làm tốt hơn!', 'Mỗi ngày tiến bộ một chút là giỏi rồi!', 'Ôn bài kĩ, buổi sau giơ tay thật nhiều nhé!', 'Các em làm được mà, cố lên!'];
 function khImgCg(lop, rg) {
-  const CG = khCgSum(lop, rg), W = 1080, y0 = 640, rowH = 132, rows = Math.ceil(CG.length / 2), H = Math.max(1350, y0 + rows * rowH + 300);
-  const { c, x, T } = khBase(W, H, 'mam');
-  khIcDraw(x, 'mam', W / 2, 200, 170);
-  khRibbon(x, W, 300, 'CỐ LÊN NÀO!', T);
+  const cg = khCgTheme(lop), tp = khTpl(lop), CG = khCgSum(lop, rg), W = 1080, y0 = 640, rowH = 132, rows = Math.ceil(CG.length / 2), FG = tp === 'vuon' ? 380 : tp === 'bang' ? 290 : 270;
+  const H = Math.max(1350, y0 + rows * rowH + FG), { c, x, T, P } = khBase(W, H, cg, tp), card = (X, Y, w, h, r, i) => P.card(x, X, Y, w, h, r, i, T);
+  khIcDraw(x, cg, W / 2, 200, 170);
+  P.title(x, W, 300, KH_CG_TT[tp], T);
   khPill(x, W, 450, `Lớp ${lop} · ${rg.lab}`, T);
-  x.textAlign = 'center'; x.fillStyle = T.deep; khFit(x, 'Các bạn ôn lại bài để buổi sau trả lời thật tốt nhé', W - 140, 700, 34); x.fillText('Các bạn ôn lại bài để buổi sau trả lời thật tốt nhé', W / 2, 580);
+  const intro = 'Các bạn ôn lại bài để buổi sau trả lời thật tốt nhé';
+  x.textAlign = 'center'; x.fillStyle = P.onBg || T.deep; khFit(x, intro, W - 160, 700, 34); x.fillText(intro, W / 2, 580);
   const cw = 462, X1 = (W - cw * 2 - 24) / 2;
   CG.forEach((s, j) => {
     const X = X1 + (j % 2) * (cw + 24), Y = y0 + Math.floor(j / 2) * rowH;
-    khCard(x, X, Y, cw, rowH - 22, 24); khIcDraw(x, 'mam', X + 58, Y + (rowH - 22) / 2, 72);
+    card(X, Y, cw, rowH - 22, 24, j); khIcDraw(x, cg, X + 58, Y + (rowH - 22) / 2, 72);
     x.textAlign = 'left'; x.fillStyle = '#1b1d24'; khFit(x, s.st.ten, cw - 130, 800, 34); x.fillText(s.st.ten, X + 104, Y + 50);
     x.fillStyle = '#5b6070'; x.font = KH_F(500, 24); x.fillText(s.n > 1 ? `Ôn lại bài · ${s.n} buổi chưa trả lời được` : 'Ôn lại bài cũ cho buổi sau', X + 104, Y + 86);
   });
-  const fy = H - 230; x.textAlign = 'center';
-  khCard(x, 80, fy, W - 160, 150, 75);
-  x.fillStyle = T.deep; khFit(x, 'Tin rằng buổi học tới các em sẽ làm tốt hơn!', W - 260, 800, 36); x.fillText('Tin rằng buổi học tới các em sẽ làm tốt hơn!', W / 2, fy + 62);
+  const fy = H - FG + 40, msg = KH_PICK(KH_CG_MSG); x.textAlign = 'center';
+  card(80, fy, W - 160, 150, 75, 2);
+  x.fillStyle = T.deep; khFit(x, msg, W - 260, 800, 36); x.fillText(msg, W / 2, fy + 62);
   x.fillStyle = '#5b6070'; x.font = KH_F(500, 28); x.fillText(['Trả lời đúng là được khen ngay', cfg.khenGv].filter(Boolean).join(' · '), W / 2, fy + 108);
   return c;
 }
+// ảnh thu nhỏ của từng mẫu để chọn
+const KH_THUMB = new Map();
+function khThumb(tp, th, title) {
+  const key = tp + '|' + th + '|' + title; if (KH_THUMB.has(key)) return KH_THUMB.get(key);
+  const W = 1080, H = 1350, { c, x, T, P } = khBase(W, H, th, tp);
+  khIcDraw(x, th, W / 2, 230, 260); P.title(x, W, 420, title, T);
+  for (let i = 0; i < 4; i++) { const X = 90 + (i % 2) * 470, Y = 640 + Math.floor(i / 2) * 200; P.card(x, X, Y, 430, 160, 24, i, T); khIcDraw(x, th, X + 80, Y + 80, 100); x.fillStyle = '#c9ced8'; khRR(x, X + 150, Y + 55, 220, 26, 13); x.fill(); khRR(x, X + 150, Y + 95, 150, 20, 10); x.fill(); }
+  const t = document.createElement('canvas'); t.width = 216; t.height = 270; t.getContext('2d').drawImage(c, 0, 0, 216, 270);
+  const u = t.toDataURL('image/jpeg', .8); KH_THUMB.set(key, u); return u;
+}
+function khTplHtml(lop, th, cg) {
+  const tp = khTpl(lop);
+  return `<div class="kh-tpl" role="radiogroup" aria-label="Mẫu ảnh">${Object.entries(KH_TPL).map(([k, P]) => `<button type="button" role="radio" data-khtpl="${k}" aria-checked="${tp === k}"><img alt="" src="${khThumb(k, th, cg ? KH_CG_TT[k] : KH_TT.ngay[k])}"><span>${P.t}</span></button>`).join('')}</div>`;
+}
 function khCgShow(lop) {
-  const rg = khPer(KH.per, KH.day), CG = khCgSum(lop, rg), T = KH_XT.mam;
+  const rg = khPer(KH.per, KH.day), CG = khCgSum(lop, rg), cgTh = khCgTheme(lop), T = KH_XT[cgTh];
   const ov = document.createElement('div'); ov.className = 'kh-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Cố lên nào'); ov.style.setProperty('--km', T.main); ov.style.background = T.bg;
-  ov.innerHTML = `<header>${khIcSvg('mam', 96)}<h2>Cố lên nào! · Lớp ${esc(lop)}</h2><p>${esc(rg.lab)} · Ôn lại bài, buổi sau mình trả lời thật tốt nhé</p></header><div class="kh-sg">${CG.map(s => `<div class="kh-sc"><b>${esc(s.st.ten)}</b>${khIcSvg('mam', 40)}<span>${s.n > 1 ? s.n + ' buổi cần cố gắng' : 'Ôn lại bài cũ'}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
+  ov.innerHTML = `<header>${khIcSvg(cgTh, 96)}<h2>Cố lên nào! · Lớp ${esc(lop)}</h2><p>${esc(rg.lab)} · Ôn lại bài, buổi sau mình trả lời thật tốt nhé</p></header><div class="kh-sg">${CG.map(s => `<div class="kh-sc"><b>${esc(s.st.ten)}</b>${khIcSvg(cgTh, 40)}<span>${s.n > 1 ? s.n + ' buổi cần cố gắng' : 'Ôn lại bài cũ'}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
   ov.addEventListener('click', () => { ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
   document.body.append(ov); try { ov.requestFullscreen && ov.requestFullscreen().catch(() => {}); } catch (e) {}
 }
@@ -8895,6 +9018,8 @@ $('#gt_kt').addEventListener('click', e => {
     khFonts().then(() => { const c = khImgCert(lop, k, rg); if (c) { const s = khSum(lop, rg).L.find(z => khKey(lop, z.st) === k); khPreview(c, `vinh-danh-${slug(s ? s.st.ten : 'hoc-sinh')}.png`, 'Ảnh vinh danh'); } }); return; }
   const pe = e.target.closest('[data-khper]'); if (pe) { KH.per = pe.dataset.khper; rr(); return; }
   const gq = e.target.closest('[data-khgoi]'); if (gq) { const k = gq.dataset.k, v = gq.dataset.khgoi, cur = khGoiDay(lop, KH.day)[k] || ''; khGoiSet(lop, KH.day, k, cur === v ? '' : v); if (v === 'd' && cur !== 'd') try { navigator.vibrate && navigator.vibrate(25); } catch (err) {} rr(); return; }
+  const tq = e.target.closest('[data-khtpl]'); if (tq) { cfg.khenTpl ||= {}; cfg.khenTpl[lop] = tq.dataset.khtpl; saveCfg(); rr(); return; }
+  const ci = e.target.closest('[data-khcgic]'); if (ci) { cfg.khenCgIc ||= {}; cfg.khenCgIc[lop] = ci.dataset.khcgic; saveCfg(); rr(); return; }
   const ic = e.target.closest('[data-khic]'); if (ic) { cfg.khenIcon ||= {}; cfg.khenIcon[lop] = ic.dataset.khic; saveCfg(); rr(); return; }
   const go = e.target.closest('[data-khgo]'); if (go) { KH.day = go.dataset.khgo; KH.view = 'ngay'; rr(); $('#stepClass .panel-body').scrollTo({ top: 0 }); return; }
   const re = e.target.closest('[data-khre]'); if (re) { const N = (cfg.khenNx || {})[lop]; if (N) delete N[re.dataset.khre]; saveCfg(); rr(); return; }
@@ -10515,7 +10640,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1826';
+var APP_VER = '2026.12.19-1843';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
