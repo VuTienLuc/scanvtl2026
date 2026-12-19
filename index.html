@@ -156,7 +156,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;bord
 .lbl{font-size:13.5px;font-weight:600}
 .seg{display:inline-flex;background:var(--sunken);border-radius:10px;padding:3px;gap:3px}
 .seg button{min-height:38px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:600;font-size:14px;color:var(--muted)}
-.seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg button[aria-checked="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .check{display:flex;gap:10px;align-items:center;font-size:14px;min-height:36px}
 .check input{flex:none;width:20px;height:20px;accent-color:var(--accent)}
@@ -1051,7 +1051,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
 :root{--gold:#a86f00;--gold-soft:#fff1c7;--gold-ink:#3b2700;--gold-fill:#f2b705}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gold:#f2c14e;--gold-soft:#3a2e0b;--gold-ink:#2b1d00;--gold-fill:#f2c14e}}
 :root[data-theme="dark"]{--gold:#f2c14e;--gold-soft:#3a2e0b;--gold-ink:#2b1d00;--gold-fill:#f2c14e}
-.kh-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kh-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .kh-day{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px}
 .kh-day .cd-ic{font:700 26px var(--f-body,inherit);border:1px solid var(--line)}.kh-day .cd-ic:disabled{opacity:.35}
 .kh-date{display:grid;justify-items:center;gap:2px}.kh-date b{font:700 18px var(--f-display)}
@@ -1071,12 +1071,12 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-no{position:absolute;left:7px;top:5px;font:600 11px var(--f-mono);color:var(--muted)}
 .kh-why{font-size:11px!important}
 .kh-stars{display:inline-flex;align-items:center;gap:1px;color:var(--gold-fill)}
-.kh-stars svg{width:16px;height:16px;fill:currentColor}.kh-stars i{font:700 12px var(--f-mono);font-style:normal;margin-left:2px;color:var(--gold)}
+.kh-stars svg{width:18px;height:18px;flex:none}.kh-stars.big svg{width:34px;height:34px}.kh-stars i{font:700 12px var(--f-mono);font-style:normal;margin-left:2px;color:var(--gold)}
 .kh-st.l1{border-color:var(--accent);background:var(--accent-soft)}.kh-st.l1 em{color:var(--accent)}
 .kh-st.l2{border:2px solid var(--accent);background:var(--accent-soft)}.kh-st.l2 b,.kh-st.l2 em{color:var(--accent)}
-.kh-st.l3{border:2px solid var(--gold);background:var(--gold-soft)}.kh-st.l3 em{color:var(--gold)}.kh-st.l3 .kh-stars svg{width:18px;height:18px}
+.kh-st.l3{border:2px solid var(--gold);background:var(--gold-soft)}.kh-st.l3 em{color:var(--gold)}.kh-st.l3 .kh-stars svg{width:20px;height:20px}
 .kh-st.l4{border:2px solid var(--gold-fill);background:var(--gold-fill);color:var(--gold-ink);box-shadow:0 0 0 3px var(--gold-soft)}
-.kh-st.l4 small,.kh-st.l4 .kh-no,.kh-st.l4 em{color:var(--gold-ink)}.kh-st.l4 .kh-stars{color:#fff}.kh-st.l4 .kh-stars svg{width:18px;height:18px}
+.kh-st.l4 small,.kh-st.l4 .kh-no,.kh-st.l4 em{color:var(--gold-ink)}.kh-st.l4 .kh-stars svg{width:20px;height:20px}
 .kh-st.pop{animation:khpop .4s ease-out}
 @keyframes khpop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
 .kh-minus{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);font:700 18px/1 var(--f-body,inherit);cursor:pointer;display:grid;place-items:center}
@@ -1112,6 +1112,20 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-sc .kh-stars svg{width:30px;height:30px}.kh-sc .kh-stars{color:#f2b705}
 .kh-sc.l3{border-color:#a86f00;background:#fff1c7}.kh-sc.l4{border-color:#f2b705;background:#f2b705;color:#3b2700}.kh-sc.l4 .kh-stars{color:#fff}
 .kh-sx{text-align:center;color:#5b6070;margin-top:20px}
+.kh-show header svg{display:block;margin:0 auto 6px}.kh-show h2{color:var(--km,#2443c4)}
+.kh-sc{position:relative;background:#fff;border-color:var(--km,#2443c4)}.kh-sc.l3{background:#fff;border-color:#f2b705}.kh-sc.l4{background:#fff7d6;border-color:#f2b705;color:#1b1d24;box-shadow:0 8px 24px rgba(160,110,0,.18)}
+.kh-md{position:absolute;top:-16px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font:900 20px var(--f-mono);color:#3d2400;border:3px solid #c98a00;background:#ffc83d}
+.kh-md.m2{background:#d5dbe4;border-color:#8b96a6}.kh-md.m3{background:#f0b07a;border-color:#b86a2e}
+.kh-per{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.kh-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.kh-ph h5{margin:0;font:700 17px var(--f-display)}
+.kh-pseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:220px}
+.kh-mini{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.kh-mini button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto 34px;gap:8px;align-items:center;min-height:44px;padding:4px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.kh-mini button:hover{background:var(--sunken)}.kh-mini b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh-mini li:nth-child(-n+3) b{font-weight:800}.kh-t2{font:800 18px var(--f-mono);color:var(--gold);text-align:right}
+.kh-icsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kh-icsel button{display:grid;justify-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:600 12.5px var(--f-body,inherit);cursor:pointer;text-align:center}
+.kh-icsel button[aria-checked="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){.kh-st.pop{animation:none}.kh-st{transition:none}}
 .nd-rep{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--surface)}
 .nd-rep.ok{border-left-color:var(--ok)}.nd-rep.bad{border-left-color:var(--warn)}
@@ -3246,7 +3260,7 @@ const KH_DEF = [
   { id: 'pb', t: 'Phát biểu xây dựng bài' }, { id: 'bt', t: 'Làm bài tập trên lớp tốt' }, { id: 'lb', t: 'Lên bảng giải đúng' },
   { id: 'hay', t: 'Có cách giải hay' }, { id: 'tb', t: 'Tiến bộ rõ' }, { id: 'gd', t: 'Giúp đỡ bạn' },
   { id: 'cb', t: 'Chuẩn bị bài tốt' }, { id: 'nh', t: 'Tích cực hoạt động nhóm' }];
-const KH = { view: 'ngay', day: '', type: 'pb', rg: '', edit: false, pop: '' };
+const KH = { view: 'ngay', per: 'ngay', day: '', type: 'pb', rg: '', edit: false, pop: '' };
 const khTypes = () => (cfg.khenTypes && cfg.khenTypes.length ? cfg.khenTypes : KH_DEF);
 const khLab = id => (khTypes().find(t => t.id === id) || KH_DEF.find(t => t.id === id) || { t: id }).t;
 const WD = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -3287,7 +3301,6 @@ function khSum(lop, rg) {
   return { L, dates, tot: L.reduce((a, s) => a + s.tot, 0) };
 }
 const khGiven = ten => String(ten || '').trim().split(/\s+/).slice(-1)[0] || ten;
-const STAR = (n, cls = '') => `<span class="kh-stars ${cls}" aria-label="${n} sao">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>'.repeat(Math.min(n, 5))}${n > 5 ? `<i>+${n - 5}</i>` : ''}</span>`;
 function khNx(s) {
   if (!s.tot) return 'Em cần mạnh dạn hơn trong giờ học: chủ động phát biểu, làm đầy đủ bài tập trên lớp để được ghi nhận sự cố gắng.';
   const top = Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${khLab(id).toLowerCase()} (${n} lần)`);
@@ -3295,6 +3308,14 @@ function khNx(s) {
   const lead = s.tot >= 20 ? 'Em là gương mặt tiêu biểu của lớp' : s.tot >= 10 ? 'Em học tập rất tích cực' : s.tot >= 5 ? 'Em có ý thức học tập tốt' : 'Em đã có những cố gắng đáng ghi nhận';
   const tail = s.tot >= 10 ? 'Tiếp tục phát huy.' : s.tot >= 5 ? 'Cần duy trì và phát huy hơn nữa.' : 'Cần tích cực phát biểu hơn để tiến bộ nhanh hơn.';
   return `${lead}: ${list}; được tuyên dương ${s.tot} lần trong ${s.days} buổi học. ${tail}`;
+}
+function khPerHtml(lop) {
+  const P = khPer(KH.per, KH.day), PS = khSum(lop, P), on = PS.L.filter(s => s.tot), th = khTheme(lop);
+  return `<section class="kh-per"><div class="kh-ph"><h5>Vinh danh theo</h5><div class="seg kh-pseg" role="tablist">${[['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng']].map(([k, t]) => `<button type="button" role="tab" data-khper="${k}" aria-selected="${KH.per === k}">${t}</button>`).join('')}</div></div>
+    <p class="kh-sum"><b>${esc(P.lab)}</b>: ${PS.tot} lượt khen · ${on.length} em${P.k !== 'ngay' ? ` · ${PS.dates.length} buổi` : ''}</p>
+    ${on.length ? `<ol class="kh-mini">${on.map((s, i) => `<li><button type="button" data-khcert="${esc(khKey(lop, s.st))}" data-khp="1"><span class="kh-rk">${i + 1}</span><b>${esc(s.st.ten)}</b>${STAR(s.tot, '', th)}<span class="kh-t2">${s.tot}</span></button></li>`).join('')}</ol><p class="hint">Chạm tên một em để tạo ảnh vinh danh riêng gửi phụ huynh.</p>` : `<p class="hint">Chưa có lượt khen nào trong ${P.k === 'ngay' ? 'ngày' : P.short} này.</p>`}
+    <div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng khen">${Object.entries(KH_IC).map(([k, T]) => `<button type="button" role="radio" data-khic="${k}" aria-checked="${th === k}">${khIcSvg(k, 30)}<span>${T.t}</span></button>`).join('')}</div>
+    <div class="btnrow"><button class="btn primary" type="button" data-kh="imgper"${on.length ? '' : ' disabled'}>Ảnh vinh danh ${P.k === 'ngay' ? (P.short === 'hôm nay' ? 'hôm nay' : fmtD(KH.day)) : P.short}</button><button class="btn" type="button" data-kh="showper"${on.length ? '' : ' disabled'}>Chiếu lên bảng</button></div></section>`;
 }
 function renderKh() {
   const lop = cfg.curClass, R = cfg.classes[lop] || [];
@@ -3316,7 +3337,7 @@ function renderKh() {
           <span class="kh-no">${esc(st.stt || '')}</span><b>${esc(khGiven(st.ten))}</b><small>${esc(st.ten)}</small>
           ${n ? `${STAR(n)}<em>${esc(L.t)}</em>${top ? `<small class="kh-why">${esc(khLab(top[0]))}${Object.keys(o).length > 1 ? ' …' : ''}</small>` : ''}` : ''}</button>
           ${n ? `<button type="button" class="kh-minus" data-khminus="${esc(k)}" aria-label="Bớt một lượt khen của ${esc(st.ten)}">−</button>` : ''}</div>`; }).join('')}</div>
-      <div class="btnrow"><button class="btn primary" type="button" data-kh="imgday"${nL ? '' : ' disabled'}>Ảnh vinh danh ${today ? 'hôm nay' : fmtD(KH.day)}</button><button class="btn" type="button" data-kh="showday"${nL ? '' : ' disabled'}>Chiếu lên bảng</button></div>`;
+      ${khPerHtml(lop)}`;
   } else {
     const rg = khRange(KH.rg), S = khSum(lop, rg);
     h += `<div class="kh-rg"><label class="field"><span>Thời gian</span><select id="khRg">${['hk1', 'hk2', 'nam', 'thang'].map(k => `<option value="${k}"${k === rg.k ? ' selected' : ''}>${esc(khRange(k).lab)}</option>`).join('')}</select></label>
@@ -3344,64 +3365,146 @@ function renderKh() {
   $('#gt_kt').innerHTML = h;
   if (KH.pop) { const el = $('#gt_kt').querySelector('.kh-st.pop'); KH.pop = ''; if (el) setTimeout(() => el.classList.remove('pop'), 450); }
 }
-/* ---- ảnh (canvas) ---- */
-const KH_C = { ink: '#1b1d24', mute: '#5b6070', blue: '#2443c4', gold: '#d99a00', goldBg: '#fff3cf', line: '#e3e5ec', paper: '#ffffff' };
+/* ---- biểu tượng dễ thương (dùng chung cho màn hình và ảnh) ---- */
+const khCp = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const KH_IC = {
+  sao: { t: 'Ngôi sao', main: '#2443c4', deep: '#16308f', bg: '#edf2ff', L: [{ d: 'M24 3l6.2 12.9 14.2 1.9-10.4 9.8 2.6 14.1L24 34.9 11.4 41.7 14 27.6 3.6 17.8l14.2-1.9z', f: '#ffc83d', s: '#e39a00' }], face: [24, 25, .85] },
+  hoa: { t: 'Hoa bé ngoan', main: '#d62f4b', deep: '#a3172f', bg: '#fff0f2', L: [
+    { d: 'M22.6 26h2.8v19h-2.8z', f: '#2bb673' }, { d: 'M24 40c-2.5-5-7-6.5-11.5-5.5 2 4.6 6.6 6.8 11.5 5.5z', f: '#34c27a' }, { d: 'M24 37c2.5-5 7-6.5 11.5-5.5-2 4.6-6.6 6.8-11.5 5.5z', f: '#34c27a' },
+    ...[[24, 9.5], [33, 16.1], [29.6, 26.7], [18.4, 26.7], [15, 16.1]].map(([a, b]) => ({ d: khCp(a, b, 7.6), f: '#ef3b55', s: '#c81e3a' })),
+    { d: khCp(24, 19, 7.8), f: '#ffd43b', s: '#e9a800' }], face: [24, 19, .72] },
+  huy: { t: 'Huy chương', main: '#b86e00', deep: '#7d4a00', bg: '#fff6e0', L: [
+    { d: 'M13 2h9l5 15h-9z', f: '#3a86ff' }, { d: 'M35 2h-9l-5 15h9z', f: '#ef3b55' },
+    { d: khCp(24, 31, 14), f: '#ffc83d', s: '#d99a00' }, { d: khCp(24, 31, 10.5), f: '#ffe07a' }], face: [24, 31, .78] },
+  tim: { t: 'Trái tim', main: '#d9365b', deep: '#a51d3e', bg: '#fff0f4', L: [{ d: 'M24 43C12 35 4 27.5 4 18.5 4 12 9 7 15 7c3.8 0 7 2 9 5 2-3 5.2-5 9-5 6 0 11 5 11 11.5C44 27.5 36 35 24 43z', f: '#ff5a7a', s: '#e0365a' }], face: [24, 23, .95] }
+};
+const khTheme = lop => { const v = (cfg.khenIcon || {})[lop]; if (KH_IC[v]) return v; return /^[1-5](?!\d)/.test(String(lop || '')) ? 'hoa' : 'sao'; };
+function khIcSvg(th, size = 20) {
+  const T = KH_IC[th] || KH_IC.sao, [fx, fy, k] = T.face;
+  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${T.L.map(l => `<path d="${l.d}" fill="${l.f}"${l.s ? ` stroke="${l.s}" stroke-width="1.4" stroke-linejoin="round"` : ''}/>`).join('')}
+    <circle cx="${fx - 7 * k}" cy="${fy + 3.4 * k}" r="${2.2 * k}" fill="#ff7a8a" opacity=".55"/><circle cx="${fx + 7 * k}" cy="${fy + 3.4 * k}" r="${2.2 * k}" fill="#ff7a8a" opacity=".55"/>
+    <circle cx="${fx - 4.4 * k}" cy="${fy - .6 * k}" r="${1.9 * k}" fill="#3d2400"/><circle cx="${fx + 4.4 * k}" cy="${fy - .6 * k}" r="${1.9 * k}" fill="#3d2400"/>
+    <path d="M${fx - 3.6 * k} ${fy + 3.2 * k}q${3.6 * k} ${3.4 * k} ${7.2 * k} 0" fill="none" stroke="#3d2400" stroke-width="${1.7 * k}" stroke-linecap="round"/></svg>`;
+}
+function khIcDraw(x, th, cx, cy, size) {
+  const T = KH_IC[th] || KH_IC.sao, [fx, fy, k] = T.face;
+  x.save(); x.translate(cx - size / 2, cy - size / 2); x.scale(size / 48, size / 48); x.lineJoin = 'round';
+  T.L.forEach(l => { const p = new Path2D(l.d); x.fillStyle = l.f; x.fill(p); if (l.s) { x.strokeStyle = l.s; x.lineWidth = 1.4; x.stroke(p); } });
+  const dot = (a, b, r, c, al = 1) => { x.globalAlpha = al; x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.globalAlpha = 1; };
+  dot(fx - 7 * k, fy + 3.4 * k, 2.2 * k, '#ff7a8a', .55); dot(fx + 7 * k, fy + 3.4 * k, 2.2 * k, '#ff7a8a', .55);
+  dot(fx - 4.4 * k, fy - .6 * k, 1.9 * k, '#3d2400'); dot(fx + 4.4 * k, fy - .6 * k, 1.9 * k, '#3d2400');
+  dot(fx - 4 * k, fy - 1.2 * k, .6 * k, '#fff'); dot(fx + 4.8 * k, fy - 1.2 * k, .6 * k, '#fff');
+  x.strokeStyle = '#3d2400'; x.lineWidth = 1.7 * k; x.lineCap = 'round'; x.beginPath(); x.moveTo(fx - 3.6 * k, fy + 3.2 * k); x.quadraticCurveTo(fx, fy + 6.6 * k, fx + 3.6 * k, fy + 3.2 * k); x.stroke();
+  x.restore();
+}
+const STAR = (n, cls = '', th) => `<span class="kh-stars ${cls}" aria-label="${n} lượt khen">${khIcSvg(th || khTheme(cfg.curClass), 20).repeat(Math.min(n, 5))}${n > 5 ? `<i>×${n}</i>` : ''}</span>`;
+// khoảng vinh danh: ngày, tuần (thứ Hai – Chủ nhật), tháng của ngày đang chọn
+function khPer(kind, day) {
+  const [y, m, d] = day.split('-').map(Number);
+  if (kind === 'tuan') { const dw = (new Date(y, m - 1, d).getDay() + 6) % 7, a = khAddDay(day, -dw), b = khAddDay(a, 6); return { k: 'tuan', from: a, to: b, lab: `Tuần ${fmtD(a)} – ${fmtDY(b)}`, short: 'tuần' }; }
+  if (kind === 'thang') { const last = new Date(y, m, 0).getDate(), a = `${y}-${String(m).padStart(2, '0')}-01`; return { k: 'thang', from: a, to: `${y}-${String(m).padStart(2, '0')}-${last}`, lab: `Tháng ${m}/${y}`, short: 'tháng' }; }
+  return { k: 'ngay', from: day, to: day, lab: `${khWd(day)}, ${fmtDY(day)}`, short: day === todayISO() ? 'hôm nay' : 'ngày' };
+}
+/* ---- ảnh vinh danh (canvas) ---- */
 const KH_F = (w, s) => `${w} ${s}px "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-function khStarPath(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); }
-function khStars(x, n, x0, cy, r, col) { x.fillStyle = col; for (let i = 0; i < Math.min(n, 5); i++) { khStarPath(x, x0 + r + i * r * 2.3, cy, r); x.fill(); } if (n > 5) { x.font = KH_F(700, r * 1.5); x.fillText('+' + (n - 5), x0 + 5 * r * 2.3 + 4, cy + r * 0.55); } }
-function khWrap(x, t, max) { const W = String(t).split(/\s+/), out = []; let cur = ''; W.forEach(w => { const s = cur ? cur + ' ' + w : w; if (x.measureText(s).width > max && cur) { out.push(cur); cur = w; } else cur = s; }); if (cur) out.push(cur); return out; }
-function khHead(x, W, title, sub, h) {
-  x.fillStyle = KH_C.blue; x.fillRect(0, 0, W, h);
-  khStarPath(x, W - 120, h / 2, 64); x.fillStyle = KH_C.gold; x.fill();
-  x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = KH_F(800, 64); x.fillText(title, 64, h / 2 - 6);
-  x.font = KH_F(500, 32); x.fillStyle = 'rgba(255,255,255,.88)'; x.fillText(sub, 64, h / 2 + 46);
+async function khFonts() { try { await Promise.race([Promise.all(['900 80px "Be Vietnam Pro"', '700 40px "Be Vietnam Pro"', '500 28px "Be Vietnam Pro"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
+function khRR(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function khFit(x, t, max, w, s) { let z = s; x.font = KH_F(w, z); while (x.measureText(t).width > max && z > 16) { z -= 2; x.font = KH_F(w, z); } return z; }
+const KH_CONF = ['#ffc83d', '#ff6b8a', '#4dabf7', '#51cf66', '#b197fc', '#ff922b'];
+function khBase(W, H, th) {
+  const T = KH_IC[th], c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = T.bg; x.fillRect(0, 0, W, H);
+  let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < Math.round(W * H / 9000); i++) {   // giấy màu
+    const px = rnd() * W, py = 120 + rnd() * (H - 120), col = KH_CONF[i % KH_CONF.length], r = rnd();
+    x.save(); x.translate(px, py); x.rotate(rnd() * 6.28); x.globalAlpha = .55; x.fillStyle = col;
+    if (r < .45) x.fillRect(-4, -8, 8, 16); else if (r < .8) { x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); } else khIcDraw(x, 'sao', 0, 0, 18);
+    x.restore();
+  }
+  x.globalAlpha = 1;
+  // dây cờ đuôi nheo
+  const sag = 46, yy = X => 18 + sag * (1 - ((X - W / 2) / (W / 2)) ** 2);
+  x.strokeStyle = '#8a6d4a'; x.lineWidth = 3; x.beginPath(); for (let X = 0; X <= W; X += 10) X ? x.lineTo(X, yy(X)) : x.moveTo(X, yy(X)); x.stroke();
+  for (let X = 30, i = 0; X < W - 30; X += 64, i++) { const a = yy(X), b = yy(X + 48); x.fillStyle = KH_CONF[i % KH_CONF.length]; x.beginPath(); x.moveTo(X, a); x.lineTo(X + 48, b); x.lineTo(X + 24, (a + b) / 2 + 52); x.closePath(); x.fill(); }
+  return { c, x, T };
 }
-function khFoot(x, W, H, lop) {
-  x.fillStyle = KH_C.mute; x.font = KH_F(500, 28); x.textAlign = 'center';
-  x.fillText([cfg.khenGv, `Lớp ${lop}`, clsInfo(lop).mon ? 'Môn ' + clsInfo(lop).mon : ''].filter(Boolean).join(' · '), W / 2, H - 40); x.textAlign = 'left';
+function khRibbon(x, W, y, text, T) {
+  const w = Math.min(W - 160, 760), h = 112, X = (W - w) / 2;
+  x.fillStyle = T.deep;   // đuôi ruy băng
+  x.beginPath(); x.moveTo(X + 10, y + 24); x.lineTo(X - 56, y + 24); x.lineTo(X - 30, y + 24 + h / 2); x.lineTo(X - 56, y + 24 + h); x.lineTo(X + 10, y + 24 + h); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(X + w - 10, y + 24); x.lineTo(X + w + 56, y + 24); x.lineTo(X + w + 30, y + 24 + h / 2); x.lineTo(X + w + 56, y + 24 + h); x.lineTo(X + w - 10, y + 24 + h); x.closePath(); x.fill();
+  x.fillStyle = T.main; khRR(x, X, y, w, h, 18); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.18)'; khRR(x, X + 10, y + 10, w - 20, 18, 9); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; khFit(x, text, w - 60, 900, 78); x.fillText(text, W / 2, y + h / 2 + 27);
 }
-function khImgList(lop, title, sub, rows) {   // rows: [{ten, n, lab, why, gold}]
-  const W = 1080, top = 230, rh = 112, H = Math.max(820, top + 40 + rows.length * rh + 120), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'); x.fillStyle = KH_C.paper; x.fillRect(0, 0, W, H);
-  khHead(x, W, title, sub, top - 30);
-  rows.forEach((r, i) => {
-    const y = top + i * rh;
-    if (r.gold) { x.fillStyle = KH_C.goldBg; x.fillRect(32, y, W - 64, rh - 10); x.fillStyle = KH_C.gold; x.fillRect(32, y, 10, rh - 10); }
-    else { x.fillStyle = KH_C.line; x.fillRect(64, y + rh - 10, W - 128, 2); }
-    x.fillStyle = r.gold ? KH_C.gold : KH_C.blue; x.font = KH_F(800, 40); x.fillText(String(i + 1), 64, y + 62);
-    x.fillStyle = KH_C.ink; x.font = KH_F(700, 42); x.fillText(r.ten, 130, y + 50);
-    x.fillStyle = KH_C.mute; x.font = KH_F(500, 26); x.fillText([r.lab, r.why].filter(Boolean).join(' · ').slice(0, 64), 130, y + 88);
-    khStars(x, r.n, W - 64 - 5 * 2.3 * 17 - 40, y + 44, 17, KH_C.gold);
+function khPill(x, W, y, text, T) {
+  x.font = KH_F(700, 34); const w = Math.min(W - 120, x.measureText(text).width + 70), X = (W - w) / 2;
+  x.fillStyle = '#fff'; khRR(x, X, y, w, 64, 32); x.fill(); x.strokeStyle = T.main; x.lineWidth = 3; x.stroke();
+  x.fillStyle = T.deep; x.textAlign = 'center'; khFit(x, text, w - 40, 700, 34); x.fillText(text, W / 2, y + 44);
+}
+function khCard(x, X, Y, w, h, r) { x.save(); x.shadowColor = 'rgba(40,30,80,.14)'; x.shadowBlur = 22; x.shadowOffsetY = 8; x.fillStyle = '#fff'; khRR(x, X, Y, w, h, r); x.fill(); x.restore(); }
+const KH_MED = [['#ffc83d', '#c98a00'], ['#d5dbe4', '#8b96a6'], ['#f0b07a', '#b86a2e']];
+function khImgHonor(lop, rg, kind) {
+  const th = khTheme(lop), S = khSum(lop, rg), on = S.L.filter(s => s.tot), top = on.slice(0, 3), rest = on.slice(3);
+  const W = 1080, y0 = 560, podH = top.length ? 450 : 0, rowH = 132, rows = Math.ceil(rest.length / 2);
+  const H = Math.max(1350, y0 + podH + 30 + rows * rowH + 230);
+  const { c, x, T } = khBase(W, H, th);
+  khIcDraw(x, th, W / 2, 200, 170);
+  khRibbon(x, W, 300, kind === 'ngay' ? 'VINH DANH HÔM NAY' : kind === 'tuan' ? 'VINH DANH TUẦN' : kind === 'thang' ? 'VINH DANH THÁNG' : 'BẢNG VÀNG', T);
+  khPill(x, W, 450, `Lớp ${lop} · ${rg.lab}`, T);
+  const lvl = (s, i) => kind === 'ngay' ? khLvl(s.tot).t : kind === 'hk' ? khTier(s.tot).t : ['Quán quân', 'Á quân', 'Hạng ba'][i] || 'Được khen';
+  // bục vinh danh 1–2–3
+  const cw = 300, gap = 24, X0 = (W - (cw * 3 + gap * 2)) / 2, pos = [1, 0, 2];
+  top.forEach((s, i) => {
+    const slot = pos[i], X = top.length === 1 ? (W - cw) / 2 : top.length === 2 ? (W / 2 - cw - gap / 2) + (i === 0 ? 0 : cw + gap) : X0 + slot * (cw + gap);
+    const h = i === 0 ? 420 : 360, Y = y0 + podH - h - 20;
+    khCard(x, X, Y, cw, h, 30);
+    if (i === 0) { x.strokeStyle = '#ffc83d'; x.lineWidth = 6; khRR(x, X + 3, Y + 3, cw - 6, h - 6, 28); x.stroke(); }
+    const [m1, m2] = KH_MED[i]; x.fillStyle = m1; x.beginPath(); x.arc(X + cw / 2, Y, 34, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = m2; x.stroke();
+    x.fillStyle = '#3d2400'; x.textAlign = 'center'; x.font = KH_F(900, 38); x.fillText(String(i + 1), X + cw / 2, Y + 14);
+    khIcDraw(x, th, X + cw / 2, Y + (i === 0 ? 120 : 105), i === 0 ? 120 : 96);
+    x.fillStyle = '#1b1d24'; khFit(x, khGiven(s.st.ten), cw - 30, 900, i === 0 ? 58 : 50); x.fillText(khGiven(s.st.ten), X + cw / 2, Y + h - 150);
+    x.fillStyle = '#5b6070'; khFit(x, s.st.ten, cw - 30, 500, 24); x.fillText(s.st.ten, X + cw / 2, Y + h - 110);
+    const pl = `${s.tot} lượt khen`; x.font = KH_F(800, 28); const pw = x.measureText(pl).width + 40;
+    x.fillStyle = T.main; khRR(x, X + (cw - pw) / 2, Y + h - 88, pw, 48, 24); x.fill(); x.fillStyle = '#fff'; x.fillText(pl, X + cw / 2, Y + h - 54);
+    x.fillStyle = T.deep; khFit(x, lvl(s, i), cw - 30, 800, 26); x.fillText(lvl(s, i), X + cw / 2, Y + h - 14);
   });
-  khFoot(x, W, H, lop); return c;
+  // các bạn còn lại: hai cột
+  const cw2 = 462, X1 = (W - cw2 * 2 - 24) / 2;
+  rest.forEach((s, j) => {
+    const X = X1 + (j % 2) * (cw2 + 24), Y = y0 + podH + 30 + Math.floor(j / 2) * rowH;
+    khCard(x, X, Y, cw2, rowH - 22, 24); khIcDraw(x, th, X + 58, Y + (rowH - 22) / 2, 70);
+    x.textAlign = 'left'; x.fillStyle = '#1b1d24'; khFit(x, s.st.ten, cw2 - 200, 800, 34); x.fillText(s.st.ten, X + 104, Y + 48);
+    const why = Object.entries(s.by).sort((a, b) => b[1] - a[1]).map(([id]) => khLab(id)).join(', ');
+    x.fillStyle = '#5b6070'; khFit(x, why, cw2 - 200, 500, 22); x.fillText(why, X + 104, Y + 84);
+    x.textAlign = 'right'; x.fillStyle = T.main; x.font = KH_F(900, 44); x.fillText('×' + s.tot, X + cw2 - 22, Y + 70);
+  });
+  // lời chúc + chữ ký
+  const fy = H - 190; x.textAlign = 'center';
+  khCard(x, 80, fy, W - 160, 130, 65);
+  x.fillStyle = T.deep; khFit(x, 'Chúc mừng các em! Cố gắng hơn nữa nhé!', W - 260, 800, 36); x.fillText('Chúc mừng các em! Cố gắng hơn nữa nhé!', W / 2, fy + 58);
+  x.fillStyle = '#5b6070'; x.font = KH_F(500, 26); x.fillText([cfg.khenGv, clsInfo(lop).mon ? 'Môn ' + clsInfo(lop).mon : '', `${on.length} bạn được khen`].filter(Boolean).join(' · '), W / 2, fy + 100);
+  return c;
 }
-function khImgDay(lop, d) {
-  const R = cfg.classes[lop] || [], D = khDay(lop, d);
-  const rows = R.map(st => { const o = D[khKey(lop, st)] || {}, n = khN(o); return { st, o, n }; }).filter(r => r.n).sort((a, b) => b.n - a.n)
-    .map(r => ({ ten: r.st.ten, n: r.n, lab: khLvl(r.n).t, why: Object.entries(r.o).sort((a, b) => b[1] - a[1]).map(([id]) => khLab(id)).join(', '), gold: r.n >= 3 }));
-  return khImgList(lop, `Vinh danh lớp ${lop}`, `${khWd(d)}, ${fmtDY(d)} · ${rows.length} bạn được khen`, rows);
-}
-function khImgBv(lop) {
-  const rg = khRange(KH.rg), S = khSum(lop, rg), on = S.L.filter(s => s.tot).slice(0, 15);
-  const rows = on.map(s => ({ ten: s.st.ten, n: Math.min(5, Math.ceil(s.tot / 4)), lab: `${khTier(s.tot).t} · ${s.tot} lượt`, why: Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => khLab(id)).join(', '), gold: s.tot >= 10 }));
-  return khImgList(lop, `Bảng vàng lớp ${lop}`, rg.lab, rows);
-}
-function khImgCert(lop, key) {
-  const rg = khRange(KH.rg), S = khSum(lop, rg), s = S.L.find(z => khKey(lop, z.st) === key); if (!s) return null;
-  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), T = khTier(s.tot);
-  x.fillStyle = KH_C.paper; x.fillRect(0, 0, W, H);
-  x.strokeStyle = KH_C.blue; x.lineWidth = 14; x.strokeRect(36, 36, W - 72, H - 72); x.strokeStyle = KH_C.gold; x.lineWidth = 4; x.strokeRect(66, 66, W - 132, H - 132);
-  x.textAlign = 'center';
-  khStarPath(x, W / 2, 230, 92); x.fillStyle = KH_C.gold; x.fill();
-  x.fillStyle = KH_C.blue; x.font = KH_F(800, 76); x.fillText('VINH DANH', W / 2, 420);
-  x.fillStyle = KH_C.gold; x.font = KH_F(800, 50); x.fillText(T.t.toUpperCase(), W / 2, 500);
-  x.fillStyle = KH_C.mute; x.font = KH_F(500, 34); x.fillText(`Lớp ${lop} · ${rg.lab}`, W / 2, 570);
-  x.fillStyle = KH_C.ink; x.font = KH_F(800, s.st.ten.length > 22 ? 66 : 80); x.fillText(s.st.ten, W / 2, 700);
-  x.fillStyle = KH_C.gold; x.fillRect(W / 2 - 160, 740, 320, 6);
-  x.fillStyle = KH_C.ink; x.font = KH_F(600, 40); x.fillText(`Được tuyên dương ${s.tot} lần trong ${s.days} buổi học`, W / 2, 830);
-  x.font = KH_F(500, 34); x.fillStyle = KH_C.mute;
-  Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([id, n], i) => x.fillText(`${khLab(id)}: ${n} lần`, W / 2, 900 + i * 52));
-  khFoot(x, W, H - 110, lop); x.textAlign = 'center'; x.font = KH_F(500, 26); x.fillText(fmtDY(todayISO()), W / 2, H - 112); x.textAlign = 'left';
+function khImgCert(lop, key, rg) {
+  rg = rg || khRange(KH.rg); const S = khSum(lop, rg), s = S.L.find(z => khKey(lop, z.st) === key); if (!s) return null;
+  const th = khTheme(lop), W = 1080, H = 1350, T0 = khTier(s.tot), { c, x, T } = khBase(W, H, th);
+  khCard(x, 70, 150, W - 140, H - 230, 40); x.strokeStyle = T.main; x.lineWidth = 6; khRR(x, 92, 172, W - 184, H - 274, 30); x.stroke();
+  khIcDraw(x, th, W / 2, 300, 210);
+  khRibbon(x, W, 430, 'VINH DANH', T);
+  x.textAlign = 'center'; x.fillStyle = T.deep; khFit(x, (rg.k === 'tuan' || rg.k === 'thang' || rg.k === 'ngay' ? 'Gương mặt nổi bật' : T0.t).toUpperCase(), W - 260, 900, 50);
+  x.fillText((rg.k === 'tuan' || rg.k === 'thang' || rg.k === 'ngay' ? 'Gương mặt nổi bật' : T0.t).toUpperCase(), W / 2, 640);
+  x.fillStyle = '#1b1d24'; khFit(x, s.st.ten, W - 260, 900, 84); x.fillText(s.st.ten, W / 2, 760);
+  x.fillStyle = '#5b6070'; x.font = KH_F(500, 32); x.fillText(`Lớp ${lop} · ${rg.lab}`, W / 2, 815);
+  x.fillStyle = '#1b1d24'; khFit(x, `Được khen ${s.tot} lần trong ${s.days} buổi học`, W - 280, 700, 38); x.fillText(`Được khen ${s.tot} lần trong ${s.days} buổi học`, W / 2, 900);
+  const BY = Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  BY.forEach(([id, n], i) => {
+    const t = `${khLab(id)}: ${n} lần`; x.font = KH_F(600, 32); const tw = x.measureText(t).width, X = W / 2 - (tw + 50) / 2;
+    khIcDraw(x, th, X + 18, 962 + i * 56 - 10, 36); x.fillStyle = '#3d4150'; x.textAlign = 'left'; x.fillText(t, X + 50, 962 + i * 56); x.textAlign = 'center';
+  });
+  if (BY.length < 3) for (let i = 0; i < 5; i++) khIcDraw(x, th, W / 2 + (i - 2) * 92, 1065, i === 2 ? 76 : 56);
+  x.fillStyle = T.deep; x.font = KH_F(800, 34); x.fillText('Chúc mừng em! Tiếp tục phát huy nhé!', W / 2, 1148);
+  x.fillStyle = '#5b6070'; x.font = KH_F(500, 26); x.fillText([cfg.khenGv, fmtDY(todayISO())].filter(Boolean).join(' · '), W / 2, 1205);
   return c;
 }
 function khPreview(c, name, title) {
@@ -3421,14 +3524,12 @@ function khPreview(c, name, title) {
     document.body.append(ov);
   }, 'image/png');
 }
-function khShow(lop, mode) {   // chiếu lên bảng: chữ to, em được khen nhiều nhất nổi bật
-  let title, sub, items;
-  if (mode === 'day') { const D = khDay(lop, KH.day); title = `Vinh danh lớp ${lop}`; sub = `${khWd(KH.day)}, ${fmtDY(KH.day)}`;
-    items = (cfg.classes[lop] || []).map(st => ({ st, n: khN(D[khKey(lop, st)]) })).filter(r => r.n).sort((a, b) => b.n - a.n).map(r => ({ ten: r.st.ten, n: r.n, lab: khLvl(r.n).t, c: khLvl(r.n).c })); }
-  else { const rg = khRange(KH.rg), S = khSum(lop, rg); title = `Bảng vàng lớp ${lop}`; sub = rg.lab;
-    items = S.L.filter(s => s.tot).slice(0, 18).map(s => ({ ten: s.st.ten, n: Math.min(5, Math.ceil(s.tot / 4)), lab: `${khTier(s.tot).t} · ${s.tot} lượt`, c: s.tot >= 10 ? 'l4' : s.tot >= 5 ? 'l3' : 'l2' })); }
-  const ov = document.createElement('div'); ov.className = 'kh-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', title);
-  ov.innerHTML = `<header><h2>${esc(title)}</h2><p>${esc(sub)}</p></header><div class="kh-sg">${items.map(r => `<div class="kh-sc ${r.c}"><b>${esc(r.ten)}</b>${STAR(r.n, 'gold')}<span>${esc(r.lab)}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
+function khShow(lop, mode) {   // chiếu lên bảng: chữ to, biểu tượng dễ thương, em được khen nhiều nhất nổi bật
+  const th = khTheme(lop), T = KH_IC[th], rg = mode === 'per' ? khPer(KH.per, KH.day) : khRange(KH.rg), S = khSum(lop, rg);
+  const title = mode === 'per' ? ({ ngay: 'Vinh danh hôm nay', tuan: 'Vinh danh tuần', thang: 'Vinh danh tháng' })[rg.k] + ` · Lớp ${lop}` : `Bảng vàng lớp ${lop}`;
+  const items = S.L.filter(s => s.tot).slice(0, 24).map((s, i) => ({ ten: s.st.ten, n: s.tot, lab: mode === 'per' && rg.k === 'ngay' ? khLvl(s.tot).t : `${s.tot} lượt khen`, c: i < 3 ? 'l4' : s.tot >= 3 ? 'l3' : 'l2' }));
+  const ov = document.createElement('div'); ov.className = 'kh-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', title); ov.style.setProperty('--km', T.main); ov.style.background = T.bg;
+  ov.innerHTML = `<header>${khIcSvg(th, 96)}<h2>${esc(title)}</h2><p>${esc(rg.lab)}</p></header><div class="kh-sg">${items.map((r, i) => `<div class="kh-sc ${r.c}">${i < 3 ? `<span class="kh-md m${i + 1}">${i + 1}</span>` : ''}<b>${esc(r.ten)}</b>${STAR(r.n, 'big', th)}<span>${esc(r.lab)}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
   ov.addEventListener('click', () => { ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
   document.body.append(ov); try { ov.requestFullscreen && ov.requestFullscreen().catch(() => {}); } catch (e) {}
 }
@@ -8659,7 +8760,10 @@ $('#gt_kt').addEventListener('click', e => {
     const k = mi.dataset.khminus, o = khDay(lop, KH.day)[k] || {}, t = o[KH.type] ? KH.type : Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0];
     if (t) khAdd(lop, KH.day, k, t, -1); rr(); return;
   }
-  const cert = e.target.closest('[data-khcert]'); if (cert) { const c = khImgCert(lop, cert.dataset.khcert); if (c) { const s = khSum(lop, khRange(KH.rg)).L.find(z => khKey(lop, z.st) === cert.dataset.khcert); khPreview(c, `vinh-danh-${slug(s ? s.st.ten : 'hoc-sinh')}.png`, 'Ảnh vinh danh'); } return; }
+  const cert = e.target.closest('[data-khcert]'); if (cert) { const rg = cert.dataset.khp ? khPer(KH.per, KH.day) : khRange(KH.rg), k = cert.dataset.khcert;
+    khFonts().then(() => { const c = khImgCert(lop, k, rg); if (c) { const s = khSum(lop, rg).L.find(z => khKey(lop, z.st) === k); khPreview(c, `vinh-danh-${slug(s ? s.st.ten : 'hoc-sinh')}.png`, 'Ảnh vinh danh'); } }); return; }
+  const pe = e.target.closest('[data-khper]'); if (pe) { KH.per = pe.dataset.khper; rr(); return; }
+  const ic = e.target.closest('[data-khic]'); if (ic) { cfg.khenIcon ||= {}; cfg.khenIcon[lop] = ic.dataset.khic; saveCfg(); rr(); return; }
   const go = e.target.closest('[data-khgo]'); if (go) { KH.day = go.dataset.khgo; KH.view = 'ngay'; rr(); $('#stepClass .panel-body').scrollTo({ top: 0 }); return; }
   const re = e.target.closest('[data-khre]'); if (re) { const N = (cfg.khenNx || {})[lop]; if (N) delete N[re.dataset.khre]; saveCfg(); rr(); return; }
   const b = e.target.closest('[data-kh]'); if (!b || b.disabled) return;
@@ -8674,9 +8778,9 @@ $('#gt_kt').addEventListener('click', e => {
     let i = 0; cfg.khenTypes = L.map(t => { const f = old.find(o => o.t === t) || KH_DEF.find(o => o.t === t); if (f) return { id: f.id, t }; let id; do id = 'c' + (++i) + Date.now().toString(36).slice(-3); while (old.some(o => o.id === id)); return { id, t }; });
     saveCfg(); KH.edit = false; rr(); toast('Đã lưu danh mục lời khen');
   }
-  else if (a === 'imgday') khPreview(khImgDay(lop, KH.day), `vinh-danh-${slug(lop)}-${KH.day}.png`, 'Ảnh vinh danh');
-  else if (a === 'imgbv') khPreview(khImgBv(lop), `bang-vang-${slug(lop)}-${khRange(KH.rg).k}.png`, 'Ảnh bảng vàng');
-  else if (a === 'showday') khShow(lop, 'day');
+  else if (a === 'imgper') { const P = khPer(KH.per, KH.day); khFonts().then(() => khPreview(khImgHonor(lop, P, P.k), `vinh-danh-${slug(lop)}-${P.k}-${P.from}.png`, 'Ảnh vinh danh')); }
+  else if (a === 'imgbv') { const R = khRange(KH.rg); khFonts().then(() => khPreview(khImgHonor(lop, R, 'hk'), `bang-vang-${slug(lop)}-${R.k}.png`, 'Ảnh bảng vàng')); }
+  else if (a === 'showper') khShow(lop, 'per');
   else if (a === 'showbv') khShow(lop, 'bv');
   else if (a === 'xlsx') khXlsx(lop).catch(err => toast(err?.message || 'Không tạo được file Excel'));
   else if (a === 'copynx') { const S = khSum(lop, khRange(KH.rg)), N = (cfg.khenNx || {})[lop] || {}; copyText((cfg.classes[lop] || []).map(st => { const z = S.L.find(q => q.st === st); return `${st.stt ? st.stt + '. ' : ''}${st.ten}: ${N[khKey(lop, st)] ?? khNx(z)}`; }).join('\n'), 'Đã sao chép nhận xét cả lớp'); }
@@ -10226,7 +10330,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1754';
+var APP_VER = '2026.12.19-1807';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
