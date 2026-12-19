@@ -918,7 +918,22 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .res-bai select{flex:1;min-width:0;min-height:40px;font:600 14.5px/1.2 var(--f-body);padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink)}
 .res-bai span{font-size:13px;color:var(--muted);white-space:nowrap}
 .todo-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.todo-it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 10px 0 0;border-bottom:1px solid var(--line);position:relative}
+.todo-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 14px 10px;padding:3px;border-radius:10px;background:var(--sunken)}
+.todo-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:0;border-radius:8px;background:none;color:var(--muted);font:600 14px var(--f-body);cursor:pointer}
+.todo-tabs button i{font:600 11.5px/1 var(--f-mono);font-style:normal;padding:3px 6px;border-radius:999px;background:var(--surface)}
+.todo-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}.todo-tabs button[aria-selected=true] i{background:var(--accent-soft);color:var(--accent)}
+.todo-tabs button:disabled{opacity:.45;cursor:default}
+.todo-x{width:40px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer}
+.todo-x:hover,.todo-x[aria-expanded=true]{background:var(--sunken);color:var(--ink)}
+.todo-act{display:grid;gap:8px;padding:10px 12px 12px 14px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.ta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ta{display:grid;justify-items:center;align-content:center;gap:4px;min-height:66px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 12.5px/1.25 var(--f-body);text-align:center;cursor:pointer}
+.ta svg{color:var(--accent)}.ta:hover{border-color:var(--accent)}
+.ta.hl{border-color:var(--accent);background:var(--accent-soft)}
+.ta.danger{color:var(--bad)}.ta.danger svg{color:var(--bad)}
+.ta-del{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--bad);border-radius:10px;background:var(--bad-soft)}.ta-del p{margin:0;font-size:14px}
+.ta-note{margin:0;font-size:12.5px;color:var(--muted)}
+.todo-it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:0 4px 0 0;border-bottom:1px solid var(--line);position:relative}
 .todo-it:last-child{border-bottom:0}
 .todo-it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
 .todo-it[data-st=cur]::before{background:var(--tn-gold)}
@@ -1465,6 +1480,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
   <button class="baibar" type="button" id="baiBar" data-pane="bai"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bb-txt"><small>Bài đang chấm</small><b id="baiBarT">Chưa tạo bài</b><span id="baiBarS">Tạo bài: tên, lớp, ngày và đáp án riêng</span></span><span class="bb-act" id="baiBarA">Tạo bài</span></button>
   <section class="todo" id="todo" aria-labelledby="todoH" hidden>
     <div class="todo-h"><h2 id="todoH">Bài cần chấm</h2><span id="todoSum"></span><span class="sp"></span><button class="btn" type="button" id="todoNew" aria-label="Tạo bài mới">+ Bài mới</button><button class="btn" type="button" data-pane="bai">Tất cả</button></div>
+    <div class="todo-tabs" id="todoTabs" role="tablist" aria-label="Bài cần chấm hoặc đã chấm"></div>
     <div class="todo-lops" id="todoLops" aria-label="Lọc theo lớp" hidden></div>
     <ol class="todo-list" id="todoList"></ol>
     <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
@@ -9170,6 +9186,7 @@ $('#resBai').addEventListener('change', e => { const id = e.target.value; if (id
    Mỗi bài tính: sĩ số lớp, số em đã có điểm trong sổ (các cột gắn với bài), số phiếu đang chấm trong phiên.
    Thứ tự: bài đang chấm → bài chấm dở (còn ít em nhất lên trước) → bài đã kiểm tra mà chưa chấm (cũ nhất trước)
    → bài chưa tới ngày kiểm tra. Bài đã đủ điểm gom vào mục "Đã chấm xong". */
+var todoAct = '', todoDel = '', todoTab = (() => { try { return localStorage.getItem('cpv.todoTab') || 'can'; } catch { return 'can'; } })();
 var todoOpen = false, todoLop = (() => { try { return localStorage.getItem('cpv.todoLop') || '*'; } catch { return '*'; } })();
 function baiProg(b) {
   const R = cfg.classes[b.lop] || [], n = R.length, cur = b.id === cfg.curBai;
@@ -9214,6 +9231,7 @@ function todoRow(p) {
   else if (p.got) meta.push(`${p.got} em đã chấm`);
   else meta.push(b.lop ? 'lớp chưa có danh sách' : 'chưa gắn lớp');
   if (p.unsaved) meta.push(`<span class="w">${p.unsaved} chưa lưu sổ</span>`);
+  else if (p.saved && p.st === 'done') meta.push('<span class="ok">đã lưu sổ</span>');
   else if (p.ses && !p.n) meta.push(`${p.ses} phiếu đã chấm`);
   if (p.n && p.miss.length && p.miss.length <= 3 && p.st === 'doing') meta.push('còn ' + p.miss.map(t => esc(lastName(t) || t)).join(', '));
   const d = shortDay(b.ngay);
@@ -9227,7 +9245,27 @@ function todoRow(p) {
     : p.st === 'done' ? (p.ses ? `<button class="btn todo-go" type="button" data-todo-kq="${id}" aria-label="Xem kết quả ${esc(b.ten || 'bài')}">Xem</button>` : '') : `<button class="btn todo-go" type="button" data-todo-use="${id}" aria-label="Chấm ${esc(b.ten || 'bài')}${b.lop ? ' lớp ' + esc(b.lop) : ''}">Chấm</button>`;
   return `<li class="todo-it" data-st="${st}"><button class="todo-main" type="button" ${p.cur ? 'data-pane="bai"' : p.st === 'done' && p.ses ? `data-todo-kq="${id}"` : `data-todo-use="${id}"`}>
     <span class="todo-t">${b.lop ? `<span class="todo-lop">${esc(b.lop)}</span>` : ''}<b>${esc(b.ten || 'Bài chưa đặt tên')}</b></span>
-    <span class="todo-m">${meta.join(' · ')}</span>${bar}</button>${go}</li>`;
+    <span class="todo-m">${meta.join(' · ')}</span>${bar}</button>${go}<button class="todo-x" type="button" data-todo-x="${id}" aria-expanded="${todoAct === b.id}" aria-label="Thao tác với bài ${esc(b.ten || '')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></li>${todoAct === b.id ? todoActHtml(p) : ''}`;
+}
+const TA_IC = {
+  kq: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+  key: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
+  info: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  del: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'
+};
+function todoActHtml(p) {
+  const b = p.b, id = esc(b.id), has = p.ses > 0 || p.saved > 0;
+  const bt = (k, t, cls = '') => `<button type="button" class="ta${cls ? ' ' + cls : ''}" data-ta="${k}" data-id="${id}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TA_IC[k]}</svg><span>${t}</span></button>`;
+  const svT = p.unsaved ? `Lưu sổ điểm (${p.unsaved} em)` : p.saved ? 'Cập nhật sổ điểm' : 'Lưu vào sổ điểm';
+  const arm = todoDel === b.id;
+  return `<li class="todo-act"><div class="ta-grid">
+      ${has ? bt('kq', 'Xem kết quả') : ''}${bt('scan', p.cur ? 'Quét phiếu' : has ? 'Chấm tiếp' : 'Chấm bài này')}${bt('key', p.keyOk ? 'Sửa đáp án' : 'Nhập đáp án', p.keyOk ? '' : 'hl')}
+      ${has ? bt('save', svT, p.unsaved || !p.saved ? 'hl' : '') : ''}${bt('info', 'Sửa tên, lớp, ngày')}${bt('del', 'Xóa bài', 'danger')}</div>
+    ${arm ? `<div class="ta-del"><p><b>Xóa bài “${esc(b.ten || 'chưa đặt tên')}”${b.lop ? ' lớp ' + esc(b.lop) : ''}?</b> ${p.T.length ? `Sổ điểm đang có ${p.T.length > 1 ? p.T.length + ' cột' : 'cột'} điểm của bài này.` : 'Bài chưa có điểm trong sổ.'} Xóa xong vẫn bấm Hoàn tác được.</p>
+      <div class="btnrow">${p.T.length ? '<button class="btn" type="button" data-ta="delok" data-id="' + id + '">Xóa bài, giữ điểm trong sổ</button><button class="btn danger" type="button" data-ta="delall" data-id="' + id + '">Xóa bài và điểm trong sổ</button>' : '<button class="btn danger" type="button" data-ta="delok" data-id="' + id + '">Xóa bài</button>'}<button class="btn" type="button" data-ta="delx" data-id="${id}">Thôi</button></div></div>` : ''}
+    <p class="ta-note">${esc(baiStruct(b))} · ${(b.keys || []).length} mã đề${b.created ? ' · tạo ' + tShort(b.created) : ''}${p.saved ? ` · sổ điểm: ${p.saved}${p.n ? '/' + p.n : ''} em` : ''}</p></li>`;
 }
 function renderTodo() {
   const box = $('#todo'); if (!box) return;
@@ -9235,30 +9273,33 @@ function renderTodo() {
   box.hidden = !L.length; $('#baiBar').hidden = !!L.length;
   if (!L.length) return;
   const all = L.map(baiProg).sort(todoCmp);
-  const open = all.filter(p => p.st !== 'done' || p.cur), done = all.filter(p => p.st === 'done' && !p.cur);
-  // lọc theo lớp: chỉ hiện khi việc còn lại nằm ở từ 2 lớp trở lên
-  const lops = [...new Set(open.map(p => p.b.lop || ''))].sort((a, c) => a.localeCompare(c, 'vi', { numeric: true }));
+  const open = all.filter(p => p.st !== 'done' || p.cur), done = all.filter(p => p.st === 'done' && !p.cur)
+    .sort((a, c) => (c.b.ngay || '').localeCompare(a.b.ngay || '') || (c.b.created || 0) - (a.b.created || 0));
+  if (todoTab === 'xong' && !done.length) todoTab = 'can';
+  $('#todoTabs').innerHTML = [['can', 'Cần chấm', open.length], ['xong', 'Đã chấm xong', done.length]].map(([k, t, c]) => `<button type="button" role="tab" data-todo-tab="${k}" aria-selected="${todoTab === k}"${k === 'xong' && !c ? ' disabled' : ''}>${t}<i>${c}</i></button>`).join('');
+  const base = todoTab === 'xong' ? done : open;
+  // lọc theo lớp: chỉ hiện khi danh sách đang xem nằm ở từ 2 lớp trở lên
+  const lops = [...new Set(base.map(p => p.b.lop || ''))].sort((a, c) => a.localeCompare(c, 'vi', { numeric: true }));
   if (todoLop !== '*' && !lops.includes(todoLop)) todoLop = '*';
   const lb = $('#todoLops');
   lb.hidden = lops.length < 2;
   if (!lb.hidden) lb.innerHTML = [['*', 'Tất cả', open.length], ...lops.map(l => [l, l || 'Chưa có lớp', open.filter(p => (p.b.lop || '') === l).length])]
-    .map(([k, t, c]) => `<button type="button" data-todo-lop="${esc(k)}" aria-pressed="${k === todoLop}">${esc(t)}<i>${c}</i></button>`).join('');
+    .map(([k, t, c]) => `<button type="button" data-todo-lop="${esc(k)}" aria-pressed="${k === todoLop}">${esc(t)}<i>${k === '*' ? base.length : base.filter(p => (p.b.lop || '') === k).length}</i></button>`).join('');
   const fl = p => todoLop === '*' || (p.b.lop || '') === todoLop || p.cur;
   const O = open.filter(fl), D = done.filter(fl), LIM = 4;
   const nLop = new Set(open.filter(p => !p.cur || p.st !== 'done').map(p => p.b.lop || '?')).size;
   const left = open.filter(p => p.st !== 'done').length;
   const sum = $('#todoSum'); sum.textContent = left ? String(left) : 'xong hết'; sum.classList.toggle('ok', !left);
   sum.title = left ? `${left} bài còn phải chấm${nLop > 1 ? ' ở ' + nLop + ' lớp' : ''}` : 'Mọi bài đã đủ điểm';
-  const show = todoOpen ? O : O.slice(0, LIM);
+  const LST = todoTab === 'xong' ? D : O, show = todoOpen ? LST : LST.slice(0, LIM);
   let h = show.map(todoRow).join('');
-  if (todoOpen && D.length) h += `<li class="todo-sep">Đã chấm xong (${D.length})</li>` + D.map(todoRow).join('');
-  if (!O.length && !todoOpen) h += `<li class="todo-empty">${D.length ? 'Các bài đều đã đủ điểm. Thầy tạo bài mới cho lần kiểm tra tới.' : 'Không còn bài nào cần chấm.'}</li>`;
+  if (!LST.length) h += `<li class="todo-empty">${todoTab === 'xong' ? 'Chưa có bài nào chấm xong.' : D.length ? 'Các bài đều đã đủ điểm. Bài đã chấm nằm ở thẻ Đã chấm xong.' : 'Không còn bài nào cần chấm.'}</li>`;
   $('#todoList').innerHTML = h;
-  const more = $('#todoMore'), hid = Math.max(0, O.length - LIM);
-  more.hidden = !hid && !D.length;
+  const more = $('#todoMore'), hid = Math.max(0, LST.length - LIM);
+  more.hidden = !hid;
   more.setAttribute('aria-expanded', todoOpen);
   more.innerHTML = todoOpen ? `Thu gọn <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
-    : `${hid ? `Thêm ${hid} bài cần chấm` : ''}${hid && D.length ? ' · ' : ''}${D.length ? `${D.length} bài đã xong` : ''} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    : `Xem thêm ${hid} bài <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 }
 async function todoUse(id) {
   if (id === cfg.curBai) return;
@@ -9267,7 +9308,28 @@ async function todoUse(id) {
   const ok = await baiUse(id);
   if (ok) { const b = baiCur(); if (b && b.id === id && !baiKeyOk(b)) openPane('key'); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
 }
+function todoDelAll(id, withTests) {
+  const i = (cfg.bais || []).findIndex(x => x.id === id); if (i < 0) return;
+  const b = cfg.bais[i], wasCur = id === cfg.curBai, T = withTests && GB.ready ? [...GB.tests.values()].filter(t => t.bai === id).map(t => JSON.parse(JSON.stringify(t))) : [];
+  T.forEach(t => gbDel(t.id)); baiDel(id); todoAct = ''; todoDel = ''; renderTodo();
+  if (T.length) toast(`Đã xóa bài “${b.ten}” và ${T.length > 1 ? T.length + ' cột' : 'cột'} điểm trong sổ`, { label: 'Hoàn tác', fn: () => { if (!cfg.bais.some(x => x.id === id)) cfg.bais.splice(i, 0, b); if (wasCur && !cfg.curBai) cfg.curBai = b.id; T.forEach(t => gbPut(t)); saveCfg(); renderBai(true); renderTiles(); } });
+}
 $('#todo').addEventListener('click', e => {
+  const tb = e.target.closest('[data-todo-tab]'); if (tb && !tb.disabled) { todoTab = tb.dataset.todoTab; todoOpen = false; todoAct = ''; try { localStorage.setItem('cpv.todoTab', todoTab); } catch {} renderTodo(); return; }
+  const x = e.target.closest('[data-todo-x]'); if (x) { todoAct = todoAct === x.dataset.todoX ? '' : x.dataset.todoX; todoDel = ''; renderTodo(); return; }
+  const ta = e.target.closest('[data-ta]'); if (ta) {
+    const id = ta.dataset.id, k = ta.dataset.ta, use = () => id === cfg.curBai ? Promise.resolve(true) : baiUse(id);
+    if (k === 'kq') use().then(ok => { if (ok) openPane('res'); });
+    else if (k === 'scan') use().then(ok => { if (!ok) return; const b = baiCur(); if (b && !baiKeyOk(b)) { openPane('key'); toast('Bài chưa đủ đáp án. Thầy nhập đáp án trước khi quét.'); } else openScanner(); });
+    else if (k === 'key') use().then(ok => { if (ok) openPane('key'); });
+    else if (k === 'save') use().then(ok => { if (ok) tnSave(); });
+    else if (k === 'info') use().then(ok => { if (ok) { openPane('bai'); setTimeout(() => $('#bcTen')?.focus(), 150); } });
+    else if (k === 'del') { todoDel = todoDel === id ? '' : id; renderTodo(); }
+    else if (k === 'delx') { todoDel = ''; renderTodo(); }
+    else if (k === 'delok') todoDelAll(id, false);
+    else if (k === 'delall') todoDelAll(id, true);
+    return;
+  }
   const u = e.target.closest('[data-todo-use]'); if (u) { todoUse(u.dataset.todoUse); return; }
   const kq = e.target.closest('[data-todo-kq]'); if (kq) { baiUse(kq.dataset.todoKq).then(ok => { if (ok) openPane('res'); }); return; }
   if (e.target.closest('[data-todo-scan]')) { openScanner(); return; }
@@ -10330,7 +10392,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1807';
+var APP_VER = '2026.12.19-1815';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
