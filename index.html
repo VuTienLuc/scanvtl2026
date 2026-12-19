@@ -1016,6 +1016,37 @@ a.btn.primary-soft{color:var(--accent-ink)}
 /* — Thông tin lớp, kiểm tra danh sách, so sánh, nhận xét quá trình — */
 .gtabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:560px){.gtabs{grid-template-columns:repeat(3,minmax(0,1fr))}.gtabs button{min-height:38px}}
+
+#stepClass .panel-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.fab{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:3;width:60px;height:60px;border-radius:16px;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer}
+.fab:active{transform:scale(.96)}.fab[hidden]{display:none}
+.cl-list,.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cl-row,.ds-card{position:relative;width:100%;text-align:left;border:1.5px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;overflow:hidden}
+.cl-row:hover,.ds-card:hover{border-color:var(--accent)}.cl-row:active,.ds-card:active{background:var(--accent-soft)}
+.cl-row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:0 14px 0 0;min-height:84px}
+.cl-no,.ds-no{align-self:start;display:grid;place-items:center;min-width:38px;height:40px;padding:0 6px;border-radius:0 0 8px 0;background:var(--accent);color:#fff;font:700 20px var(--f-mono)}
+.cl-main{display:grid;gap:4px;padding:12px 0}.cl-main b{font:700 22px var(--f-display);letter-spacing:-.01em}.cl-main small{font-size:15px;color:var(--muted)}
+.cl-side{display:grid;gap:4px;justify-items:end;font-size:13.5px;color:var(--muted);text-align:right}
+.ds-card{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no t t" ". time n" ". s s";gap:6px 12px;padding:0 14px 12px 0}
+.ds-no{grid-area:no;background:var(--ok)}
+.ds-t{grid-area:t;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;min-width:0}.ds-t b{font:700 19px var(--f-display);overflow-wrap:anywhere}
+.ds-time{grid-area:time;display:inline-flex;align-items:center;gap:8px;font:500 15px var(--f-mono);color:var(--ink)}
+.cd-clk{color:var(--ok);flex:none}
+.ds-n{grid-area:n;justify-self:end;font-size:15px;white-space:nowrap}.ds-n b{font:700 16px var(--f-mono)}
+.ds-s{grid-area:s;font-size:13px;color:var(--muted)}
+.ds-more{margin:0}
+.cd-bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;margin:-4px 0 0}
+.cd-ic{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
+.cd-ic:hover{background:var(--sunken)}
+.cd-name{display:grid;justify-items:center;text-align:center}.cd-name b{font:700 26px var(--f-display);letter-spacing:-.01em}.cd-name small{font-size:13px;color:var(--muted)}
+.cd-tiles{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0}
+.cd-tile{flex:none;display:grid;justify-items:center;gap:6px;min-width:84px;padding:10px 10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 13.5px var(--f-body,inherit);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.cd-tic{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.cd-tile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.cd-tile[aria-pressed="true"] .cd-tic{background:var(--accent);color:#fff}
+.cd-home{display:inline-flex;align-items:center;gap:6px;justify-self:start;border:0;background:none;color:var(--accent);font:600 14px var(--f-body,inherit);padding:6px 2px;cursor:pointer}
+#clsCards{display:grid;gap:12px}
+#clsNew{display:none}
 .nd-rep{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--surface)}
 .nd-rep.ok{border-left-color:var(--ok)}.nd-rep.bad{border-left-color:var(--warn)}
 .nd-rep p{margin:0}.nd-sum{font-size:15px}
@@ -1463,8 +1494,9 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
       <div class="grow"><h3 id="h_cls">Quản lý lớp</h3><p class="ph-sub" id="clsSummary"></p></div>
       <button class="btn" type="button" data-close>Xong</button>
     </div>
+    <button class="fab" id="clsFab" type="button" aria-label="Thêm lớp mới"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="panel-body">
-      <div class="cls-top">
+      <div class="cls-top" id="clsTop">
         <p class="cls-tot" id="clsTot"></p>
         <label class="field" hidden><span>Lớp đang chấm</span><select id="clsSel"></select></label>
         <button class="btn" id="clsNew" type="button" aria-expanded="false" aria-controls="clsNewBox">+ Lớp mới</button>
@@ -1483,6 +1515,8 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
         <button type="button" role="tab" data-gtab="ss">So sánh</button>
         <button type="button" role="tab" data-gtab="nd">Nhập điểm</button>
       </div>
+      <div id="gt_ds" class="stack gdyn" hidden></div>
+      <div id="gt_xf" class="stack gdyn" hidden></div>
       <div id="gt_hs" class="stack" hidden>
       <div class="import" id="rosActions" hidden>
         <div class="btnrow">
@@ -2456,7 +2490,7 @@ function grade(d) {
 /* ---------- Phiếu ---------- */
 let sheets = [];
 const GB = { mode: '', ready: false, synced: false, err: '', tests: new Map(), col: null, rts: new Map() };
-let gTab = 'hs', gOpen = '', gSel = '', gEdit = -1, gAdd = false, gTay = false, gCol = '';
+let gTab = 'ds', gOpen = '', gSel = '', gEdit = -1, gAdd = false, gTay = false, gCol = '';
 
 /* ================= Quản lý lớp · sổ điểm nhiều bài kiểm tra ================= */
 const KIEU = { tx: { s: 'TX', w: 1, n: 'Thường xuyên' }, gk: { s: 'GK', w: 2, n: 'Giữa kì' }, ck: { s: 'CK', w: 3, n: 'Cuối kì' } };
@@ -2724,9 +2758,12 @@ function renderClass(force) {
   $('#clsSummary').textContent = lop ? `Lớp ${lop} · ${R.length ? R.length + ' em' : 'chưa có danh sách'} · ${T.length} bài kiểm tra`
     : names.length ? `${names.length} lớp · chọn một lớp để xem học sinh, bài kiểm tra, sổ điểm, tiến bộ` : 'Tạo lớp, nhập danh sách để tự nhận học sinh theo SBD và theo dõi điểm nhiều bài';
   $('#stepClass').classList.toggle('done', R.length > 0);
-  $('#gTabs').hidden = !lop; $('#clsCards').hidden = false; $('#rosActions').hidden = !lop; $('#clsHead').hidden = !lop;
+  if (!['ds', 'hs', 'bai', 'so', 'tb', 'ss', 'nd', 'xf', 'tt'].includes(gTab)) gTab = 'ds';
+  $('#gTabs').hidden = true; $('#clsCards').hidden = false; $('#rosActions').hidden = !lop; $('#clsHead').hidden = !lop || gTab !== 'tt';
+  $('#clsTop').hidden = !!lop; $('#stepClass').classList.toggle('cd-on', !!lop);
+  const fab = $('#clsFab'); fab.hidden = !!lop && gTab !== 'ds'; fab.setAttribute('aria-label', lop ? `Tạo bài mới cho lớp ${lop}` : 'Thêm lớp mới');
   document.querySelectorAll('#gTabs [data-gtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.gtab === gTab)));
-  ['hs', 'bai', 'so', 'tb', 'ss', 'nd'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
+  ['ds', 'hs', 'bai', 'so', 'tb', 'ss', 'nd', 'xf'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
   $('#gbStore').innerHTML = gbStoreNote();
   if (openPaneId !== 'cls' && !force) return;
   const a = document.activeElement;
@@ -2734,7 +2771,7 @@ function renderClass(force) {
   renderClsCards(names, lop);
   if (!lop) return;
   renderClsHead();
-  ({ hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp, nd: renderNd })[gTab]();
+  ({ ds: renderDs, hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp, nd: renderNd, xf: renderXf, tt: () => {} })[gTab]();
 }
 /* ---------- Nhập điểm: danh sách chuẩn (STT + họ tên), ghép điểm từ Excel theo tên, xuất bảng tổng hợp ---------- */
 const ND = { stu: '', lop: null, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null };
@@ -3065,24 +3102,86 @@ function clsCardHtml(c) {
   </button>`;
 }
 function clsKhoi(n) { const m = String(n).match(/^(\d{1,2})/); return m ? m[1] : ''; }
+const CD_TILES = [
+  ['hs', 'Học sinh', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M17 8v6M14 11h6"/>'],
+  ['nd', 'Nhập điểm', '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'],
+  ['so', 'Sổ điểm', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+  ['tb', 'Tiến bộ', '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>'],
+  ['ss', 'So sánh', '<path d="M6 20V10M12 20V4M18 20v-7"/>'],
+  ['xf', 'Xuất file', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'],
+  ['tt', 'Thông tin', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+function clsCreated(lop) {
+  const c = clsInfo(lop).created; if (c) return c;
+  const t = [...(cfg.bais || []).filter(b => b.lop === lop).map(b => b.created || 0), ...gbTests(lop).map(t => t.created || 0)].filter(Boolean);
+  return t.length ? Math.min(...t) : 0;
+}
+const dShort = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(2)}`; };
+const tShort = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}, ${dShort(ms)}`; };
 function renderClsCards(names, lop) {
   const box = $('#clsCards');
   const tot = names.reduce((a, n) => a + (cfg.classes[n] || []).length, 0);
   $('#clsTot').innerHTML = names.length ? `<b>${names.length} lớp</b> · ${tot} học sinh` : 'Chưa có lớp nào';
-  if (lop) {   // đang xem một lớp: dải chọn lớp nhanh, chạm Tất cả lớp để về lưới
-    box.innerHTML = `<nav class="cls-strip" aria-label="Chọn lớp"><button type="button" class="cs-all" data-gcls="">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tất cả lớp</button>
-      ${names.map(n => `<button type="button" data-gcls="${esc(n)}" aria-pressed="${n === lop}">${esc(n)}<i>${(cfg.classes[n] || []).length}</i></button>`).join('')}</nav>`;
-    const on = box.querySelector('[aria-pressed="true"]'); if (on) { const st = box.querySelector('.cls-strip'); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
+  if (lop) {   // đầu trang một lớp: quay lại, tên lớp, hàng nút chức năng
+    const R = cfg.classes[lop] || [], nB = clsItems(lop).length, I = clsInfo(lop);
+    box.innerHTML = `<div class="cd-bar"><button type="button" class="cd-ic" data-gcls="" aria-label="Về danh sách lớp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="cd-name"><b>${esc(lop)}</b><small>${R.length ? R.length + ' em' : 'chưa có danh sách'} · ${nB} bài${I.nam ? ' · ' + esc(I.nam) : ''}</small></div>
+      <button type="button" class="cd-ic" data-cdtile="tt" aria-label="Thông tin lớp"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+      <nav class="cd-tiles" aria-label="Chức năng lớp ${esc(lop)}">${CD_TILES.map(([k, t, ic]) => `<button type="button" class="cd-tile" data-cdtile="${k}" aria-pressed="${gTab === k}"><span class="cd-tic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><span>${t}</span></button>`).join('')}</nav>
+      ${gTab !== 'ds' ? `<button type="button" class="cd-home" data-cdtile="ds"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Danh sách bài kiểm tra · ${(CD_TILES.find(x => x[0] === gTab) || [0, gTab === 'bai' ? 'Bài KT chi tiết' : ''])[1]}</button>` : ''}`;
+    const on = box.querySelector('.cd-tile[aria-pressed="true"]'); if (on) { const st = box.querySelector('.cd-tiles'); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
     return;
   }
-  if (!names.length) { box.innerHTML = '<div class="empty">Chưa có lớp nào. Bấm <b>+ Lớp mới</b>, đặt tên lớp rồi nhập danh sách từ Excel. Hoặc chấm xong một bài, bấm <b>Lưu vào sổ điểm</b>: app tự tạo lớp từ các bài đã chấm.</div>'; return; }
-  const C = names.map(clsSnap), K = [...new Set(C.map(c => clsKhoi(c.n)))];
-  const grp = K.length > 1 || (K[0] && C.length > 3);
-  const body = grp ? K.map(k => { const L = C.filter(c => clsKhoi(c.n) === k); return `<h4 class="cls-k">${k ? 'Khối ' + esc(k) : 'Lớp khác'} <small>${L.length} lớp · ${L.reduce((a, c) => a + c.em, 0)} em</small></h4><div class="clsgrid">${L.map(clsCardHtml).join('')}</div>`; }).join('')
-    : `<div class="clsgrid">${C.map(clsCardHtml).join('')}</div>`;
-  const leg = C.some(c => c.last) ? `<p class="cls-leg"><span>Thanh màu: phổ điểm bài gần nhất</span>${BIN_T.map((t, i) => `<span><i class="b${i}"></i>${t}</span>`).join('')}</p>` : '';
-  box.innerHTML = gFindHtml(names) + body + leg;
+  if (!names.length) { box.innerHTML = '<div class="empty">Chưa có lớp nào. Bấm nút <b>+</b> ở góc dưới, đặt tên lớp rồi nhập danh sách từ Excel. Hoặc chấm xong một bài, bấm <b>Lưu vào sổ điểm</b>: app tự tạo lớp từ các bài đã chấm.</div>'; return; }
+  const curL = baiCur()?.lop;
+  box.innerHTML = gFindHtml(names) + `<ol class="cl-list">${names.map((n, i) => {
+    const em = (cfg.classes[n] || []).length, nB = clsItems(n).length, c = clsCreated(n);
+    let todo = 0; try { todo = (cfg.bais || []).filter(b => b.lop === n).map(baiProg).filter(p => p.st !== 'done').length; } catch (e) {}
+    const flag = curL === n ? '<span class="cc-flag now">Đang chấm</span>' : todo ? `<span class="cc-flag">${todo} bài cần chấm</span>` : '';
+    return `<li><button type="button" class="cl-row" data-gcls="${esc(n)}"><span class="cl-no">${i + 1}</span>
+      <span class="cl-main"><b>${esc(n)}</b><small>${c ? 'Ngày tạo: ' + dShort(c) : 'Chưa có bài'}</small></span>
+      <span class="cl-side"><span>${em} em · ${nB} bài</span>${flag}</span></button></li>`; }).join('')}</ol>`;
+}
+// bài của lớp: bài chấm phiếu và cột điểm trong sổ (nhập tay, từ file), mới nhất lên đầu
+function clsItems(lop) {
+  const B = (cfg.bais || []).filter(b => b.lop === lop), ids = new Set(B.map(b => b.id));
+  return [...B.map(b => ({ k: 'bai', b, at: b.created || Date.parse(b.ngay || '') || 0 })),
+    ...gbTests(lop).filter(t => !(t.bai && ids.has(t.bai))).map(t => ({ k: 'test', t, at: t.created || Date.parse(t.ngay || '') || 0 }))]
+    .sort((x, y) => y.at - x.at);
+}
+const CLOCK = '<svg class="cd-clk" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4.5 3 6.5M19 4.5l2 2"/></svg>';
+function renderDs() {
+  const lop = cfg.curClass, L = clsItems(lop);
+  const card = (x, i) => {
+    if (x.k === 'bai') {
+      const b = x.b; let p = null; try { p = baiProg(b); } catch (e) {}
+      const kq = b.kq && b.kq.g ? b.kq : null, cur = b.id === cfg.curBai;
+      const sub = [p && p.n ? `Đã chấm ${p.got}/${p.n}` : kq ? `Đã chấm ${kq.g}` : 'Chưa chấm', kq && kq.avg != null ? `TB ${f1(kq.avg)}` : ''].filter(Boolean).join(' · ');
+      return `<li><button type="button" class="ds-card" data-dsbai="${esc(b.id)}"><span class="ds-no">${i + 1}</span>
+        <span class="ds-t"><b>${esc(b.ten || 'Bài chưa đặt tên')}</b>${cur ? '<span class="cc-flag now">Đang chấm</span>' : ''}</span>
+        <span class="ds-time">${CLOCK}${b.created ? tShort(b.created) : esc(fmtDY(b.ngay))}</span>
+        <span class="ds-n">Số câu: <b>${[b.n1 ?? cfg.n1, b.n2 ?? cfg.n2, b.n3 ?? cfg.n3].join('/')}</b></span>
+        <span class="ds-s">${esc(sub)}</span></button></li>`;
+    }
+    const t = x.t, st = gbStat(t), k = kieuOf(t);
+    return `<li><button type="button" class="ds-card" data-dstest="${esc(t.id)}"><span class="ds-no">${i + 1}</span>
+      <span class="ds-t"><b>${esc(t.ten)}</b><span class="kb k-${k}">${KIEU[k].s}</span></span>
+      <span class="ds-time">${CLOCK}${t.created ? tShort(t.created) : esc(fmtDY(t.ngay))}</span>
+      <span class="ds-n">${esc(LOAI[t.loai] || 'Cột điểm')}</span>
+      <span class="ds-s">${st.n} điểm${st.n ? ' · TB ' + f1(st.avg) : ''}${t.ghi ? ' · ' + esc(t.ghi) : ''}</span></button></li>`;
+  };
+  $('#gt_ds').innerHTML = (L.length ? `<ol class="ds-list">${L.map(card).join('')}</ol>`
+    : `<div class="empty">Lớp ${esc(lop)} chưa có bài kiểm tra. Bấm nút <b>+</b> ở góc dưới để tạo bài chấm phiếu, hoặc vào <b>Nhập điểm</b> để tải điểm từ Excel.</div>`)
+    + `<p class="hint ds-more"><button class="btn link inline" type="button" data-gb="tay2">+ Cột điểm nhập tay</button>${gbTests(lop).length ? ' · <button class="btn link inline" type="button" data-cdtile="bai">Xem chi tiết từng bài (thống kê, sửa, xóa)</button>' : ''}</p>`;
+}
+function renderXf() {
+  const lop = cfg.curClass, T = gbTests(lop), R = cfg.classes[lop] || [];
+  const it = (k, t, d, ok) => `<button type="button" class="tpl-it" data-xf="${k}"${ok ? '' : ' disabled'}><b>${t}</b><small>${d}</small></button>`;
+  $('#gt_xf').innerHTML = `<div class="tpl-list">
+    ${it('tong', 'Bảng điểm tổng hợp (Excel)', `STT, họ tên, ${T.length} cột điểm kèm ghi chú, TB môn, TB lớp.`, T.length)}
+    ${it('tung', 'Điểm từng học sinh (Excel)', 'Mỗi em một trang, kèm trang cả lớp để tra nhanh.', T.length && R.length)}
+    ${it('ds', 'Danh sách lớp (Excel)', `${R.length} em: STT, SBD, họ tên, email.`, R.length)}
+    ${it('bak', 'Sao lưu sổ điểm (.json)', 'Chuyển sổ điểm sang máy khác, hoặc cất phòng khi mất dữ liệu.', T.length)}</div>
+    ${T.length ? '' : '<p class="hint">Lớp chưa có cột điểm nào để xuất.</p>'}`;
 }
 function renderHs() {
   const lop = cfg.curClass, R = cfg.classes[lop] || [], T = gbTests(lop), ixs = T.map(gbIndex);
@@ -6914,7 +7013,7 @@ $('#clsNew').addEventListener('click', e => {
 });
 const createClass = () => {
   const name = $('#clsNewName').value.trim().replace(/^lớp\s+/i, ''); if (!name) { toast('Nhập tên lớp, ví dụ 10A3'); return; }
-  if (!cfg.classes[name]) { cfg.classes[name] = []; gbClassOut(name); }
+  if (!cfg.classes[name]) { cfg.classes[name] = []; gbClassOut(name); cfg.clsInfo ||= {}; cfg.clsInfo[name] = { ...(cfg.clsInfo[name] || {}), created: Date.now() }; }
   gTab = 'hs';
   cfg.curClass = name; cfg.rep.lop = name; $('#clsNewName').value = ''; $('#clsNewBox').hidden = true; $('#clsNew').setAttribute('aria-expanded', 'false');
   saveCfg(); rematchAll(true); renderAll(); toast(`Đã chọn lớp ${name}. Nhập danh sách học sinh bên dưới.`);
@@ -8259,6 +8358,19 @@ $('#ovVanBody').addEventListener('click', e => {
 });
 
 /* — Sự kiện: Quản lý lớp — */
+$('#stepClass').addEventListener('click', e => {
+  const tl = e.target.closest('[data-cdtile]');
+  if (tl) { const k = tl.dataset.cdtile; gTab = gTab === k && k !== 'ds' && tl.classList.contains('cd-tile') ? 'ds' : k; if (k === 'tt') gInfoEdit = false; renderClass(true); $('#stepClass .panel-body').scrollTo({ top: 0 }); return; }
+  const db = e.target.closest('[data-dsbai]'); if (db) { baiUse(db.dataset.dsbai).then(ok => { if (ok) openPane('res'); }); return; }
+  const dt = e.target.closest('[data-dstest]'); if (dt) { gTab = 'bai'; gOpen = dt.dataset.dstest; renderClass(true); setTimeout(() => document.querySelector(`[data-gopen="${attrQ(gOpen)}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); return; }
+  const xf = e.target.closest('[data-xf]'); if (xf && !xf.disabled) { const lop = cfg.curClass, k = xf.dataset.xf;
+    const p = k === 'tong' ? gbXlsx(lop) : k === 'tung' ? ndStuXlsx(true) : k === 'ds' ? rosTemplate('ds') : gbBackup();
+    Promise.resolve(p).catch(err => toast(err?.message || 'Không tạo được file')); }
+});
+$('#clsFab').addEventListener('click', () => {
+  if (!cfg.curClass) { const bx = $('#clsNewBox'); if (bx.hidden) $('#clsNew').click(); $('#stepClass .panel-body').scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => $('#clsNewName')?.focus(), 120); return; }
+  openPane('bai'); setTimeout(() => { const t = $('#bnTen'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); } }, 150);
+});
 $('#gt_nd').addEventListener('click', async e => {
   const b = e.target.closest('[data-nd]'); if (!b || b.disabled) return;
   const a = b.dataset.nd, lop = cfg.curClass;
@@ -8297,7 +8409,7 @@ $('#stepClass').addEventListener('click', e => {
     if (to === cfg.curClass) { if (to) $('#clsHead')?.scrollIntoView({ block: 'nearest' }); return; }
     cfg.curClass = to; if (to && cfg.classes[to]) cfg.rep.lop = to;
     saveCfg(); rematchAll(false); gEdit = -1; gOpen = ''; gSel = ''; gAdd = false; gTay = false; gInfoEdit = false;
-    if (to && !c.closest('.cls-strip')) gTab = 'hs';
+    if (to) gTab = 'ds';
     renderAll(); $('#stepClass .panel-body')?.scrollTo({ top: 0 }); return;
   }
   const r = e.target.closest('[data-ros]');
@@ -9790,7 +9902,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.14-0901';
+var APP_VER = '2026.12.19-1725';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
