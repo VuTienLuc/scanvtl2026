@@ -5404,7 +5404,7 @@ function renderDetail() {
       ${d && grade(d) ? '<button class="btn" type="button" data-act="pdf1">PDF kết quả của em</button>' : ''}
       <button class="btn danger" type="button" data-act="del" ${running ? 'disabled' : ''}>Xóa phiếu</button></div>`;
   if (!d) {
-    h += sh.status === 'error' ? `<div class="note bad">Chưa đọc được: ${esc(sh.err)}.${sh.omrFail ? ' Chụp lại phiếu cho phẳng, đủ sáng, thấy rõ 4 ô vuông đen ở góc. Phiếu khác mẫu thì bấm Nhờ AI đọc.' : ''}</div>` : sh.status === 'busy' ? `<div class="note warn">Đang đọc phiếu này…</div>` : `<div class="note warn">Phiếu chưa được chấm.</div>`;
+    h += sh.status === 'error' ? `<div class="note bad">Chưa đọc được: ${esc(viErr(sh.err))}.${sh.omrFail ? ' Chụp lại phiếu cho phẳng, đủ sáng, thấy rõ 4 ô vuông đen ở góc. Phiếu khác mẫu thì bấm Nhờ AI đọc.' : ''}</div>` : sh.status === 'busy' ? `<div class="note warn">Đang đọc phiếu này…</div>` : `<div class="note warn">Phiếu chưa được chấm.</div>`;
     $('#ovBody').innerHTML = h + actions; return;
   }
   const g = grade(d);
@@ -11238,7 +11238,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-2119';
+var APP_VER = '2026.12.19-2120';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -13342,7 +13342,7 @@ function renderQuick() {
 }
 // Phiếu chưa đọc được: nói rõ vì sao và cho sửa ngay
 function errShort(s) {
-  let m = String(s.err || 'Lỗi không rõ').replace(/\s+/g, ' ').trim();
+  let m = viErr(String(s.err || 'Lỗi không rõ').replace(/^Gemini lỗi \d*:?\s*/, (x) => /overload|unavailable|internal|deadline|image|safety|blocked|payload|too large/i.test(s.err) ? '' : x)).replace(/\s+/g, ' ').trim();
   const cut = m.search(/\. (Thầy|Chụp|Phiếu khác)/); if (cut > 20) m = m.slice(0, cut);
   return m.length > 150 ? m.slice(0, 147) + '…' : m.replace(/\.$/, '');
 }
@@ -13359,7 +13359,7 @@ function errBoxHtml() {
   const tip = nq.length ? `${nq.length} ảnh bị ${qs}: mở từng phiếu, bấm Chụp lại ảnh${canAi ? ', hoặc nhờ AI đọc' : ''}.`
     : om.length && om.some(s => /4 ô vuông|góc phiếu/i.test(s.err)) ? `Máy không thấy đủ 4 ô vuông đen ở góc: chụp lại cho phẳng, đủ sáng, thấy rõ cả 4 góc${canAi ? ', hoặc nhờ AI đọc' : ''}.`
     : om.length ? `Phiếu không giống mẫu nào của máy chấm, hoặc ảnh bị nghiêng, cong: ${canAi ? 'nhờ AI đọc, hoặc ' : ''}chụp lại cho phẳng. Phiếu mẫu riêng của trường thì chọn loại Phiếu AI.`
-    : ai.some(s => /quá tải|tạm thời|quá lâu|kết nối|mạng|định dạng|không trả lời/i.test(s.err)) ? 'Thường là lỗi tạm thời phía AI: bấm Đọc lại, app tự thử lại khi máy chủ bận.' : 'Mở từng phiếu để xem ảnh; ảnh mờ hoặc nghiêng thì bấm Chụp lại ảnh.';
+    : ai.some(s => /quá tải|tạm thời|quá lâu|kết nối|mạng|định dạng|không trả lời/i.test(viErr(s.err))) ? 'Thường là lỗi tạm thời phía AI: bấm Đọc lại, app tự thử lại khi máy chủ bận.' : 'Mở từng phiếu để xem ảnh; ảnh mờ hoặc nghiêng thì bấm Chụp lại ảnh.';
   const btn = (k, lab, pri, dis) => `<button class="btn${pri ? ' primary-soft' : ''}" type="button" data-qkerr="${k}"${dis ? ' disabled' : ''}>${lab}</button>`;
   return `<div class="qk-err" role="status"><p><b>${E.length} phiếu chưa đọc được.</b> ${why}<br><span class="qk-tip">${tip}</span></p><div class="btnrow">${[
     ai.length ? btn('retry', `Đọc lại ${ai.length} phiếu`, true, running || !ready) : '',
