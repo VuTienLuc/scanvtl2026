@@ -1141,6 +1141,50 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-icsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .offbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--warn);border-radius:var(--r);background:var(--warn-soft);color:var(--ink);font-size:14.5px;line-height:1.45}
 .offbar[hidden]{display:none}.offbar svg{flex:none;color:var(--warn)}.offbar div{flex:1 1 220px;min-width:0}
+/* Chấm phiếu AI hiệu quả */
+.qk-ai{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.qk-ai[hidden]{display:none}
+.qk-ai-st{display:grid;gap:2px;font-size:13.5px;min-width:0}.qk-ai-st b{font-size:14px}.qk-ai-st span{color:var(--muted);overflow-wrap:anywhere}
+.qk-ai .w,.ahd-rh .w{color:var(--warn);font-weight:600}
+.qk-ai-w{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--warn);font-weight:600}
+.qk-ai .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.ahd-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;min-height:64px}
+.ahd-link:hover{border-color:var(--accent)}
+.ahd-link b{display:block;font-size:15px}.ahd-link small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+.ahd-link>svg{color:var(--muted)}
+.ahd-ready{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.ahd-rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.ahd-rh b{font:700 16px/1.25 var(--f-display)}.ahd-rh span{font-size:12.5px;color:var(--muted)}
+.ahd-r{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;min-height:58px}
+.ahd-r+.ahd-r{border-top:1px solid var(--line)}
+.ahd-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--f-mono);background:var(--sunken);color:var(--muted)}
+.ahd-r[data-s="ok"] .ahd-i{background:var(--ok-soft);color:var(--ok)}
+.ahd-r[data-s="warn"] .ahd-i{background:var(--warn-soft);color:var(--warn)}
+.ahd-t{min-width:0}.ahd-t b{display:block;font-size:14.5px}.ahd-t small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.ahd-r[data-s="warn"] .ahd-t small{color:var(--warn)}
+.ahd-r .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.ahd-sw{position:relative;display:inline-grid;align-items:center;width:52px;height:44px;cursor:pointer}
+.ahd-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.ahd-sw span{width:44px;height:26px;border-radius:13px;background:var(--line-strong);position:relative;transition:background .15s;pointer-events:none}
+.ahd-sw span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgb(0 0 0/.25)}
+.ahd-sw input:checked+span{background:var(--ok)}
+.ahd-sw input:checked+span::after{transform:translateX(18px)}
+.ahd-sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.ahd-sec{display:grid;gap:6px}
+.ahd-sec h4{margin:0;display:flex;gap:10px;align-items:center;font:700 16.5px/1.25 var(--f-display)}
+.ahd-tips{list-style:none;margin:0;padding:0;display:grid}
+.ahd-tips li{display:grid;gap:8px;padding:10px 0 12px 40px;border-bottom:1px solid var(--line)}
+.ahd-tips li:last-child{border-bottom:0}
+.ahd-tips p{margin:0;font-size:14.5px;line-height:1.55}
+.ahd-tips .btnrow{gap:8px}.ahd-tips .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.ahd-tips .check{font-weight:600}
+.ahd-on{font-size:13.5px;font-weight:600;color:var(--ok)}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.info{background:var(--sunken);color:var(--ink)}
+#aiNote{font-family:var(--f-body);letter-spacing:0;font-size:15px;line-height:1.5}
+.qrow.x2{box-shadow:inset 0 0 0 2px var(--omr)}
+.q2 .qrow.x2{border-radius:8px}
+@media (prefers-reduced-motion:reduce){.ahd-sw span,.ahd-sw span::after{transition:none}}
 .kh-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;min-width:0;max-width:100%}
 .kh-chips button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body,inherit);cursor:pointer}
 .kh-chips button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -1500,6 +1544,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     </div>
     <p class="hint tip" id="camHint"></p>
     <div class="omr-bar" id="omrBar"><p class="hint tip" id="omrHint"></p><button class="btn link" type="button" id="omrPrint">In phiếu ngang (PDF)</button><button class="btn link" type="button" id="omrdPrint">In phiếu dọc (A4 cắt đôi)</button><button class="btn link" type="button" id="omr50Print">In phiếu 50 câu (A4 cắt đôi)</button><button class="btn link" type="button" id="omrtlPrint">In phiếu A4 TN + tự luận (2 mặt)</button><button class="btn link" type="button" id="aiPrint">In phiếu AI (PDF)</button></div>
+    <div class="qk-ai" id="qkAi" hidden></div>
         </div></li>
       <li class="qk-s" id="qk2"><button class="qk-row" type="button" data-qk="2" aria-expanded="false" aria-controls="qk2B"><span class="qk-n">2</span><span class="qk-t"><b>Đáp án</b><small id="qk2S"></small></span><span class="qk-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
         <div class="qk-body" id="qk2B" hidden></div></li>
@@ -1512,6 +1557,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     </div>
     <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileIn" accept="application/pdf,image/*" multiple hidden>
+    <input type="file" id="retakeIn" accept="image/*,application/pdf" hidden>
     <div class="qk-prog" id="qkProg" hidden></div>
   </section>
   <button class="baibar" type="button" id="baiBar" data-pane="bai"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bb-txt"><small>Bài đang chấm</small><b id="baiBarT">Chưa tạo bài</b><span id="baiBarS">Tạo bài: tên, lớp, ngày và đáp án riêng</span></span><span class="bb-act" id="baiBarA">Tạo bài</span></button>
@@ -1714,6 +1760,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
       <button class="btn" type="button" data-close>Xong</button>
     </div>
     <div class="panel-body">
+      <button class="ahd-link" type="button" data-ahd="open"><span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span><b>Chấm phiếu AI hiệu quả</b><small>Kiểm tra nhanh trước khi chấm, cách chụp ảnh, đọc 2 lần đối chiếu, đọc lại kỹ</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="engine" id="engineBox">
         <div class="eng-row"><span class="lbl">AI đọc phiếu</span>
           <div class="seg" role="radiogroup" aria-label="Chọn AI" id="engSeg">
@@ -1726,6 +1773,8 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
             <button type="button" role="radio" data-tier="default" aria-checked="false">Kỹ hơn</button>
           </div></div>
         <label class="check"><input type="checkbox" id="splitChk"> Tách mỗi phiếu thành 2 nửa khi gửi (ô tô nét hơn, đọc chuẩn hơn)</label>
+        <label class="check"><input type="checkbox" id="twiceChk"> Đọc 2 lần đối chiếu (bài quan trọng): lệch câu nào thì đọc thêm lần 3, tốn gấp đôi lượt AI</label>
+        <label class="field"><span>Ghi chú cho AI về mẫu phiếu (không bắt buộc)</span><textarea id="aiNote" rows="2" maxlength="500" placeholder="VD: Phần III học sinh viết số vào ô, không tô. Mã đề ghi ở góc phải trên."></textarea></label>
         <div class="gem" id="gemBox" hidden>
           <label class="field"><span>Gemini API key · mỗi dòng một key. Nhiều key thì chấm nhanh hơn; key nào hết lượt app tự chuyển key khác</span><textarea id="gKeys" class="secret" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="AIza…"></textarea></label>
           <label class="check"><input type="checkbox" id="gAuto"> Tự động chọn model tốt nhất mà từng key dùng được</label>
@@ -1737,6 +1786,16 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
         <p class="hint" id="engNote"></p>
       </div>
     </div>
+  </div>
+</section>
+<section class="pane" id="paneAiHd" data-pane-id="aihd" role="dialog" aria-modal="true" aria-labelledby="h_aihd">
+  <div class="panel">
+    <div class="panel-head">
+      <span class="t-ico" data-tone="gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+      <div class="grow"><h3 id="h_aihd">Chấm phiếu AI hiệu quả</h3><p class="ph-sub">AI đọc đúng, nhanh, đỡ tốn lượt</p></div>
+      <button class="btn" type="button" data-close>Xong</button>
+    </div>
+    <div class="panel-body" id="aihdBody"></div>
   </div>
 </section>
 <section class="pane" id="paneGs" data-pane-id="gs" role="dialog" aria-modal="true" aria-labelledby="h_gs">
@@ -2524,7 +2583,7 @@ const DEFAULT = {
   keys: [{ code: '101', p1: 'ABCDDCBAACBD', p2: 'ĐSĐS SSĐĐ ĐĐSS SĐSĐ', p3: '2,5 -3 12 0,75 40 1,2', sample: true }],
   engine: 'claude', tier: 'quick', split: true, gKey: '', gKeys: [], gAuto: true, gKeyModel: {}, gModel: 'gemini-2.5-flash', keyOpen: true,
   rep: { truong: 'Trường THPT Nguyễn Hữu Cảnh', bai: '', lop: '', gv: 'Vũ Tiến Lực' },
-  classes: {}, curClass: '', clsOpen: true, gas: { url: '', token: '' }, gNoThink: true, gThinkIdx: {}, scanAuto: true, scanGrade: true, sync: { code: '', on: false, name: '' }, reader: 'ai', bais: [], curBai: ''
+  classes: {}, curClass: '', clsOpen: true, gas: { url: '', token: '' }, gNoThink: true, gThinkIdx: {}, scanAuto: true, scanGrade: true, sync: { code: '', on: false, name: '' }, reader: 'ai', bais: [], curBai: '', aiTwice: false, aiNote: ''
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const r2 = x => Math.round(x * 100) / 100;
@@ -4219,7 +4278,9 @@ function flags(sh) {
   const d = sh.data, f = []; if (!d) return f;
   if (!grade(d)) f.push(['Không khớp mã đề', 'bad']);
   else if (+cfg.tl > 0 && tlOf(d) == null) f.push(['Chưa nhập điểm tự luận', '']);
-  if (d.low) f.push([d.omr ? 'Ô tô mờ' : 'AI chưa chắc', '']);
+  if (d.x2?.open?.length) f.push([`3 lần đọc còn lệch: ${d.x2.open.slice(0, 3).join(', ')}${d.x2.open.length > 3 ? '…' : ''}`, '']);
+  else if (d.low) f.push([d.omr ? 'Ô tô mờ' : 'AI chưa chắc', '']);
+  if (!d.omr && sh.q?.length && !(d.x2 && d.x2.n > 1 && !d.x2.diff.length)) f.push([qLabel(sh.q), '']);
   if (d.dual?.length) f.push([`Tô 2 ô: ${d.dual.slice(0, 3).map(x => x.lab).join(', ')}${d.dual.length > 3 ? '…' : ''} · chọn ô đậm`, '']);
   if (d.p1.includes('X') || d.p2.some(r => r.includes('X'))) f.push(['Tô nhiều ô', '']);
   if (sh.match) {
@@ -4241,14 +4302,15 @@ function crop(src, y0, y1) {
   c.getContext('2d').drawImage(src, 0, Math.round(src.height * y0), src.width, h, 0, 0, src.width, h);
   return c;
 }
-async function addCanvas(c, name) {
+async function addCanvas(c, name, noQ) {
+  const Q = noQ ? null : imgQual(c, c._srcPx);
   const t = document.createElement('canvas'); const tw = 220; t.width = tw; t.height = Math.round(c.height * tw / c.width);
   t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
   const full = await canvasBlob(c);
   const [top, bot] = await Promise.all([canvasBlob(crop(c, 0, 0.56)), canvasBlob(crop(c, 0.44, 1))]);
   const url0 = URL.createObjectURL(full);
   sheets.push({ id: ++uid, sid: newSid(), name, full, top, bot, url: url0, _psFullUrl: url0, thumb: t.toDataURL('image/jpeg', 0.7),
-    simg: syncImg(c), status: 'wait', data: null, err: '' });
+    simg: syncImg(c), status: 'wait', data: null, err: '', ...(Q && Q.q.length ? { q: Q.q } : {}), ...(Q && Q.v.length ? { qv: Q.v } : {}) });
 }
 function newSid() { try { return crypto.randomUUID().replace(/-/g, '').slice(0, 20); } catch (e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } }
 function syncImg(c) {   // ảnh 560px gửi cho máy khác, gọn dưới 45.000 ký tự
@@ -4292,7 +4354,7 @@ async function addSheetCanvas(c, name) {
   await addCanvas(flatten(c), name); return sheets[sheets.length - 1];
 }
 let loading = false;
-async function addFiles(list) {
+async function addFiles(list, quiet) {
   const files = [...list]; if (!files.length) return;
   loading = true; updateBar();
   const before = sheets.length; const errs = [];
@@ -4306,14 +4368,17 @@ async function addFiles(list) {
   loading = false;
   const added = sheets.length - before;
   renderAll();
-  if (errs.length) toast(errs[0]);
+  const bq = sheets.slice(before).filter(s => s.q?.length && !s.data?.omr).length;
+  const bqAct = bq ? { label: 'Xem ảnh kém', fn: () => openFilter('anh') } : undefined;
+  if (quiet) { const q = sheets.slice(before).filter(s => s.viaAi && s.status === 'wait'); if (q.length && engineReady()) setTimeout(() => runAll(q.map(s => s.id), false, 'ai'), 0); }
+  else if (errs.length) toast(errs[0]);
   else if (added && omrOn()) {
     const mine = sheets.slice(before), bad = mine.filter(s => s.status === 'error').length, low = mine.filter(s => s.data?.low).length, du = mine.filter(s => s.data?.dual?.length).length;
     const q = mine.filter(s => s.viaAi && s.status === 'wait'), done = added - bad - q.length;
-    toast(`Máy đã chấm ${done}/${added} phiếu${q.length ? ` · ${q.length} phiếu khác mẫu chuyển AI đọc${engineReady() ? '' : ' (AI chưa sẵn sàng)'}` : ''}${bad ? ` · ${bad} phiếu không đọc được` : ''}${low ? ` · ${low} phiếu có ô cần xem lại` : ''}${du ? ` · ${du} phiếu tô 2 ô, đã chọn ô đậm` : ''}`, bad ? { label: 'Xem phiếu lỗi', fn: () => { shFilter = 'error'; selMode = false; openPane('sheets'); renderSheets(); } } : undefined);
+    toast(`Máy đã chấm ${done}/${added} phiếu${q.length ? ` · ${q.length} phiếu khác mẫu chuyển AI đọc${engineReady() ? '' : ' (AI chưa sẵn sàng)'}` : ''}${bad ? ` · ${bad} phiếu không đọc được` : ''}${low ? ` · ${low} phiếu có ô cần xem lại` : ''}${du ? ` · ${du} phiếu tô 2 ô, đã chọn ô đậm` : ''}${bq ? ` · ${bq} ảnh chưa rõ` : ''}`, bad ? { label: 'Xem phiếu lỗi', fn: () => { shFilter = 'error'; selMode = false; openPane('sheets'); renderSheets(); } } : bqAct);
     if (q.length && engineReady()) setTimeout(() => runAll(q.map(s => s.id), false, 'ai'), 0);
   }
-  else if (added) toast(`Đã thêm ${added} phiếu`);
+  else if (added) toast(`Đã thêm ${added} phiếu${bq ? ` · ${bq} ảnh chưa rõ (tối, mờ hoặc nhỏ), nên chụp lại trước khi chấm` : ''}`, bqAct);
 }
 
 /* ---------- Phiếu mẫu ---------- */
@@ -4426,6 +4491,8 @@ function buildPrompt(nImg) {
   L.push('- Số báo danh, mã đề: đọc từ các cột ô tô chữ số (mỗi cột một chữ số) hoặc chữ viết; không đọc được ghi "".');
   L.push('- Ảnh có thể bị xoay ngang hoặc lộn ngược: tự xác định chiều đúng của phiếu trước khi đọc.');
   L.push('- Ảnh mờ, nghiêng hay có chỗ khó đọc vẫn đọc hết sức, đặt "chac_chan":"thap" và ghi lý do ngắn vào "ghi_chu".');
+  const gvNote = String(cfg.aiNote || '').trim().slice(0, 500);
+  if (gvNote) { L.push('Ghi chú của giáo viên về mẫu phiếu này (làm theo):'); L.push(gvNote); }
   const RO = roster();
   if (RO.length) {
     L.push(`Danh sách lớp ${cfg.curClass} (SBD – họ tên) để đối chiếu:`);
@@ -4444,12 +4511,6 @@ function tolerantJSON(t) {
   throw { code: 'invalid_json', message: 'AI trả về không đúng định dạng' };
 }
 const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
-async function readClaude(sh, signal, fresh) {
-  const imgs = cfg.split && maxImgs >= 2 && sh.top ? [sh.top, sh.bot] : [sh.full];
-  const opt = { images: imgs, modelTier: cfg.tier, signal };
-  if (fresh) opt.cache = false;
-  return await sampleFn.json(buildPrompt(imgs.length), opt);
-}
 /* ---------- Gemini ---------- */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/';
 // Cách tắt/giảm suy nghĩ theo từng đời model; thử lần lượt, nhớ cách nào model chấp nhận
@@ -4568,15 +4629,6 @@ async function geminiGen(parts, opt = {}) {
   throw { code: 'rate_limited', message: `Các key Gemini đang hết hạn mức${wait ? `, thử lại sau khoảng ${Math.ceil(wait / 1000)} giây` : ''}${lastErr?.message ? ' (' + lastErr.message.slice(0, 80) + ')' : ''}` };
 }
 const geminiText = j => (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
-async function readGemini(sh, signal) {
-  const imgs = cfg.split && sh.top ? [sh.top, sh.bot] : [sh.full];
-  const parts = [{ text: buildPrompt(imgs.length) }];
-  for (const b of imgs) parts.push({ inline_data: { mime_type: 'image/jpeg', data: await toB64(b) } });
-  const { j } = await geminiGen(parts, { signal });
-  const t = geminiText(j);
-  if (!t) throw { code: 'empty_completion', message: j.promptFeedback?.blockReason ? 'Gemini chặn ảnh này (' + j.promptFeedback.blockReason + ')' : 'Gemini không trả lời' };
-  return tolerantJSON(t);
-}
 async function testGemini() {
   const outs = [$('#gTestOut'), $('#sTestOut')], btns = [$('#gTest'), $('#sKeyTest')], btn = { set disabled(v) { btns.forEach(b => { b.disabled = v; }); } };
   const show = (cls, html) => outs.forEach(out => { out.hidden = false; out.className = 'gtest ' + cls; out.innerHTML = html; });
@@ -4631,13 +4683,19 @@ async function testGemini() {
 }
 
 let running = false, halt = '', ctrls = new Set(), runInfo = null, wakeLock = null;
-async function readOne(sh, fresh) {
+async function readOne(sh, fresh, mode) {
   const ctl = new AbortController(); ctrls.add(ctl);
   sh.status = 'busy'; sh.err = ''; renderSheets();
-  const t0 = performance.now();
+  const t0 = performance.now(), keep = sh.data ? { tl: sh.data.tl, nx: sh.nxAuto ? null : sh.data.nx } : null;
   try {
-    const raw = engine() === 'claude' ? await readClaude(sh, ctl.signal, fresh) : await readGemini(sh, ctl.signal);
-    sh.data = normResult(raw); sh.manual = false; applyMatch(sh); sh.status = 'done'; sh.ms = performance.now() - t0;
+    let d;
+    if (mode === 'strong') d = normResult(await readRaw(sh, ctl.signal, strongOpt()));
+    else if (cfg.aiTwice) d = await readTwice(sh, ctl.signal, fresh);
+    else d = normResult(await readRaw(sh, ctl.signal, { fresh }));
+    if (keep?.tl != null && keep.tl !== '') d.tl = keep.tl;   // đọc lại không mất điểm tự luận, nhận xét thầy tự viết
+    if (keep?.nx != null) d.nx = keep.nx;
+    sh.data = d; sh.manual = false; sh.edited = false; sh.strong = mode === 'strong'; applyMatch(sh); sh.status = 'done'; sh.ms = performance.now() - t0;
+    if (runInfo && d.x2 && d.x2.n > 1) { const X = runInfo.x2 || (runInfo.x2 = { same: 0, fix: 0, open: 0 }); X[d.x2.open.length ? 'open' : d.x2.diff.length ? 'fix' : 'same']++; }
   } catch (e) {
     const code = e?.code || (e?.name === 'AbortError' ? 'cancelled' : 'upstream_error');
     if (code === 'cancelled') { sh.status = sh.data ? 'done' : 'wait'; }
@@ -4653,7 +4711,7 @@ async function readOne(sh, fresh) {
   } finally { ctrls.delete(ctl); }
   renderAll();
 }
-async function runAll(ids, fresh, how) {
+async function runAll(ids, fresh, how, mode) {
   if (omrOn() && how !== 'ai') { if (!running) await omrRunAll(ids); return; }
   if (running || !engineReady()) return;
   const todo = ids ? sheets.filter(s => ids.includes(s.id)) : sheets.filter(s => s.status === 'wait' || s.status === 'error');
@@ -4665,21 +4723,279 @@ async function runAll(ids, fresh, how) {
   let idx = 0;
   const conc = engine() === 'claude' ? 2 : Math.min(8, 2 + 2 * Math.max(1, usableKeys().length));
   const worker = async () => {
-    while (idx < todo.length && !halt && running) { const sh = todo[idx++]; await readOne(sh, !!fresh); runInfo.done++; updateBar(); }
+    while (idx < todo.length && !halt && running) { const sh = todo[idx++]; await readOne(sh, !!fresh, mode); runInfo.done++; updateBar(); }
   };
   await Promise.all(Array.from({ length: Math.min(conc, todo.length) }, worker));
-  const secs = (performance.now() - runInfo.t0) / 1000, n = runInfo.done;
+  const secs = (performance.now() - runInfo.t0) / 1000, n = runInfo.done, X2 = runInfo.x2;
   running = false; runInfo = null;
   try { await wakeLock?.release(); } catch (e) {}
   renderAll();
   if (halt) toast(halt);
   else if (scan.on) { if (cfg.scanGrade && sheets.some(s => s.status === 'wait')) setTimeout(() => runAll(), 30); }
   else if (n) {
-    const ne = sheets.filter(s => s.status === 'error').length;
-    toast(`Đã đọc ${n} phiếu trong ${fmt(secs)} giây${ne ? ` · ${ne} phiếu lỗi` : ''}`, ne ? { label: 'Xem phiếu lỗi', fn: () => { shFilter = 'error'; selMode = false; openPane('sheets'); renderSheets(); } } : undefined);
+    const ne = sheets.filter(s => s.status === 'error').length, un = aiRedo().length;
+    const x2p = X2 ? [X2.same && `${X2.same} phiếu khớp`, X2.fix && `${X2.fix} phiếu chốt ở lần 3`, X2.open && `${X2.open} phiếu còn câu lệch`].filter(Boolean) : [], x2 = x2p.length ? ` · đọc 2 lần: ${x2p.join(', ')}` : '';
+    if (mode === 'strong') {
+      const left = sheets.filter(s => ids?.includes(s.id) && s.status === 'done' && flags(s).length).length;
+      toast(`Đã đọc lại kỹ ${n} phiếu${left ? ` · ${left} phiếu thầy nên xem lại` : ' · các phiếu đã rõ'}${ne ? ` · ${ne} phiếu lỗi` : ''}`, left ? { label: 'Xem', fn: () => openFilter('review') } : undefined);
+    } else toast(`Đã đọc ${n} phiếu trong ${fmt(secs)} giây${x2}${ne ? ` · ${ne} phiếu lỗi` : ''}${!ne && un ? ` · ${un} phiếu AI chưa chắc` : ''}`,
+      ne ? { label: 'Xem phiếu lỗi', fn: () => { shFilter = 'error'; selMode = false; openPane('sheets'); renderSheets(); } } : un && engineReady() ? { label: 'Đọc lại kỹ', fn: () => rereadStrong() } : undefined);
   }
 }
 function stopAll() { running = false; halt = 'Đã dừng. Bấm Chấm để chấm tiếp các phiếu còn lại.'; ctrls.forEach(c => c.abort()); }
+
+/* ---------- Chấm phiếu AI hiệu quả: soát ảnh, đọc lại kỹ, đọc 2 lần đối chiếu, trang hướng dẫn ---------- */
+// Soát ảnh trước khi gửi AI: đo ở cỡ 1000 điểm ảnh (gần cỡ AI nhìn). Giấy tối = 'toi', nét chữ nhòe = 'mo', ảnh quá nhỏ = 'nho'
+const Q_LAB = { toi: 'Ảnh tối', mo: 'Ảnh mờ', nho: 'Ảnh nhỏ' };
+const Q_TIP = { toi: 'chụp chỗ sáng hơn hoặc bật đèn', mo: 'giữ máy yên, chạm màn hình lấy nét rồi chụp', nho: 'đưa máy lại gần cho phiếu chiếm gần hết khung hình' };
+const qLabel = q => (q || []).map(k => Q_LAB[k]).filter(Boolean).join(', ');
+const qTips = q => (q || []).map(k => Q_TIP[k]).filter(Boolean).join('; ');
+function imgQual(c, srcPx) {
+  try {
+    const L = Math.max(c.width, c.height), k = Math.min(1, 1000 / L), w = Math.max(3, Math.round(c.width * k)), h = Math.max(3, Math.round(c.height * k));
+    const x = document.createElement('canvas'); x.width = w; x.height = h;
+    const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h);
+    const D = g.getImageData(0, 0, w, h).data, n = w * h, Y = new Float32Array(n), hist = new Uint32Array(256);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { const v = 0.299 * D[j] + 0.587 * D[j + 1] + 0.114 * D[j + 2]; Y[i] = v; hist[Math.min(255, v | 0)]++; }
+    let acc = 0, white = 255; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.95) { white = v; break; } }
+    // độ nét: phân vị 99,5% của |Laplace| (chỉ nhìn các mép rõ nhất nên phiếu thưa chữ vẫn đo đúng)
+    const lh = new Uint32Array(1024); let m = 0;
+    for (let yy = 1; yy < h - 1; yy++) for (let xx = 1, i = yy * w + 1; xx < w - 1; xx++, i++) { lh[Math.min(1023, Math.abs(Y[i - 1] + Y[i + 1] + Y[i - w] + Y[i + w] - 4 * Y[i]) | 0)]++; m++; }
+    let sharp = 0; acc = 0; for (let v = 0; v < 1024; v++) { acc += lh[v]; if (acc >= m * 0.995) { sharp = v; break; } }
+    const q = [];
+    if (white < 125) q.push('toi');
+    if (sharp < 30) q.push('mo');
+    const S = Math.min(L, srcPx || L);
+    if (S < 900) q.push('nho');
+    return { q, v: [sharp, white, S] };
+  } catch (e) { return { q: [], v: [] }; }
+}
+
+// Cách gửi ảnh cho AI: o.split (2 nửa), o.tier (Claude), o.think (Gemini suy nghĩ), o.fresh (không lấy kết quả nhớ), o.temp
+async function shHalves(sh) {   // phiếu khôi phục từ phiên trước chỉ còn ảnh gốc: cắt lại 2 nửa khi cần
+  if (sh.top && sh.bot) return true;
+  if (!(sh.full instanceof Blob)) return false;
+  try {
+    const c = await blobCanvas(sh.full);
+    [sh.top, sh.bot] = await Promise.all([canvasBlob(crop(c, 0, 0.56)), canvasBlob(crop(c, 0.44, 1))]);
+    return true;
+  } catch (e) { return false; }
+}
+async function aiImgs(sh, split) { return split && await shHalves(sh) ? [sh.top, sh.bot] : [sh.full]; }
+async function readClaude(sh, signal, o = {}) {
+  const imgs = await aiImgs(sh, (o.split ?? cfg.split) && maxImgs >= 2);
+  const opt = { images: imgs, modelTier: o.tier || cfg.tier, signal };
+  if (o.fresh) opt.cache = false;
+  return await sampleFn.json(buildPrompt(imgs.length), opt);
+}
+async function readGemini(sh, signal, o = {}) {
+  const imgs = await aiImgs(sh, o.split ?? cfg.split);
+  const parts = [{ text: buildPrompt(imgs.length) }];
+  for (const b of imgs) parts.push({ inline_data: { mime_type: 'image/jpeg', data: await toB64(b) } });
+  const { j } = await geminiGen(parts, { signal, think: !!o.think, temperature: o.temp });
+  const t = geminiText(j);
+  if (!t) throw { code: 'empty_completion', message: j.promptFeedback?.blockReason ? 'Gemini chặn ảnh này (' + j.promptFeedback.blockReason + ')' : 'Gemini không trả lời' };
+  return tolerantJSON(t);
+}
+const readRaw = (sh, signal, o) => engine() === 'claude' ? readClaude(sh, signal, o) : readGemini(sh, signal, o);
+// Đọc kỹ: luôn 2 nửa ảnh, Claude lên một bậc (Nhanh → Kỹ hơn → Kỹ nhất), Gemini bật suy nghĩ
+const strongOpt = () => ({ split: true, tier: cfg.tier === 'quick' ? 'default' : 'complex', think: true, fresh: true });
+const strongName = () => engine() === 'claude' ? (cfg.tier === 'quick' ? 'Claude Kỹ hơn' : 'Claude Kỹ nhất') : 'Gemini có suy nghĩ';
+
+// Đọc 2 lần đối chiếu: lần 1 theo cài đặt, lần 2 nhìn ảnh cách khác (2 nửa ↔ cả phiếu).
+// Lệch ô nào thì đọc lần 3 kỹ hơn và lấy theo đa số; ô 3 lần đều khác nhau thì để thầy xem.
+const nzMade = v => String(v || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+function aiCells(d) {
+  const out = [['sbd', 'SBD', normSbd(d.sbd)], ['ma_de', 'Mã đề', nzMade(d.ma_de)]];
+  d.p1.forEach((v, i) => out.push([`p1.${i}`, `I.${i + 1}`, v]));
+  d.p2.forEach((r, i) => r.forEach((v, j) => out.push([`p2.${i}.${j}`, `II.${i + 1}${'abcd'[j]}`, v])));
+  d.p3.forEach((v, i) => out.push([`p3.${i}`, `III.${i + 1}`, normNum(v)]));
+  return out;
+}
+function aiSetCell(d, key, src) {
+  const [k, i, j] = key.split('.');
+  if (k === 'p1') d.p1[+i] = src.p1[+i];
+  else if (k === 'p2') d.p2[+i][+j] = src.p2[+i][+j];
+  else if (k === 'p3') d.p3[+i] = src.p3[+i];
+  else if (k === 'sbd') { d.sbd = src.sbd; d.ho_ten = src.ho_ten; }
+  else d[k] = src[k];
+}
+const isAbort = e => e?.name === 'AbortError' || e?.code === 'cancelled';
+async function readTwice(sh, signal, fresh) {
+  const s1 = !!cfg.split, canSplit = engine() === 'gemini' || maxImgs >= 2;
+  const a = normResult(await readRaw(sh, signal, { fresh, split: s1 }));
+  a.x2 = { n: 1, diff: [], fix: [], open: [], vals: {} };
+  let b;
+  try { b = normResult(await readRaw(sh, signal, { fresh: true, split: canSplit ? !s1 : s1, temp: canSplit ? undefined : 0.4 })); }
+  catch (e) { if (isAbort(e)) throw e; a.x2.skip = 1; return a; }   // lần 2 lỗi (hết lượt…): giữ kết quả lần 1
+  a.x2.n = 2;
+  const A = aiCells(a), B = aiCells(b), diff = A.map((c, i) => [c, B[i]]).filter(([c, cb]) => c[2] !== cb[2]);
+  if (!diff.length) { if (!(a.low && b.low)) a.low = false; return a; }
+  a.x2.diff = diff.map(([c]) => c[1]);
+  let c3 = null;
+  try { c3 = normResult(await readRaw(sh, signal, strongOpt())); a.x2.n = 3; } catch (e) { if (isAbort(e)) throw e; }
+  const C = c3 ? aiCells(c3) : null;
+  for (const [ca, cb] of diff) {
+    const i = A.indexOf(ca), vc = C ? C[i][2] : null;
+    a.x2.vals[ca[1]] = C ? [ca[2], cb[2], vc] : [ca[2], cb[2]];
+    if (C && vc === ca[2]) a.x2.fix.push(ca[1]);
+    else if (C && vc === cb[2]) { aiSetCell(a, ca[0], b); a.x2.fix.push(ca[1]); }
+    else { if (C) aiSetCell(a, ca[0], c3); a.x2.open.push(ca[1]); }
+  }
+  a.low = a.x2.open.length > 0 || (a.low && b.low);
+  if (b.note && b.note !== a.note) a.note = [a.note, b.note].filter(Boolean).join('; ');
+  return a;
+}
+// Phiếu AI nên đọc lại kỹ: AI chưa chắc, 3 lần vẫn lệch, sai mã đề, SBD không có trong lớp (chưa sửa tay, chưa đọc kỹ lần nào)
+const aiRedo = () => sheets.filter(s => s.status === 'done' && s.data && !s.data.omr && !s.edited && !s.manual && !s.strong && s.full
+  && (s.data.low || s.data.x2?.open?.length || !grade(s.data) || ['none', 'conflict'].includes(s.match?.how)));
+function rereadStrong(ids) {
+  const L = ids || aiRedo().map(s => s.id);
+  if (!L.length) { toast('Không có phiếu nào cần đọc lại kỹ'); return; }
+  if (!engineReady()) { toast('AI chưa sẵn sàng. Mở AI đọc phiếu để kết nối.'); return; }
+  if (running) { toast('Đang chấm, thầy đợi xong rồi bấm lại'); return; }
+  runAll(L, true, 'ai', 'strong');
+}
+function openFilter(k) { shFilter = k; selMode = false; selIds.clear(); if (openPaneId !== 'sheets') openPane('sheets'); renderSheets(); }
+
+// Chụp lại ảnh một phiếu: phiếu mới thay đúng chỗ phiếu cũ
+let retakeId = null, retakeAt = 0;
+function retake(id, cam) {
+  retakeId = id; retakeAt = Date.now();
+  (cam ? $('#camIn') : $('#retakeIn')).click();
+}
+async function doRetake(files, id) {
+  const old = byId(id); if (!old || !files?.length) return;
+  if (old.status === 'busy') { toast('Phiếu đang được đọc, thầy đợi xong rồi chụp lại'); return; }
+  const before = sheets.length;
+  await addFiles([files[0]], true);
+  if (sheets.length <= before) return;
+  const added = sheets.splice(before), nw = added.shift(); sheets.push(...added);
+  const i = sheets.indexOf(old);
+  if (i < 0) sheets.push(nw); else { sheets.splice(i, 1, nw); try { URL.revokeObjectURL(old.url); } catch (e) {} }
+  if (curId === id) curId = nw.id;
+  renderAll();
+  const still = nw.q?.length ? ` Ảnh mới vẫn ${qLabel(nw.q).toLowerCase()}: ${qTips(nw.q)}.` : '';
+  if (nw.status === 'wait' && !omrOn() && engineReady() && !running) { toast(`Đã thay ảnh, AI đang đọc lại.${still}`); runAll([nw.id], true); }
+  else toast(`Đã thay ảnh phiếu.${still || (nw.status === 'done' ? '' : ' Bấm Chấm để đọc.')}`);
+}
+
+// Kiểm tra nhanh trước khi chấm bằng AI
+function aiReadyItems() {
+  const out = [], e = engine(), ai = ['ai', 'auto'].includes(cfg.reader);
+  out.push(ai ? { s: 'ok', t: 'Loại phiếu', d: `${esc(RDR_NAME[cfg.reader])}${cfg.reader === 'auto' ? ': máy đọc phiếu đúng mẫu, AI đọc phiếu khác' : ''}`, a: ['rdr', 'Đổi'] }
+    : { s: '', t: 'Loại phiếu', d: `${esc(RDR_NAME[cfg.reader] || '')}: máy chấm, AI chỉ đọc khi thầy bấm Nhờ AI đọc`, a: ['rdr', 'Đổi'] });
+  if (engineProbe) out.push({ s: '', t: 'AI đọc phiếu', d: 'Đang kết nối…' });
+  else if (!engineReady()) out.push({ s: 'warn', t: 'AI đọc phiếu', d: e === 'gemini' ? (inClaude ? 'Trong Claude chỉ dùng được Claude' : 'Chưa nhập API key Gemini') : 'Chưa sẵn sàng', a: ['ai', 'Cài đặt'] });
+  else if (e === 'claude') out.push({ s: 'ok', t: 'AI đọc phiếu', d: `Claude · ${cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn'} · dùng lượt của tài khoản thầy`, a: ['ai', 'Cài đặt'] });
+  else {
+    const n = usableKeys().length, bad = cfg.gKeys.length - n;
+    out.push(bad ? { s: 'warn', t: 'AI đọc phiếu', d: `Gemini · ${n} key dùng được, ${bad} key lỗi`, a: ['gtest', 'Kiểm tra'] }
+      : { s: 'ok', t: 'AI đọc phiếu', d: `Gemini · ${n} key${n < 2 ? ' · thêm 1–2 key để chấm nhanh gấp đôi' : `, chấm song song ${Math.min(8, 2 + 2 * n)} phiếu`}`, a: n < 2 ? ['ai', 'Thêm key'] : ['gtest', 'Kiểm tra'] });
+  }
+  const nKey = cfg.keys.length, miss = cfg.keys.filter(k => !keyComplete(k)).length, sample = cfg.keys.some(k => k.sample);
+  out.push(sample ? { s: 'warn', t: 'Đáp án', d: 'Đang là đáp án ví dụ của app', a: ['key', 'Nhập'] }
+    : miss ? { s: 'warn', t: 'Đáp án', d: `${miss}/${nKey} mã đề còn thiếu câu`, a: ['key', 'Nhập'] }
+    : { s: 'ok', t: 'Đáp án', d: `${esc(structName())} · ${nKey} mã đề`, a: ['key', 'Xem'] });
+  const lop = lopName(), R = cfg.classes[lop] || [];
+  out.push(lop && R.length ? { s: 'ok', t: 'Danh sách lớp', d: `Lớp ${esc(lop)} · ${R.length} em: AI đối chiếu SBD với họ tên`, a: ['cls', 'Xem'] }
+    : { s: 'warn', t: 'Danh sách lớp', d: lop ? `Lớp ${esc(lop)} chưa có danh sách: AI chỉ chép tên trên phiếu` : 'Chưa chọn lớp', a: ['cls', 'Nhập'] });
+  const two = e === 'gemini' || maxImgs >= 2;
+  out.push(!two ? { s: '', t: 'Gửi 2 nửa ảnh', d: 'Claude ở đây chỉ nhận một ảnh mỗi lần' }
+    : { s: cfg.split ? 'ok' : 'warn', t: 'Gửi 2 nửa ảnh', d: cfg.split ? 'Bật: ô tô hiện to gấp đôi, AI ít đọc nhầm' : 'Tắt: đề nhiều câu dễ đọc nhầm', ck: 'split' });
+  out.push({ s: cfg.aiTwice ? 'ok' : '', t: 'Đọc 2 lần đối chiếu', d: cfg.aiTwice ? 'Bật: lệch câu nào thì đọc thêm lần 3, tốn gấp đôi lượt' : 'Tắt: nên bật cho bài giữa kì, cuối kì', ck: 'twice' });
+  const note = String(cfg.aiNote || '').trim();
+  out.push({ s: note ? 'ok' : '', t: 'Ghi chú cho AI', d: note ? `“${esc(note.length > 70 ? note.slice(0, 70) + '…' : note)}”` : 'Chưa có. Dùng khi phiếu là mẫu riêng của thầy', a: ['note', note ? 'Sửa' : 'Viết'] });
+  return out;
+}
+const AHD_TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function ahdRow(r) {
+  const ic = r.s === 'ok' ? AHD_TICK : r.s === 'warn' ? '!' : '·';
+  const ctl = r.ck ? `<label class="ahd-sw"><input type="checkbox" data-ahdck="${r.ck}" ${r.ck === 'split' ? (cfg.split ? 'checked' : '') : (cfg.aiTwice ? 'checked' : '')} aria-label="${esc(r.t)}"><span aria-hidden="true"></span></label>`
+    : r.a ? `<button class="btn" type="button" data-ahd="${r.a[0]}">${r.a[1]}</button>` : '';
+  return `<div class="ahd-r" data-s="${r.s}"><span class="ahd-i" aria-hidden="true">${ic}</span><span class="ahd-t"><b>${r.t}</b><small>${r.d}</small></span>${ctl}</div>`;
+}
+function renderAiHd() {
+  const body = $('#aihdBody'); if (!body) return;
+  const R = aiReadyItems(), nOk = R.filter(r => r.s === 'ok').length, nW = R.filter(r => r.s === 'warn').length, e = engine(), ai = ['ai', 'auto'].includes(cfg.reader);
+  const nAnh = sheets.filter(s => s.q?.length && !s.data?.omr).length, nRev = sheets.filter(s => s.status === 'done' && flags(s).length).length, nRedo = aiRedo().length, tn = (() => { try { return tnState(); } catch (er) { return null; } })();
+  const btn = (k, lab, dis) => `<button class="btn" type="button" data-ahd="${k}"${dis ? ' disabled' : ''}>${lab}</button>`;
+  const ck = (k, on, lab) => `<label class="check ahd-ck"><input type="checkbox" data-ahdck="${k}" ${on ? 'checked' : ''}> ${lab}</label>`;
+  const sec = (n, title, tips) => `<section class="ahd-sec"><h4><span class="num">${n}</span>${title}</h4><ul class="ahd-tips">${tips.filter(Boolean).map(([t, ctl]) => `<li><p>${t}</p>${ctl ? `<div class="btnrow">${ctl}</div>` : ''}</li>`).join('')}</ul></section>`;
+  let h = `<section class="ahd-ready" aria-labelledby="ahdRH"><div class="ahd-rh"><b id="ahdRH">Kiểm tra nhanh trước khi chấm</b><span class="${nW ? 'w' : ''}">${nW ? `${nW} mục cần xem` : `${nOk}/${R.length} mục sẵn sàng`}</span></div>${R.map(ahdRow).join('')}</section>`;
+  h += sec(1, 'Chọn đúng loại phiếu', [
+    ['<b>Phiếu tô theo mẫu của app</b> (ngang, dọc, 50 câu, A4, mẫu Bộ): chọn đúng mẫu ở bước 1 để máy chấm. Có điểm ngay khi quét, không tốn lượt AI, chạy cả khi mất mạng.', btn('rdr', 'Chọn loại phiếu')],
+    ['<b>Phiếu học sinh viết đáp số tay</b>, phiếu mẫu khác, phiếu photo: chọn Phiếu AI. Nên in phiếu AI của app vì ô SBD, mã đề tách bạch, ô đáp số rộng.', btn('aiprint', 'In phiếu AI')],
+    ['<b>Xấp phiếu lẫn nhiều mẫu</b>: chọn Tự nhận. Máy đọc phiếu đúng mẫu trước, chỉ phiếu khác mẫu mới gửi AI.', cfg.reader === 'auto' ? '<span class="ahd-on">Đang dùng Tự nhận</span>' : btn('auto', 'Chọn Tự nhận')],
+    ai ? ['Lần đầu dùng AI: thêm một phiếu mẫu rồi bấm Chấm để xem AI đọc thế nào.', btn('demo', 'Thử với phiếu mẫu')] : null
+  ]);
+  h += sec(2, 'Chuẩn bị trước giờ kiểm tra', [
+    ['<b>Nhập danh sách lớp.</b> AI đối chiếu SBD với họ tên: đọc nhầm một chữ số vẫn ghép đúng em, biết em nào chưa nộp phiếu.', btn('cls', 'Nhập danh sách')],
+    ['<b>Nhập đáp án và cấu trúc đề trước.</b> AI đọc đúng số câu từng phần, chấm xong là có điểm. Sửa đáp án sau thì điểm tự tính lại, không phải gửi ảnh lần nữa.', btn('key', 'Nhập đáp án')],
+    ['<b>Dặn học sinh:</b> tô kín ô bằng bút chì 2B hoặc bút bi đậm; bỏ ô đã tô thì tẩy thật sạch; viết số to, rõ, dấu phẩy và dấu trừ tách bạch; ghi đủ SBD, mã đề.']
+  ]);
+  h += sec(3, 'Chụp, quét phiếu cho rõ', [
+    ['Đặt phiếu phẳng trên mặt bàn màu tối hơn giấy, đủ sáng, không để bóng tay hay bóng điện thoại đè lên phiếu.'],
+    ['Cầm máy song song với phiếu, thấy đủ 4 góc, phiếu chiếm gần hết khung hình. Chạm màn hình để lấy nét rồi mới chụp.'],
+    ['<b>Cả xấp phiếu:</b> quét bằng máy photocopy thành một file PDF (thang xám, 200–300 dpi), mỗi trang một phiếu, rồi tải lên một lần.'],
+    [`App tự soát từng ảnh: ảnh tối, mờ hay quá nhỏ được đánh dấu <b>Ảnh kém</b> để thầy chụp lại ngay trên phiếu đó trước khi gửi AI.${nAnh ? '' : ' Hiện không có ảnh kém.'}`, nAnh ? btn('anh', `Xem ${nAnh} ảnh kém`) : '']
+  ]);
+  h += sec(4, 'Cài đặt AI cho đúng việc', [
+    e === 'gemini' ? ['<b>Gemini: nhập 2–3 key</b>, mỗi key một tài khoản Google. App chia lượt cho các key nên chấm song song nhanh hơn; key hết lượt tự chuyển key khác. Bấm Kiểm tra key trước buổi chấm.', btn('ai', 'Mở cài đặt AI') + (cfg.gKeys.length ? btn('gtest', 'Kiểm tra key') : '')]
+      : ['<b>Claude:</b> chọn Nhanh cho phiếu tô rõ; Kỹ hơn cho phiếu mờ, tô nhạt, chữ số viết tay khó đọc.', `<div class="seg" role="radiogroup" aria-label="Chế độ Claude"><button type="button" role="radio" data-ahd="tier-quick" aria-checked="${cfg.tier === 'quick'}">Nhanh</button><button type="button" role="radio" data-ahd="tier-default" aria-checked="${cfg.tier !== 'quick'}">Kỹ hơn</button></div>`],
+    e === 'gemini' ? ['Phiếu tô rõ: <b>tắt suy nghĩ</b> cho nhanh và đỡ tốn lượt. Chữ số viết tay khó đọc: bỏ chọn để AI suy nghĩ trước khi trả lời.', ck('think', cfg.gNoThink !== false, 'Tắt suy nghĩ')] : null,
+    (e === 'gemini' || maxImgs >= 2) ? ['Giữ <b>gửi 2 nửa ảnh</b>: ô tô hiện to gấp đôi nên AI ít đọc nhầm, nhất là đề 40–50 câu.', ck('split', cfg.split, 'Tách mỗi phiếu thành 2 nửa')] : null,
+    ['Bài giữa kì, cuối kì: bật <b>Đọc 2 lần đối chiếu</b>. Hai lần khớp thì yên tâm; lệch câu nào app đọc thêm lần 3 ở chế độ kỹ, lấy theo đa số và chỉ đánh dấu câu còn lệch. Tốn gấp đôi lượt AI.', ck('twice', cfg.aiTwice, 'Đọc 2 lần đối chiếu')],
+    ['Phiếu mẫu riêng của thầy: viết vài dòng cho AI, ví dụ “Phần III học sinh viết số vào ô, không tô”, “Mã đề ghi ở góc phải trên”.', btn('note', String(cfg.aiNote || '').trim() ? 'Sửa ghi chú' : 'Viết ghi chú')]
+  ]);
+  h += sec(5, 'Sau khi chấm', [
+    [`Lọc <b>Cần xem lại</b>: chỉ mở phiếu có chấm cam, đối chiếu ảnh rồi chạm ô để sửa. Phiếu không có chấm cam thường không cần xem.${nRev ? '' : ' Hiện chưa có phiếu cần xem lại.'}`, nRev ? btn('review', `Xem ${nRev} phiếu`) : ''],
+    [`Phiếu AI chưa chắc, đọc lệch mã đề hay SBD: bấm <b>Đọc lại kỹ</b>. App đọc lại bằng ${strongName()}${e === 'gemini' || maxImgs >= 2 ? ', gửi 2 nửa ảnh' : ''}, giữ nguyên điểm tự luận và nhận xét thầy đã nhập.`, nRedo ? btn('strong', `Đọc lại kỹ ${nRedo} phiếu`, running || !engineReady()) : ''],
+    ['Cảnh báo <b>Không có trong DS lớp</b> hay <b>Trùng học sinh</b> thường do em ghi sai SBD: mở phiếu, chọn đúng em trong ô Học sinh.'],
+    ['Chấm xong thì lưu vào sổ điểm. Sửa đáp án sau đó, sổ điểm tự cập nhật.', tn?.need ? `<button class="btn primary-soft" type="button" data-tn="save">${tn.need === 'save' ? 'Lưu sổ điểm' : 'Cập nhật sổ điểm'}</button>` : '']
+  ]);
+  h += sec(6, 'Tiết kiệm lượt AI', [
+    ['Phiếu đã đọc được giữ lại khi tắt app hay cập nhật bản mới, không phải đọc lại.'],
+    ['Hết lượt giữa chừng: đợi một lát rồi bấm Chấm, app chỉ đọc các phiếu còn lại.'],
+    ['Đổi thang điểm, sửa đáp án, thêm mã đề: điểm tính lại ngay trong máy, không gửi ảnh cho AI.']
+  ]);
+  body.innerHTML = h;
+}
+const aiSumText = () => [engine() === 'claude' ? `Claude ${cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn'}` : `Gemini ${usableKeys().length} key`, cfg.split && (engine() === 'gemini' || maxImgs >= 2) ? '2 nửa ảnh' : 'cả phiếu', cfg.aiTwice ? 'đọc 2 lần đối chiếu' : 'đọc 1 lần', String(cfg.aiNote || '').trim() ? 'có ghi chú' : ''].filter(Boolean).join(' · ');
+function qkAiHtml() {
+  const ok = engineReady(), st = engineProbe ? 'Đang kết nối AI…' : !ok ? `<span class="w">${engine() === 'gemini' ? (inClaude ? 'Trong Claude chỉ dùng được Claude' : 'Chưa nhập API key Gemini') : 'AI chưa sẵn sàng'}</span>` : esc(aiSumText());
+  const nAnh = sheets.filter(s => s.q?.length && !s.data?.omr && s.status !== 'done').length;
+  return `<div class="qk-ai-st"><b>AI đọc phiếu</b><span>${st}</span></div>
+    ${nAnh ? `<div class="qk-ai-w">${nAnh} ảnh chưa rõ (tối, mờ hoặc nhỏ), nên chụp lại trước khi chấm <button class="btn" type="button" data-ahd="anh">Xem</button></div>` : ''}
+    <div class="btnrow"><button class="btn" type="button" data-ahd="open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Cách chấm AI chính xác nhất</button>${!ok && !engineProbe ? '<button class="btn" type="button" data-ahd="ai">Cài đặt AI</button>' : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ahd]'); if (!b || b.disabled) return;
+  const a = b.dataset.ahd;
+  if (a === 'open') { openPane('aihd'); return; }
+  if (a === 'ai') { openPane('ai'); return; }
+  if (a === 'gtest') { openPane('ai'); setTimeout(() => { $('#gTest')?.scrollIntoView({ block: 'center' }); testGemini(); }, 120); return; }
+  if (a === 'note') { openPane('ai'); setTimeout(() => { const t = $('#aiNote'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } }, 150); return; }
+  if (a === 'key') { openPane('key'); return; }
+  if (a === 'cls') { cfg.curClass = cfg.classes[lopName()] ? lopName() : cfg.curClass; gTab = 'hs'; openPane('cls'); return; }
+  if (a === 'rdr') { closePane(); qkOpen = 1; renderQuick(); setTimeout(() => $('#qk1')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); return; }
+  if (a === 'auto') { $('#readerSeg [data-reader="auto"]')?.click(); renderAiHd(); toast('Đã chọn Tự nhận: máy đọc phiếu đúng mẫu, AI đọc phiếu khác'); return; }
+  if (a === 'aiprint') { $('#aiPrint')?.click(); return; }
+  if (a === 'demo') { closePane(); addDemo(); return; }
+  if (a === 'tier-quick' || a === 'tier-default') { cfg.tier = a.slice(5); saveCfg(); renderEngine(); updateBar(); renderAiHd(); return; }
+  if (a === 'anh') { openFilter('anh'); return; }
+  if (a === 'review') { openFilter('review'); return; }
+  if (a === 'strong') { if (openPaneId === 'aihd') closePane(); rereadStrong(); return; }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-ahdck]'); if (!c) return;
+  const k = c.dataset.ahdck, on = c.checked;
+  if (k === 'split') { cfg.split = on; toast(on ? 'Đã bật gửi 2 nửa ảnh' : 'Đã tắt gửi 2 nửa ảnh'); }
+  else if (k === 'twice') { cfg.aiTwice = on; toast(on ? 'Đã bật đọc 2 lần đối chiếu: lệch câu nào thì đọc thêm lần 3' : 'Đã tắt đọc 2 lần đối chiếu'); }
+  else if (k === 'think') cfg.gNoThink = on;
+  saveCfg(); renderEngine(); updateBar(); renderTiles();
+  if (openPaneId === 'aihd') renderAiHd();
+});
 
 /* ---------- Giao diện ---------- */
 let toastTimer;
@@ -4800,6 +5116,7 @@ const SH_FILTERS = [
   ['all', 'Tất cả', () => true],
   ['error', 'Lỗi', s => s.status === 'error'],
   ['review', 'Cần xem lại', s => s.status === 'done' && flags(s).length > 0],
+  ['anh', 'Ảnh kém', s => !!s.q?.length && !s.data?.omr],
   ['dual', 'Tô 2 ô', s => s.status === 'done' && s.data?.dual?.length > 0],
   ['wait', 'Chờ chấm', s => s.status === 'wait'],
   ['done', 'Đã chấm', s => s.status === 'done']
@@ -4829,6 +5146,7 @@ function renderShTools() {
     : `${err ? `<button class="btn danger-fill" type="button" data-shact="delerr" ${running ? 'disabled' : ''}>Xóa ${err} phiếu lỗi</button>
         <button class="btn" type="button" data-shact="retry" ${running || !engineReady() ? 'disabled' : ''}>Đọc lại ${err} phiếu lỗi</button>` : ''}
        ${omrOn() && omrRedo().length ? `<button class="btn" type="button" data-shact="omrredo" ${running ? 'disabled' : ''}>Máy đọc lại ${omrRedo().length} phiếu</button>` : ''}
+       ${aiRedo().length ? `<button class="btn" type="button" data-shact="strong" ${running || !engineReady() ? 'disabled' : ''}>Đọc lại kỹ ${aiRedo().length} phiếu AI chưa chắc</button>` : ''}
        <button class="btn" type="button" data-shact="sel">Chọn nhiều phiếu để xóa</button>`;
   $('#stepSheets').classList.toggle('selmode', selMode);
 }
@@ -4839,12 +5157,12 @@ function renderSheets() {
   T.innerHTML = vis.map(({ s, i }) => {
     const g = s.data ? grade(s.data) : null;
     const lab = s.status === 'busy' ? 'Đang đọc…' : s.status === 'error' ? 'Lỗi' : s.status === 'done' ? (g ? fmt(g.total) : '?') : 'Chờ chấm';
-    const fl = s.status === 'done' && flags(s).length, on = selIds.has(s.id);
+    const fl = (s.status === 'done' && flags(s).length) || (s.status !== 'done' && s.q?.length), on = selIds.has(s.id);
     return selMode
       ? `<button class="th ${s.status}${on ? ' sel' : ''}" type="button" data-sel="${s.id}" aria-pressed="${on}" ${s.status === 'busy' ? 'disabled' : ''} aria-label="Chọn phiếu ${i + 1}: ${esc(s.name)}, ${esc(lab)}">
       <img src="${s.thumb}" alt=""><span class="pg">${i + 1}</span><span class="ck" aria-hidden="true">✓</span><span class="tb">${esc(lab)}</span></button>`
       : `<button class="th ${s.status}" type="button" data-open="${s.id}" aria-label="Phiếu ${i + 1}: ${esc(s.name)}, ${esc(lab)}${s.err ? ' – ' + esc(s.err) : ''}">
-      <img src="${s.thumb}" alt=""><span class="pg">${i + 1}</span>${s.byName && s.by !== SY.dev ? `<span class="from">${esc(s.byName)}</span>` : ''}${fl ? '<span class="flag" title="Cần xem lại"></span>' : ''}<span class="tb">${esc(lab)}</span></button>`;
+      <img src="${s.thumb}" alt=""><span class="pg">${i + 1}</span>${s.byName && s.by !== SY.dev ? `<span class="from">${esc(s.byName)}</span>` : ''}${fl ? `<span class="flag" title="${s.status !== 'done' && s.q?.length ? esc(qLabel(s.q)) + ', nên chụp lại' : 'Cần xem lại'}"></span>` : ''}<span class="tb">${esc(lab)}</span></button>`;
   }).join('');
   const done = sheets.filter(s => s.status === 'done').length;
   $('#sheetSummary').textContent = sheets.length ? `${sheets.length} phiếu · đã đọc ${done}` : 'Mỗi trang PDF là một phiếu';
@@ -4934,7 +5252,7 @@ function updateBar() {
     return;
   }
   if (!sheets.length) { run.disabled = true; run.textContent = 'Chấm'; setBar('Tải phiếu lên để bắt đầu', 'PDF nhiều trang hoặc ảnh chụp'); return; }
-  if (pending) { run.disabled = false; run.textContent = `Chấm ${pending} phiếu`; setBar(`${pending} phiếu chờ chấm`, `AI: ${engine() === 'claude' ? 'Claude' : 'Gemini'} · ${engine() === 'gemini' ? (cfg.gNoThink !== false ? 'tắt suy nghĩ' : 'có suy nghĩ') : (cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn')}`); return; }
+  if (pending) { run.disabled = false; run.textContent = `Chấm ${pending} phiếu`; setBar(`${pending} phiếu chờ chấm`, `AI: ${engine() === 'claude' ? 'Claude' : 'Gemini'} · ${engine() === 'gemini' ? (cfg.gNoThink !== false ? 'tắt suy nghĩ' : 'có suy nghĩ') : (cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn')}${cfg.aiTwice ? ' · đọc 2 lần đối chiếu' : ''}`); return; }
   const g = sheets.map(s => s.data && grade(s.data)).filter(Boolean);
   run.disabled = false; run.textContent = g.length ? 'Tổng hợp & nhận xét' : 'Xem kết quả';
   setBar(`Đã chấm xong ${sheets.length} phiếu`, g.length ? `Điểm TB ${fmt(g.reduce((a, b) => a + b.total, 0) / g.length)}` : '');
@@ -4960,6 +5278,8 @@ function renderEngine() {
   });
   $('#tierSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tier === cfg.tier)));
   $('#splitChk').checked = cfg.split;
+  $('#twiceChk').checked = !!cfg.aiTwice;
+  { const an = $('#aiNote'); if (an && document.activeElement !== an) an.value = cfg.aiNote || ''; }
   $('#gemBox').hidden = e !== 'gemini';
   const ta = $('#gKeys'); if (document.activeElement !== ta) ta.value = cfg.gKeys.join('\n');
   renderSetKey();
@@ -5025,10 +5345,12 @@ function renderDetail() {
   }
   h += `<div class="zoom${zoomBig ? ' big' : ''}" id="zoomBox"><img src="${sh.url}" alt="Ảnh phiếu ${esc(sh.name)}"></div>
     <p class="hint" style="margin-top:-8px">${esc(sh.name)} · chạm ảnh để phóng to</p>`;
-  const omrM = omrOn();
+  const omrM = omrOn(), aiD = !omrM && d && !d.omr;
+  if (sh.q?.length && !d?.omr) h += `<div class="note warn"><b>${esc(qLabel(sh.q))}.</b> ${omrM ? 'Máy' : 'AI'} dễ đọc nhầm với ảnh này: ${esc(qTips(sh.q))}.${scan.on ? '' : ' Bấm Chụp lại ảnh, phiếu mới thay đúng chỗ phiếu này.'}</div>`;
   const actions = `<div class="btnrow">
       ${omrM ? `<button class="btn" type="button" data-act="reread" ${!sh.full ? 'disabled' : ''}>Máy đọc lại</button>` : ''}
-      <button class="btn" type="button" data-act="${omrM ? 'aiRead' : 'reread'}" ${running || !engineReady() || !sh.full ? 'disabled' : ''}>${omrM ? 'Nhờ AI đọc' : d ? 'Cho AI đọc lại' : 'Đọc phiếu này'}</button>
+      <button class="btn${aiD && flags(sh).length ? ' primary-soft' : ''}" type="button" data-act="${omrM ? 'aiRead' : aiD ? 'strong' : 'reread'}" ${running || !engineReady() || !sh.full ? 'disabled' : ''}>${omrM ? 'Nhờ AI đọc' : aiD ? 'Đọc lại kỹ' : d ? 'Cho AI đọc lại' : 'Đọc phiếu này'}</button>
+      ${scan.on ? '' : `<button class="btn${sh.q?.length && !d?.omr ? ' primary-soft' : ''}" type="button" data-act="retake" ${sh.status === 'busy' ? 'disabled' : ''}>Chụp lại ảnh</button>`}
       ${d && grade(d) ? '<button class="btn" type="button" data-act="pdf1">PDF kết quả của em</button>' : ''}
       <button class="btn danger" type="button" data-act="del" ${running ? 'disabled' : ''}>Xóa phiếu</button></div>`;
   if (!d) {
@@ -5050,7 +5372,9 @@ function renderDetail() {
   }
   if (d.omr && d.dual?.length) h += `<div class="note warn"><b>Câu tô 2 ô, máy đã chọn ô đậm hơn:</b><ul class="dual-l">${d.dual.map(x => `<li><b>${esc(x.lab)}</b>: chọn <b>${esc(x.pick)}</b>, bỏ ${esc(x.drop)} (${x.dam ? 'cũng tô nhưng nhạt hơn' : 'tô mờ, có thể đã tẩy'})</li>`).join('')}</ul>Ô bỏ được khoanh nét đứt màu cam trên ảnh. Sai thì thầy sửa trực tiếp bên dưới.</div>`;
   if (d.omr && d.low) h += `<div class="note warn">Máy thấy ${esc(d.note)} (vòng cam trên ảnh). Đối chiếu ảnh và sửa trực tiếp bên dưới nếu cần.</div>`;
+  else if (!d.omr && d.x2?.open?.length) h += `<div class="note warn"><b>Đọc 3 lần vẫn khác nhau ở ${esc(d.x2.open.join(', '))}</b> (viền cam bên dưới): ${d.x2.open.slice(0, 4).map(k => `${esc(k)} đọc được ${(d.x2.vals?.[k] || []).map(v => v === '' ? 'trống' : esc(v)).join(' / ')}`).join('; ')}. Thầy xem ảnh và chạm ô để sửa nếu cần.</div>`;
   else if (!d.omr && (d.low || d.note)) h += `<div class="note warn">AI đánh dấu cần xem lại${d.note ? ': ' + esc(d.note) : ''}. Đối chiếu ảnh và sửa trực tiếp bên dưới.</div>`;
+  if (!d.omr && d.x2?.n > 1 && !d.x2.open.length) h += d.x2.diff.length ? `<div class="note info">Đọc 2 lần lệch ở ${esc(d.x2.diff.join(', '))}: app đã đọc lần 3 và chốt theo đa số (viền cam bên dưới).</div>` : `<div class="note ok">Đọc 2 lần đối chiếu: hai lần khớp hoàn toàn.</div>`;
   if (d.omr) h += `<p class="hint" style="margin-top:-6px">Vòng xanh: ô máy chọn · vòng cam nét đứt: ô mờ hoặc ô bị bỏ khi tô 2 ô · vòng cam liền: tô nhiều ô đậm như nhau.</p>`;
   if (!g) {
     h += `<div class="note bad">Không có đáp án cho mã đề "${esc(d.ma_de || 'trống')}". Sửa mã đề ở trên cho đúng, hoặc thêm mã đề này ở bước 1.</div>`;
@@ -5062,12 +5386,13 @@ function renderDetail() {
       ${+cfg.tl > 0 ? `<div>Tự luận: <b>${g.tl == null ? 'chưa nhập' : fmt(g.tl)}</b> / ${fmt(cfg.tl)} đ</div>` : ''}</div>`;
     if (+cfg.tl > 0) h += `<div class="tl-in"><label class="field"><span>Điểm tự luận (tối đa ${fmt(cfg.tl)})</span><input type="text" id="dTl" inputmode="decimal" value="${d.tl == null ? '' : fmt(d.tl)}" placeholder="VD: 6,5" autocomplete="off" class="mono"></label><button class="btn primary-soft" type="button" data-act="tlNext">Lưu, sang phiếu chưa có điểm</button></div>`;
   }
+  const X2s = new Set(d.omr ? [] : (d.x2?.diff || []));
   h += `<div class="legend"><span><i class="l1"></i>ô học sinh tô</span><span><i class="l2"></i>đáp án đúng</span><span>Chạm ô để sửa nếu đọc nhầm</span></div>`;
   if (cfg.n1) {
     h += `<div class="sec"><h4>Phần I <span>${g ? `${g.c1}/${cfg.n1} câu đúng` : ''}</span></h4><div class="q1">`;
     for (let i = 0; i < cfg.n1; i++) {
       const st = g ? (g.r1[i] ? 'ok' : 'bad') : '';
-      h += `<div class="qrow ${st}"><span class="qn">${i + 1}</span>${'ABCD'.split('').map(L =>
+      h += `<div class="qrow ${st}${X2s.has('I.' + (i + 1)) ? ' x2' : ''}"><span class="qn">${i + 1}</span>${'ABCD'.split('').map(L =>
         `<button type="button" class="bub${d.p1[i] === L ? ' on' : ''}${g && g.K1[i] && g.K1[i] !== '*' && g.K1[i].includes(L) ? ' key' : ''}" data-p1="${i}" data-l="${L}" aria-label="Câu ${i + 1} ${L}" aria-pressed="${d.p1[i] === L}">${L}</button>`).join('')}
         <span class="mk" aria-label="${st === 'ok' ? 'đúng' : st === 'bad' ? 'sai' : ''}">${g && g.K1[i] === '*' ? '<span title="Cho điểm cả lớp">★</span>' : d.p1[i] === 'X' ? '<span title="Tô nhiều ô">⁑</span>' : st === 'ok' ? '✓' : st === 'bad' ? '✕' : ''}</span></div>`;
     }
@@ -5081,7 +5406,7 @@ function renderDetail() {
       'abcd'.split('').forEach((L, j) => {
         const st = rr ? (rr.row[j] ? 'ok' : 'bad') : '';
         const kv = g ? (g.K2[i] || [])[j] : '';
-        h += `<div class="qrow ${st}"><span class="qn">${L})</span>${['Đ', 'S'].map(v =>
+        h += `<div class="qrow ${st}${X2s.has('II.' + (i + 1) + L) ? ' x2' : ''}"><span class="qn">${L})</span>${['Đ', 'S'].map(v =>
           `<button type="button" class="bub${d.p2[i][j] === v ? ' on' : ''}${kv === v ? ' key' : ''}" data-p2="${i}" data-j="${j}" data-l="${v}" aria-label="Câu ${i + 1} ý ${L} ${v === 'Đ' ? 'Đúng' : 'Sai'}" aria-pressed="${d.p2[i][j] === v}">${v}</button>`).join('')}
           <span class="mk">${d.p2[i][j] === 'X' ? '⁑' : st === 'ok' ? '✓' : st === 'bad' ? '✕' : ''}</span></div>`;
       });
@@ -5093,7 +5418,7 @@ function renderDetail() {
     h += `<div class="sec"><h4>Phần III <span>${g ? `${g.c3}/${cfg.n3} câu đúng` : ''}</span></h4><div class="q3">`;
     for (let i = 0; i < cfg.n3; i++) {
       const st = g ? (g.r3[i] ? 'ok' : 'bad') : '';
-      h += `<div class="qrow ${st}"><span class="qn" style="width:auto">Câu ${i + 1}</span>
+      h += `<div class="qrow ${st}${X2s.has('III.' + (i + 1)) ? ' x2' : ''}"><span class="qn" style="width:auto">Câu ${i + 1}</span>
         <input type="text" id="dp3_${i}" data-p3="${i}" value="${esc(d.p3[i])}" inputmode="decimal" autocomplete="off" aria-label="Đáp số học sinh câu ${i + 1}">
         <span class="kv">Đáp án <b>${esc(g ? (keyLabel(g.K3[i]) || '—') : '—')}</b></span><span class="mk">${st === 'ok' ? '✓' : st === 'bad' ? '✕' : ''}</span></div>`;
     }
@@ -6357,7 +6682,15 @@ function warpQuad(src, quad, outW) {
   ox.putImageData(od, 0, 0);
   return out;
 }
-function flatten(c) { try { const r = detectQuad(c, c.width, c.height, 700); return r ? warpQuad(c, r.quad) : c; } catch (e) { return c; } }
+// nắn phẳng phiếu theo 4 góc; ghi lại cạnh dài vùng phiếu trong ảnh gốc (_srcPx) để biết ảnh chụp có quá nhỏ không
+function flatten(c) {
+  try {
+    const r = detectQuad(c, c.width, c.height, 700); if (!r) { c._srcPx = Math.max(c.width, c.height); return c; }
+    const Q = r.quad, L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), out = warpQuad(c, r.quad);
+    out._srcPx = Math.round(Math.max(L(Q[0], Q[1]), L(Q[1], Q[2]), L(Q[2], Q[3]), L(Q[3], Q[0])));
+    return out;
+  } catch (e) { return c; }
+}
 /* ---------- Máy quét camera ---------- */
 const scan = { on: false, stream: null, track: null, raf: 0, last: 0, prev: null, stable: 0, lost: 0, armed: true, shotQuad: null, busy: false, n: 0, ids: [], audio: null, torch: false };
 let camBlocked = (() => { try { return inClaude && sessionStorage.getItem('cpa-cam-blocked') === '1'; } catch (e) { return false; } })();
@@ -6971,7 +7304,7 @@ async function omrAdd(c, name, keepTo) {
     const sh = sheets[sheets.length - 1]; sh.status = 'error'; sh.err = res.err; sh.omrFail = true;
     return { sh, res };
   }
-  await addCanvas(res.canvas, name);
+  await addCanvas(res.canvas, name, true);
   const sh = sheets[sheets.length - 1];
   await omrApply(sh, res);
   return { sh, res };
@@ -7709,7 +8042,7 @@ function renderSync() {
 }
 
 /* ---------- Màn hình ô & bảng mở ra ---------- */
-const PANES = { qr: '#paneQr', k12: '#paneK12', mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
+const PANES = { qr: '#paneQr', k12: '#paneK12', mau: '#paneMau', qc: '#paneQc', bai: '#paneBai', set: '#paneSet', mail: '#paneMail', key: '#stepKey', cls: '#stepClass', sheets: '#stepSheets', ai: '#paneAi', aihd: '#paneAiHd', gs: '#paneGs', sync: '#paneSync', van: '#paneVan', res: '#stepRes' };
 let openPaneId = null, paneOpener = null;
 function syncLock() {
   const any = !$('#ov').hidden || !$('#ov2').hidden || !$('#scan').hidden || !$('#qcScan').hidden || !$('#qcShow').hidden || !$('#ovVan').hidden || !!openPaneId;
@@ -7727,6 +8060,7 @@ function openPane(id) {
   if (id === 'key') renderKeyBai();
   if (id === 'qc') renderQc();
   if (id === 'mau') renderMau();
+  if (id === 'aihd') renderAiHd();
   if (id === 'k12') k12Open();
   if (id === 'qr') renderQr(); else qrCamStop();
   el.querySelector('.panel-body').scrollTop = 0;
@@ -7753,7 +8087,7 @@ function renderTiles() {
   const n = sheets.length, done = sheets.filter(x => x.status === 'done').length, err = sheets.filter(x => x.status === 'error').length;
   set('Sh', n ? `${n} phiếu · đã chấm ${done}${err ? ` · ${err} lỗi` : ''}` : 'Chưa có phiếu', n ? (done === n ? 'ok' : 'warn') : '');
   set('Ai', omrOnly() ? 'Đang dùng máy chấm · AI để dự phòng' : cfg.reader === 'auto' && engineReady() ? 'Đọc phiếu dọc và mẫu khác' : engineProbe ? 'Đang kết nối…' : engineReady()
-    ? (engine() === 'claude' ? `Claude · ${cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn'}` : `Gemini · ${cfg.gKeys.length} key${cfg.gNoThink !== false ? ' · tắt suy nghĩ' : ''}`)
+    ? (engine() === 'claude' ? `Claude · ${cfg.tier === 'quick' ? 'Nhanh' : 'Kỹ hơn'}${cfg.aiTwice ? ' · đọc 2 lần' : ''}` : `Gemini · ${cfg.gKeys.length} key${cfg.aiTwice ? ' · đọc 2 lần' : cfg.gNoThink !== false ? ' · tắt suy nghĩ' : ''}`)
     : (engine() === 'gemini' ? 'Chưa nhập key Gemini' : 'Chưa sẵn sàng'), omrOnly() || engineReady() ? 'ok' : 'warn');
   set('Gs', inClaude ? (mcpCap ? 'Lưu bảng điểm qua Google Drive' : 'Dùng trên bản Vercel') : gasOK() ? 'Đã nhập URL kết nối' : 'Chưa kết nối', inClaude ? (mcpCap ? 'ok' : '') : gasOK() ? 'ok' : '');
   const G = graded();
@@ -7765,6 +8099,7 @@ function renderTiles() {
       : `${de.name}${E.length ? ` · ${E.length} bài · chấm ${dn}` : ' · chưa có bài'}${de.outline?.length ? '' : ' · chưa có khung điểm'}`, empty ? '' : (de.outline?.length ? 'ok' : 'warn'));
   }
   set('Sum', G.length ? `${G.length} bài · Excel, PDF, nhận xét` : 'Chấm xong để xuất file', G.length ? 'ok' : '');
+  if (openPaneId === 'aihd') { try { renderAiHd(); } catch (e) {} }
   // thẻ kết quả
   const card = $('#resCard'), mx = maxScore() || 10;
   if (!G.length) {
@@ -7975,12 +8310,21 @@ $('#aiPrint').addEventListener('click', () => {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   saveFile('phieu-doc-A5-12-4-6.pdf', new Blob([u8], { type: 'application/pdf' }), 'Đã lưu phiếu dọc A5 để in');
 });
+$('#retakeIn').addEventListener('change', e => {
+  const f = [...(e.target.files || [])], id = retakeId; retakeId = null; e.target.value = '';
+  if (f.length && id != null) doRetake(f, id);
+});
+$('#retakeIn').addEventListener('cancel', () => { retakeId = null; });
+$('#camIn').addEventListener('cancel', () => { retakeId = null; });
 $('#camIn').addEventListener('change', e => {
   const f = e.target.files; if (!f?.length) return;
+  if (retakeId != null && Date.now() - retakeAt < 600000) { const id = retakeId; retakeId = null; doRetake([...f], id).finally(() => { e.target.value = ''; }); return; }
+  retakeId = null;
   addFiles(f).then(() => {
     if (camLive()) return;
     const again = { label: 'Chụp phiếu tiếp', fn: () => $('#camIn').click() };
     const sh = sheets[sheets.length - 1]; if (!sh) return;
+    if (sh.q?.length && !sh.data?.omr) { const id = sh.id; toast(`${qLabel(sh.q)}: ${qTips(sh.q)}. Chụp lại phiếu này cho rõ.`, { label: 'Chụp lại', fn: () => retake(id, true) }); return; }
     if (!omrOn() || sh.viaAi) { toast(sh.viaAi ? `Phiếu khác mẫu: ${engineReady() ? 'đang nhờ AI đọc' : 'cần AI đọc, AI chưa sẵn sàng'}` : 'Đã thêm phiếu. Bấm Quét phiếu bằng camera để chụp phiếu tiếp theo.', again); return; }
     if (sh.status !== 'done') { toast(`Chưa đọc được: ${sh.err}. Chụp lại cho phẳng, rõ 4 góc`, again); return; }
     const g = grade(sh.data), who = sh.data.ho_ten || (sh.data.sbd ? 'SBD ' + sh.data.sbd : 'chưa đọc được SBD');
@@ -8007,6 +8351,7 @@ $('#shActs').addEventListener('click', e => {
   const a = b.dataset.shact;
   if (a === 'delerr') deleteSheets(sheets.filter(s => s.status === 'error'), 'phiếu lỗi');
   else if (a === 'retry') runAll(sheets.filter(s => s.status === 'error').map(s => s.id), true);
+  else if (a === 'strong') rereadStrong();
   else if (a === 'omrredo') { const L = omrRedo(), skip = sheets.filter(s => s.data?.omr && s.edited).length; omrRunAll(L.map(s => s.id)).then(() => { if (skip) toast(`Giữ nguyên ${skip} phiếu thầy đã sửa tay`); }); }
   else if (a === 'sel') { selMode = true; selIds.clear(); renderSheets(); }
   else if (a === 'cancel') { selMode = false; selIds.clear(); renderSheets(); }
@@ -8024,7 +8369,9 @@ $('#clearBtn').addEventListener('click', () => {
 
 $('#engSeg').addEventListener('click', e => { const b = e.target.closest('[data-eng]'); if (!b || b.disabled) return; cfg.engine = b.dataset.eng; saveCfg(); renderEngine(); updateBar(); });
 $('#tierSeg').addEventListener('click', e => { const b = e.target.closest('[data-tier]'); if (!b) return; cfg.tier = b.dataset.tier; saveCfg(); renderEngine(); updateBar(); });
-$('#splitChk').addEventListener('change', e => { cfg.split = e.target.checked; saveCfg(); });
+$('#splitChk').addEventListener('change', e => { cfg.split = e.target.checked; saveCfg(); renderTiles(); });
+$('#twiceChk').addEventListener('change', e => { cfg.aiTwice = e.target.checked; saveCfg(); renderTiles(); updateBar(); });
+{ let t; $('#aiNote').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { cfg.aiNote = e.target.value.slice(0, 500); saveCfg(); renderTiles(); }, 300); }); }
 $('#gKeys').addEventListener('input', e => {
   cfg.gKeys = parseKeys(e.target.value);
   Object.keys(cfg.gKeyModel).forEach(k => { if (!cfg.gKeys.includes(k)) delete cfg.gKeyModel[k]; });
@@ -8107,6 +8454,8 @@ $('#ovBody').addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   if (act && !act.disabled) {
     if (act.dataset.act === 'reread') { runAll([sh.id], true); return; }
+    if (act.dataset.act === 'strong') { rereadStrong([sh.id]); return; }
+    if (act.dataset.act === 'retake') { retake(sh.id); return; }
     if (act.dataset.act === 'aiRead') { runAll([sh.id], true, 'ai'); return; }
     if (act.dataset.act === 'pdf1') {
       act.disabled = true; const t = act.textContent; act.textContent = 'Đang tạo PDF…';
@@ -10024,6 +10373,7 @@ if (!(cfg.bais || []).length && !cfg.keys.some(k => k.sample)) {
   const ten = cfg.rep.bai || 'Bài đang chấm';
   const b = { id: gbNewId(), ten, lop: cleanLop(cfg.curClass || cfg.rep.lop || ''), ngay: todayISO(), kieu: guessKieu(ten), created: Date.now() };
   cfg.bais = [b]; cfg.curBai = b.id; cfg.rep.bai = ten; saveCfg();
+  try { localStorage.setItem('cpv.psAdopt', b.id); } catch (e) {}   // phiếu đang chấm khi chưa có bài: chuyển vào bài này khi mở lại
 }
 
 
@@ -10838,7 +11188,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1904';
+var APP_VER = '2026.12.19-1932';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
@@ -12916,7 +13266,8 @@ function renderQuick() {
   $('#qkBaiT').textContent = b ? `${b.ten}${b.lop ? ' · ' + b.lop : ''}` : 'Chưa có bài';
   // bước 1
   const aiNeed = !omrOnly();
-  $('#qk1S').innerHTML = `${esc(RDR_NAME[cfg.reader] || cfg.reader)} · ${omrOnly() ? 'máy chấm, không cần mạng' : engineReady() ? 'AI đọc phiếu' : '<span class="w">chưa có AI, mở Cài đặt nhập key</span>'}`;
+  $('#qk1S').innerHTML = `${esc(RDR_NAME[cfg.reader] || cfg.reader)} · ${omrOnly() ? 'máy chấm, không cần mạng' : engineReady() ? 'AI đọc phiếu' + (cfg.aiTwice ? ', đọc 2 lần' : '') : '<span class="w">chưa có AI, mở Cài đặt nhập key</span>'}`;
+  { const qa = $('#qkAi'), on = ['ai', 'auto'].includes(cfg.reader); if (qa) { qa.hidden = !on; if (on && open === 1) qa.innerHTML = qkAiHtml(); } }
   // bước 2
   const nKey = cfg.keys.length, miss = cfg.keys.filter(k => !keyComplete(k)).length, sample = cfg.keys.some(k => k.sample);
   $('#qk2S').innerHTML = (cfg.n1 + cfg.n2 + cfg.n3) ? `${esc(structName())} · ${nKey} mã đề${sample ? ' · <span class="w">đang là đáp án ví dụ</span>' : miss ? ` · <span class="w">${miss} mã còn thiếu</span>` : ''}` : '<span class="w">chưa chọn cấu trúc đề</span>';
@@ -13491,6 +13842,14 @@ async function psRestore() {
       const A = await all('phieu'), fix = A.filter(r => r && r.bai === undefined);
       if (fix.length) await new Promise((res, rej) => { const tx = PS.db.transaction('phieu', 'readwrite'); fix.forEach(r => { r.bai = PS.bai; tx.objectStore('phieu').put(r); }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
       try { localStorage.setItem('cpv.psBai', '1'); } catch (e) {}
+    }
+    let adopt = ''; try { adopt = localStorage.getItem('cpv.psAdopt') || ''; } catch (e) {}
+    if (adopt) {
+      if (adopt === PS.bai) {
+        const O = await psRecsOf('');
+        if (O.length) await new Promise((res, rej) => { const tx = PS.db.transaction('phieu', 'readwrite'); O.forEach(r => { r.bai = PS.bai; tx.objectStore('phieu').put(r); }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      }
+      try { localStorage.removeItem('cpv.psAdopt'); } catch (e) {}
     }
     const [S, E] = await Promise.all([psRecsOf(PS.bai), all('bailam')]);
     const haveS = new Set(sheets.map(x => x.sid)), haveE = new Set(essays.map(x => 'e' + x.id));
