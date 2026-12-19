@@ -1139,6 +1139,18 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-mini button:hover{background:var(--sunken)}.kh-mini b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kh-mini li:nth-child(-n+3) b{font-weight:800}.kh-t2{font:800 18px var(--f-mono);color:var(--gold);text-align:right}
 .kh-icsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kh-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;min-width:0;max-width:100%}
+.kh-chips button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body,inherit);cursor:pointer}
+.kh-chips button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.xd-top .kh-mini button,.xd-low .kh-mini button,.xd-all .kh-mini button{grid-template-columns:28px minmax(0,1fr) auto 60px}
+.xd-s{justify-self:end;min-width:52px;text-align:center;padding:3px 8px;border-radius:999px;font:800 16px var(--f-mono)}
+.xd-s.g{background:var(--gold-soft);color:var(--gold)}.xd-s.k{background:var(--accent-soft);color:var(--accent)}.xd-s.tb{background:var(--sunken);color:var(--ink)}.xd-s.y{background:color-mix(in srgb,#b2f2bb 40%,var(--surface));color:#2b8a3e}
+.xd-md{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 13px var(--f-mono);color:#3d2400;background:#ffc83d;border:2px solid #c98a00}
+.xd-md.m2{background:#d5dbe4;border-color:#8b96a6}.xd-md.m3{background:#f0b07a;border-color:#b86a2e}
+.xd-lv{font-size:12px;color:var(--muted)}
+.xd-all{display:grid;gap:6px}.xd-all h5{margin:4px 0 0;font:700 17px var(--f-display)}.xd-all h5 small{font:500 13px var(--f-body,inherit);color:var(--muted);margin-left:4px}
+.kh-sc .xd-big{font:900 clamp(34px,4vw,52px)/1 var(--f-mono);color:var(--km,#2443c4)}
+.kh-pvm{margin:0;padding:10px 12px;border-radius:8px;background:var(--sunken);font-size:14px;line-height:1.45}
 .kh-lbl{margin:2px 0 -4px;font:700 13px var(--f-body,inherit);color:var(--muted)}
 .kh-tpl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch}
 .kh-tpl button{flex:none;display:grid;justify-items:center;gap:4px;width:92px;padding:5px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:600 12.5px var(--f-body,inherit);cursor:pointer}
@@ -1636,6 +1648,7 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
       <div id="gt_ds" class="stack gdyn" hidden></div>
       <div id="gt_xf" class="stack gdyn" hidden></div>
       <div id="gt_kt" class="stack gdyn" hidden></div>
+      <div id="gt_xd" class="stack gdyn" hidden></div>
       <div id="gt_hs" class="stack" hidden>
       <div class="import" id="rosActions" hidden>
         <div class="btnrow">
@@ -2877,12 +2890,12 @@ function renderClass(force) {
   $('#clsSummary').textContent = lop ? `Lớp ${lop} · ${R.length ? R.length + ' em' : 'chưa có danh sách'} · ${T.length} bài kiểm tra`
     : names.length ? `${names.length} lớp · chọn một lớp để xem học sinh, bài kiểm tra, sổ điểm, tiến bộ` : 'Tạo lớp, nhập danh sách để tự nhận học sinh theo SBD và theo dõi điểm nhiều bài';
   $('#stepClass').classList.toggle('done', R.length > 0);
-  if (!['ds', 'hs', 'kt', 'bai', 'so', 'tb', 'ss', 'nd', 'xf', 'tt'].includes(gTab)) gTab = 'ds';
+  if (!['ds', 'hs', 'kt', 'xd', 'bai', 'so', 'tb', 'ss', 'nd', 'xf', 'tt'].includes(gTab)) gTab = 'ds';
   $('#gTabs').hidden = true; $('#clsCards').hidden = false; $('#rosActions').hidden = !lop; $('#clsHead').hidden = !lop || gTab !== 'tt';
   $('#clsTop').hidden = !!lop; $('#stepClass').classList.toggle('cd-on', !!lop);
   const fab = $('#clsFab'); fab.hidden = !!lop && gTab !== 'ds'; fab.setAttribute('aria-label', lop ? `Tạo bài mới cho lớp ${lop}` : 'Thêm lớp mới');
   document.querySelectorAll('#gTabs [data-gtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.gtab === gTab)));
-  ['ds', 'hs', 'kt', 'bai', 'so', 'tb', 'ss', 'nd', 'xf'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
+  ['ds', 'hs', 'kt', 'xd', 'bai', 'so', 'tb', 'ss', 'nd', 'xf'].forEach(t => { $('#gt_' + t).hidden = !lop || t !== gTab; });
   $('#gbStore').innerHTML = gbStoreNote();
   if (openPaneId !== 'cls' && !force) return;
   const a = document.activeElement;
@@ -2890,7 +2903,7 @@ function renderClass(force) {
   renderClsCards(names, lop);
   if (!lop) return;
   renderClsHead();
-  ({ ds: renderDs, kt: renderKh, hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp, nd: renderNd, xf: renderXf, tt: () => {} })[gTab]();
+  ({ ds: renderDs, kt: renderKh, xd: renderXd, hs: renderHs, bai: renderTestsTab, so: renderBook, tb: renderProg, ss: renderCmp, nd: renderNd, xf: renderXf, tt: () => {} })[gTab]();
 }
 /* ---------- Nhập điểm: danh sách chuẩn (STT + họ tên), ghép điểm từ Excel theo tên, xuất bảng tổng hợp ---------- */
 const ND = { stu: '', lop: null, std: null, stdPaste: false, stdAll: false, sc: null, scPaste: false, saved: null };
@@ -3185,7 +3198,7 @@ function renderNd() {
     </section>
     <section class="qr-step${sv ? ' focus' : ''}" id="ndOut">
       <h4><span class="qr-n">3</span>Bảng điểm tổng hợp lớp ${esc(lop)}</h4>
-      ${sv ? `<p class="nd-ok">Đã lưu vào sổ điểm: ${sv.cols.map(c => `<b>${esc(c.ten)}</b> (${c.n} em${c.upd ? ', cập nhật cột có sẵn' : ''})`).join(', ')}.</p>` : ''}
+      ${sv ? `<p class="nd-ok">Đã lưu vào sổ điểm: ${sv.cols.map(c => `<b>${esc(c.ten)}</b> (${c.n} em${c.upd ? ', cập nhật cột có sẵn' : ''})`).join(', ')}.</p><div class="btnrow">${sv.cols.map(c => `<button class="btn primary-soft" type="button" data-xdgo="${esc(c.id)}">Vinh danh &amp; động viên: ${esc(c.ten)}</button>`).join('')}</div>` : ''}
       <p class="hint">${R.length} em · ${T.length} cột điểm, xếp theo danh sách chuẩn. Điểm lưu sẵn trong sổ điểm của app; file Excel có cột STT, Họ và tên, từng cột điểm kèm ghi chú và TB môn.</p>
       ${T.length ? `<ul class="nd-cols">${cols}</ul>` : ''}
       <div class="btnrow"><button class="btn primary" type="button" data-nd="xlsx"${T.length ? '' : ' disabled'}>Xuất bảng điểm tổng hợp (Excel)</button><button class="btn" type="button" data-nd="so"${T.length ? '' : ' disabled'}>Xem sổ điểm</button></div>
@@ -3223,6 +3236,7 @@ function clsCardHtml(c) {
 function clsKhoi(n) { const m = String(n).match(/^(\d{1,2})/); return m ? m[1] : ''; }
 const CD_TILES = [
   ['kt', 'Khen thưởng', '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'],
+  ['xd', 'Xem điểm', '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>'],
   ['hs', 'Học sinh', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M17 8v6M14 11h6"/>'],
   ['nd', 'Nhập điểm', '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'],
   ['so', 'Sổ điểm', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
@@ -3761,15 +3775,149 @@ function khCgShow(lop) {
   document.body.append(ov); try { ov.requestFullscreen && ov.requestFullscreen().catch(() => {}); } catch (e) {}
 }
 
-function khPreview(c, name, title) {
+/* ---- Xem điểm: vinh danh điểm cao từng đợt, động viên điểm chưa đạt, ảnh riêng từng em gửi Zalo ---- */
+const XD = { tid: '' };
+const xdCfg = () => Object.assign({ top: 't5', low: 5, showLow: false }, cfg.xd || {});
+const xdSet = o => { cfg.xd = Object.assign(xdCfg(), o); saveCfg(); };
+const xdTests = lop => gbTests(lop).slice().sort((a, b) => String(b.ngay || '').localeCompare(String(a.ngay || '')) || (b.created || 0) - (a.created || 0));
+function xdRows(t) {
+  const ix = gbIndex(t);
+  const L = gbStudents(t.lop, [t]).map(st => ({ st, d: gbGet(ix, st)?.d })).filter(r => r.d != null && r.d !== '' && isFinite(r.d)).map(r => ({ st: r.st, d: +r.d }))
+    .sort((a, b) => b.d - a.d || (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
+  L.forEach((r, i) => { r.rank = i && L[i - 1].d === r.d ? L[i - 1].rank : i + 1; });
+  return L;
+}
+const XD_TOP = [['t3', 'Top 3'], ['t5', 'Top 5'], ['t10', 'Top 10'], ['g8', 'Từ 8 điểm'], ['g9', 'Từ 9 điểm']];
+function xdTop(L, m) { if (m[0] === 'g') { const g = +m.slice(1); return L.filter(r => r.d >= g); } const n = +m.slice(1); return L.filter(r => r.rank <= n); }
+const xdLow = (L, low) => L.filter(r => r.d < low).sort((a, b) => (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
+const xdLvl = d => d >= 9 ? 'Xuất sắc' : d >= 8 ? 'Giỏi' : d >= 6.5 ? 'Khá' : d >= 5 ? 'Đạt' : 'Cần cố gắng';
+const xdCls = d => d >= 8 ? 'g' : d >= 6.5 ? 'k' : d >= 5 ? 'tb' : 'y';
+function openXd(tid) {
+  const t = GB.tests.get(tid); if (!t) return;
+  XD.tid = tid; gTab = 'xd';
+  if (cfg.curClass !== t.lop && cfg.classes[t.lop]) { cfg.curClass = t.lop; cfg.rep.lop = t.lop; saveCfg(); rematchAll(false); }
+  openPane('cls'); renderAll(); renderClass(true); $('#stepClass .panel-body')?.scrollTo({ top: 0 });
+}
+function renderXd() {
+  const lop = cfg.curClass, T = xdTests(lop), box = $('#gt_xd');
+  if (!T.length) { box.innerHTML = '<div class="empty">Lớp chưa có điểm. Chấm bài rồi bấm <b>Lưu vào sổ điểm</b>, hoặc vào <b>Nhập điểm</b> để tải điểm từ Excel.</div>'; return; }
+  if (!T.some(t => t.id === XD.tid)) XD.tid = T[0].id;
+  const t = GB.tests.get(XD.tid), L = xdRows(t), st = gbStat(t), C = xdCfg(), th = khTheme(lop), cg = khCgTheme(lop);
+  const TOP = xdTop(L, C.top), LOW = xdLow(L, C.low);
+  const sc = r => `<span class="xd-s ${xdCls(r.d)}">${fmt(r.d)}</span>`;
+  box.innerHTML = `<label class="field"><span>Đợt kiểm tra</span><select id="xdSel">${T.map(x => `<option value="${esc(x.id)}"${x.id === t.id ? ' selected' : ''}>${esc(x.ten)} · ${fmtD(x.ngay) || 'chưa ghi ngày'} · ${esc(LOAI[x.loai] || '')}</option>`).join('')}</select></label>
+    <div class="stats"><div class="stat"><b>${f1(st.avg)}</b><span>trung bình</span></div><div class="stat"><b>${st.n ? fmt(st.max) : '—'}</b><span>cao nhất</span></div><div class="stat"><b>${st.n ? fmt(st.min) : '—'}</b><span>thấp nhất</span></div><div class="stat"><b>${st.n ? Math.round(st.pass * 100) + '%' : '—'}</b><span>từ 5 điểm</span></div></div>
+    ${st.n ? histHtml(st) : ''}
+    <section class="kh-per xd-top"><div class="kh-ph"><h5>${khIcSvg(th, 28)} Vinh danh điểm cao</h5></div>
+      <div class="kh-chips" role="radiogroup" aria-label="Chọn em được vinh danh">${XD_TOP.map(([k, tx]) => `<button type="button" role="radio" data-xdtop="${k}" aria-checked="${C.top === k}">${tx}</button>`).join('')}</div>
+      ${TOP.length ? `<ol class="kh-mini">${TOP.map(r => `<li><button type="button" data-xdone="${esc(stKey(r.st))}"><span class="kh-rk">${r.rank}</span><b>${esc(r.st.ten)}</b>${r.rank <= 3 ? `<span class="xd-md m${r.rank}" aria-hidden="true">${khIcSvg(th, 18)}</span>` : '<span></span>'}${sc(r)}</button></li>`).join('')}</ol>` : `<p class="hint">Chưa có em nào ${C.top === 'g9' ? 'từ 9 điểm' : 'từ 8 điểm'} ở đợt này. Thầy chọn Top 3 hoặc Top 5.</p>`}
+      <div class="btnrow"><button class="btn primary" type="button" data-xd="imgtop"${TOP.length ? '' : ' disabled'}>Ảnh vinh danh điểm cao</button><button class="btn" type="button" data-xd="showtop"${TOP.length ? '' : ' disabled'}>Chiếu lên bảng</button><button class="btn" type="button" data-xd="msgtop"${TOP.length ? '' : ' disabled'}>Sao chép tin nhắn</button></div></section>
+    <section class="kh-per kg-cg xd-low"><div class="kh-ph"><h5>${khIcSvg(cg, 28)} Động viên</h5><div class="seg kh-pseg xd-lseg" role="radiogroup">${[[5, 'Dưới 5'], [6.5, 'Dưới 6,5']].map(([v, tx]) => `<button type="button" role="radio" data-xdlow="${v}" aria-checked="${C.low === v}">${tx}</button>`).join('')}</div></div>
+      ${LOW.length ? `<ol class="kh-mini">${LOW.map(r => `<li><button type="button" data-xdone="${esc(stKey(r.st))}"><span class="kh-rk">${esc(r.st.stt || '')}</span><b>${esc(r.st.ten)}</b><span>${khIcSvg(cg, 20)}</span>${sc(r)}</button></li>`).join('')}</ol>
+        <label class="check"><input type="checkbox" id="xdShowLow"${C.showLow ? ' checked' : ''}> Ghi điểm trên ảnh và tin nhắn động viên</label>
+        <div class="btnrow"><button class="btn primary" type="button" data-xd="imglow">Ảnh động viên</button><button class="btn" type="button" data-xd="msglow">Sao chép tin nhắn</button></div>
+        <p class="hint">Mặc định ảnh động viên không ghi điểm, chỉ ghi tên và lời nhắn cố gắng, để các em không ngại khi gửi vào nhóm lớp.</p>`
+        : `<p class="hint">Không có em nào ${C.low === 5 ? 'dưới 5' : 'dưới 6,5'} điểm ở đợt này.</p>`}</section>
+    <details class="howto"><summary>Đổi mẫu ảnh, biểu tượng</summary>
+      <p class="kh-lbl">Biểu tượng khen</p><div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng khen">${Object.entries(KH_IC).map(([k, Tt]) => `<button type="button" role="radio" data-khic="${k}" aria-checked="${th === k}">${khIcSvg(k, 30)}<span>${Tt.t}</span></button>`).join('')}</div>
+      <p class="kh-lbl">Biểu tượng động viên</p><div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng động viên">${Object.entries(KH_XT).map(([k, Tt]) => `<button type="button" role="radio" data-khcgic="${k}" aria-checked="${cg === k}">${khIcSvg(k, 30)}<span>${Tt.t}</span></button>`).join('')}</div>
+      <p class="kh-lbl">Mẫu ảnh</p>${khTplHtml(lop, th, false)}</details>
+    <section class="xd-all"><h5>Điểm từng em <small>${L.length} em có điểm</small></h5><p class="hint">Chạm tên một em để tạo ảnh riêng gửi em hoặc phụ huynh qua Zalo: điểm cao thì chúc mừng, điểm chưa đạt thì động viên.</p>
+      <ol class="kh-mini">${L.map(r => `<li><button type="button" data-xdone="${esc(stKey(r.st))}"><span class="kh-rk">${r.rank}</span><b>${esc(r.st.ten)}${r.st.extra ? ' <small>(ngoài DS)</small>' : ''}</b><span class="xd-lv">${xdLvl(r.d)}</span>${sc(r)}</button></li>`).join('')}</ol></section>`;
+}
+// bảng ảnh dùng chung: bục 1-2-3 rồi hai cột
+function khImgBoard(lop, o) {
+  const tp = khTpl(lop), th = o.th, top = o.podium ? o.items.slice(0, 3) : [], rest = o.items.slice(top.length);
+  const W = 1080, y0 = o.sub ? 620 : 560, podH = top.length ? 450 : 0, rowH = 132, rows = Math.ceil(rest.length / 2), FG = tp === 'vuon' ? 360 : tp === 'bang' ? 270 : 250;
+  const H = Math.max(1350, y0 + podH + 30 + rows * rowH + FG);
+  const { c, x, T, P } = khBase(W, H, th, tp), card = (X, Y, w, h, r, i) => P.card(x, X, Y, w, h, r, i, T);
+  khIcDraw(x, th, W / 2, 200, 170); P.title(x, W, 300, o.title, T); khPill(x, W, 450, o.pill, T);
+  if (o.sub) { x.textAlign = 'center'; x.fillStyle = P.onBg || T.deep; khFit(x, o.sub, W - 160, 700, 32); x.fillText(o.sub, W / 2, 572); }
+  const cw = 300, gap = 24, X0 = (W - (cw * 3 + gap * 2)) / 2, pos = [1, 0, 2];
+  top.forEach((it, i) => {
+    const X = top.length === 1 ? (W - cw) / 2 : top.length === 2 ? (W / 2 - cw - gap / 2) + (i === 0 ? 0 : cw + gap) : X0 + pos[i] * (cw + gap);
+    const h = i === 0 ? 420 : 360, Y = y0 + podH - h - 20, rk = Math.min(3, it.rank || i + 1);
+    card(X, Y, cw, h, 30, i);
+    if (rk === 1 && tp !== 'bang') { x.strokeStyle = '#ffc83d'; x.lineWidth = 6; khRR(x, X + 3, Y + 3, cw - 6, h - 6, 28); x.stroke(); }
+    const [m1, m2] = KH_MED[rk - 1]; x.fillStyle = m1; x.beginPath(); x.arc(X + cw / 2, Y, 34, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = m2; x.stroke();
+    x.fillStyle = '#3d2400'; x.textAlign = 'center'; x.font = KH_F(900, 38); x.fillText(String(it.rank || i + 1), X + cw / 2, Y + 14);
+    khIcDraw(x, th, X + cw / 2, Y + (i === 0 ? 112 : 98), i === 0 ? 104 : 84);
+    x.fillStyle = '#1b1d24'; khFit(x, khGiven(it.ten), cw - 30, 900, i === 0 ? 54 : 46); x.fillText(khGiven(it.ten), X + cw / 2, Y + h - 168);
+    x.fillStyle = '#5b6070'; khFit(x, it.ten, cw - 30, 500, 24); x.fillText(it.ten, X + cw / 2, Y + h - 132);
+    x.font = KH_F(900, 46); const pw = Math.max(150, x.measureText(it.big).width + 50);
+    x.fillStyle = T.main; khRR(x, X + (cw - pw) / 2, Y + h - 112, pw, 66, 33); x.fill(); x.fillStyle = '#fff'; x.fillText(it.big, X + cw / 2, Y + h - 63);
+    x.fillStyle = T.deep; khFit(x, it.note || '', cw - 30, 800, 26); x.fillText(it.note || '', X + cw / 2, Y + h - 16);
+  });
+  const cw2 = 462, X1 = (W - cw2 * 2 - 24) / 2;
+  rest.forEach((it, j) => {
+    const X = X1 + (j % 2) * (cw2 + 24), Y = y0 + podH + 30 + Math.floor(j / 2) * rowH, big = it.big || '';
+    card(X, Y, cw2, rowH - 22, 24, j + 3); khIcDraw(x, th, X + 58, Y + (rowH - 22) / 2, 70);
+    x.font = KH_F(900, 44); const bw = big ? x.measureText(big).width + 30 : 0;
+    x.textAlign = 'left'; x.fillStyle = '#1b1d24'; khFit(x, it.ten, cw2 - 130 - bw, 800, 34); x.fillText(it.ten, X + 104, Y + 48);
+    x.fillStyle = '#5b6070'; khFit(x, it.note || '', cw2 - 130 - bw, 500, 22); x.fillText(it.note || '', X + 104, Y + 84);
+    if (big) { x.textAlign = 'right'; x.fillStyle = T.main; x.font = KH_F(900, 44); x.fillText(big, X + cw2 - 22, Y + 70); }
+  });
+  const fy = H - FG + 40; x.textAlign = 'center';
+  card(80, fy, W - 160, 130, 65, 1);
+  x.fillStyle = T.deep; khFit(x, o.foot, W - 260, 800, 36); x.fillText(o.foot, W / 2, fy + 58);
+  x.fillStyle = '#5b6070'; x.font = KH_F(500, 26); x.fillText([cfg.khenGv, o.foot2].filter(Boolean).join(' · '), W / 2, fy + 100);
+  return c;
+}
+const XD_TT = { leh: 'VINH DANH ĐIỂM CAO', bang: 'BẢNG VÀNG ĐIỂM CAO', may: 'NHỮNG NGÔI SAO ĐIỂM CAO', vuon: 'BÔNG HOA ĐIỂM TỐT', tem: 'HUY HIỆU ĐIỂM CAO' };
+const XD_CHUC = ['Chúc mừng các em đạt điểm cao!', 'Giỏi lắm! Tiếp tục giữ vững phong độ nhé!', 'Điểm cao nhờ chăm chỉ, chúc mừng các em!', 'Cả lớp cùng cố gắng như các bạn nhé!'];
+const XD_DV = ['Lần sau các em sẽ làm tốt hơn!', 'Ôn lại bài, chỗ nào chưa hiểu hỏi thầy cô nhé!', 'Mỗi lần kiểm tra là một lần tiến bộ. Cố lên!', 'Các em làm được mà, cố lên nhé!'];
+function xdImgTop(lop, t) {
+  const L = xdRows(t), TOP = xdTop(L, xdCfg().top), st = gbStat(t);
+  return khImgBoard(lop, { th: khTheme(lop), podium: true, title: XD_TT[khTpl(lop)], pill: `Lớp ${lop} · ${t.ten}`, sub: `${fmtDY(t.ngay)} · TB lớp ${f1(st.avg)} · ${TOP.length} bạn được vinh danh`,
+    items: TOP.map(r => ({ ten: r.st.ten, big: fmt(r.d), rank: r.rank, note: r.rank <= 3 ? (r.rank === 1 ? 'Điểm cao nhất' : xdLvl(r.d)) : xdLvl(r.d) })),
+    foot: KH_PICK(XD_CHUC), foot2: clsInfo(lop).mon ? 'Môn ' + clsInfo(lop).mon : '' });
+}
+function xdImgLow(lop, t) {
+  const C = xdCfg(), LOW = xdLow(xdRows(t), C.low);
+  return khImgBoard(lop, { th: khCgTheme(lop), podium: false, title: KH_CG_TT[khTpl(lop)], pill: `Lớp ${lop} · ${t.ten}`, sub: 'Các bạn ôn lại bài để lần kiểm tra sau đạt điểm tốt hơn nhé',
+    items: LOW.map(r => ({ ten: r.st.ten, big: C.showLow ? fmt(r.d) : '', note: C.showLow ? 'Mục tiêu lần sau: từ ' + fmt(Math.min(10, Math.max(5, Math.ceil(r.d + 1.5)))) + ' điểm' : 'Ôn lại kiến thức bài này' })),
+    foot: KH_PICK(XD_DV), foot2: 'Thầy cô luôn sẵn sàng giúp các em' });
+}
+function xdImgOne(lop, t, r, total) {
+  const d = r.d, good = d >= 5, tp = khTpl(lop), th = good ? khTheme(lop) : khCgTheme(lop), W = 1080, H = 1350, showSc = good || xdCfg().showLow;
+  const { c, x, T, P } = khBase(W, H, th, tp);
+  P.card(x, 70, 150, W - 140, H - 230, 40, 0, T); x.strokeStyle = T.main; x.lineWidth = 6; khRR(x, 92, 172, W - 184, H - 274, 30); x.stroke();
+  khIcDraw(x, th, W / 2, 290, 190);
+  const tt = d >= 8 ? 'CHÚC MỪNG!' : d >= 6.5 ? 'LÀM TỐT LẮM!' : d >= 5 ? 'CỐ GẮNG THÊM NHÉ!' : 'CỐ LÊN NÀO!';
+  KH_TPL[tp === 'bang' ? 'leh' : tp].title(x, W, 410, tt, T);
+  x.textAlign = 'center'; x.fillStyle = '#1b1d24'; khFit(x, r.st.ten, W - 260, 900, 76); x.fillText(r.st.ten, W / 2, 640);
+  x.fillStyle = '#5b6070'; x.font = KH_F(500, 30); x.fillText(`Lớp ${lop} · ${t.ten} · ${fmtDY(t.ngay)}`.slice(0, 64), W / 2, 694);
+  if (showSc) {
+    x.fillStyle = T.main; x.beginPath(); x.arc(W / 2, 830, 100, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = good && d >= 8 ? '#ffc83d' : T.deep; x.stroke();
+    x.fillStyle = '#fff'; khFit(x, fmt(d), 170, 900, 96); x.fillText(fmt(d), W / 2, 864);
+    x.fillStyle = T.deep; x.font = KH_F(800, 34); x.fillText(good ? `${xdLvl(d)} · hạng ${r.rank}/${total} của lớp` : 'Điểm lần này', W / 2, 980);
+  } else { for (let i = 0; i < 5; i++) khIcDraw(x, th, W / 2 + (i - 2) * 100, 830, i === 2 ? 110 : 74); }
+  const msg = d >= 9 ? KH_PICK(['Xuất sắc! Em là niềm tự hào của lớp!', 'Tuyệt vời! Giữ vững phong độ nhé!']) : d >= 8 ? KH_PICK(['Giỏi lắm! Tiếp tục cố gắng nhé!', 'Em làm bài rất tốt, chúc mừng em!'])
+    : d >= 6.5 ? 'Em làm khá tốt, cố thêm chút nữa để đạt điểm giỏi nhé!' : d >= 5 ? 'Em đã đạt, ôn kĩ thêm để lần sau điểm cao hơn nhé!' : KH_PICK(['Lần sau em sẽ làm tốt hơn. Ôn lại bài và hỏi thầy cô chỗ chưa hiểu nhé!', 'Đừng nản nhé! Ôn bài kĩ, lần sau em sẽ tiến bộ!']);
+  x.fillStyle = '#1b1d24'; const z = khFit(x, msg, W - 240, 700, 36);
+  if (z <= 26) { const w = msg.split(' '), half = Math.ceil(w.length / 2); x.font = KH_F(700, 34); x.fillText(w.slice(0, half).join(' '), W / 2, 1060); x.fillText(w.slice(half).join(' '), W / 2, 1108); }
+  else x.fillText(msg, W / 2, 1080);
+  x.fillStyle = '#5b6070'; x.font = KH_F(500, 26); x.fillText([cfg.khenGv, fmtDY(todayISO())].filter(Boolean).join(' · '), W / 2, 1205);
+  return c;
+}
+function xdShow(lop, t) {
+  const TOP = xdTop(xdRows(t), xdCfg().top), th = khTheme(lop), T = khIcT(th);
+  const ov = document.createElement('div'); ov.className = 'kh-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Vinh danh điểm cao'); ov.style.setProperty('--km', T.main); ov.style.background = T.bg;
+  ov.innerHTML = `<header>${khIcSvg(th, 96)}<h2>Vinh danh điểm cao · Lớp ${esc(lop)}</h2><p>${esc(t.ten)} · ${esc(fmtDY(t.ngay))}</p></header><div class="kh-sg">${TOP.map(r => `<div class="kh-sc ${r.rank <= 3 ? 'l4' : 'l3'}">${r.rank <= 3 ? `<span class="kh-md m${r.rank}">${r.rank}</span>` : ''}<b>${esc(r.st.ten)}</b><span class="xd-big">${fmt(r.d)}</span><span>${xdLvl(r.d)}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
+  ov.addEventListener('click', () => { ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+  document.body.append(ov); try { ov.requestFullscreen && ov.requestFullscreen().catch(() => {}); } catch (e) {}
+}
+
+function khPreview(c, name, title, msg) {
   c.toBlob(blob => {
     if (!blob) return; const url = URL.createObjectURL(blob), ov = document.createElement('div');
     ov.className = 'kh-prev'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', title);
-    ov.innerHTML = `<div class="kh-pv"><img alt="${esc(title)}" src="${url}"><div class="btnrow"><button class="btn primary" type="button" data-pv="share">Gửi Zalo, Messenger…</button><button class="btn" type="button" data-pv="save">Lưu ảnh</button><button class="btn" type="button" data-pv="x">Đóng</button></div><p class="hint">Trên điện thoại: bấm Gửi rồi chọn Zalo. Không thấy Zalo thì bấm Lưu ảnh, vào Zalo gửi ảnh từ thư viện.</p></div>`;
+    ov.innerHTML = `<div class="kh-pv"><img alt="${esc(title)}" src="${url}"><div class="btnrow"><button class="btn primary" type="button" data-pv="share">Gửi Zalo, Messenger…</button><button class="btn" type="button" data-pv="save">Lưu ảnh</button>${msg ? '<button class="btn" type="button" data-pv="msg">Sao chép lời nhắn</button>' : ''}<button class="btn" type="button" data-pv="x">Đóng</button></div>${msg ? `<p class="kh-pvm">${esc(msg)}</p>` : ''}<p class="hint">Trên điện thoại: bấm Gửi rồi chọn Zalo. Không thấy Zalo thì bấm Lưu ảnh, vào Zalo gửi ảnh từ thư viện.</p></div>`;
     const close = () => { ov.remove(); URL.revokeObjectURL(url); };
     ov.addEventListener('click', async e => {
       const b = e.target.closest('[data-pv]'); if (!b) { if (e.target === ov) close(); return; }
       if (b.dataset.pv === 'x') close();
+      else if (b.dataset.pv === 'msg') copyText(msg, 'Đã sao chép lời nhắn');
       else if (b.dataset.pv === 'save') saveFile(name, blob, 'Đã lưu ảnh');
       else { const f = new File([blob], name, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title }); } catch (err) { if (err && err.name !== 'AbortError') saveFile(name, blob, 'Đã lưu ảnh'); } }
@@ -3852,7 +4000,7 @@ function testCard(t) {
         <label class="field"><span>Ghi chú</span><input type="text" id="gtf_ghi" data-gtf="ghi" data-id="${esc(t.id)}" value="${esc(t.ghi || '')}" placeholder="VD: Chương II · đề 101" autocomplete="off"></label>
       </div>
       ${S.length ? `<details class="howto"><summary>Điểm từng em (${S.length})</summary><div class="ros"><div class="ros-wrap"><table><thead><tr><th>Hạng</th><th>SBD</th><th>Họ và tên</th><th>Điểm</th>${t.max && t.max !== 10 ? `<th>Gốc /${fmt(t.max)}</th>` : ''}<th>Xếp loại</th></tr></thead><tbody>${S.map((x, i) => `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(x.s.sbd)}</td><td>${esc(x.s.ten)}</td><td class="mono">${fmt(x.h.d)}</td>${t.max && t.max !== 10 ? `<td class="mono">${x.h.goc != null ? fmt(x.h.goc) : ''}</td>` : ''}<td>${vXepLoai(x.h.d, 10)}</td></tr>`).join('')}</tbody></table></div></div></details>` : ''}
-      <div class="btnrow"><button class="btn" type="button" data-gb="so">${t.loai === 'tay' ? 'Nhập điểm trong sổ' : 'Xem trong sổ điểm'}</button><button class="btn" type="button" data-gb="x1" data-id="${esc(t.id)}">Excel bài này</button><button class="btn danger" type="button" data-gb="del" data-id="${esc(t.id)}">Xóa bài</button></div>
+      <div class="btnrow"><button class="btn" type="button" data-gb="so">${t.loai === 'tay' ? 'Nhập điểm trong sổ' : 'Xem trong sổ điểm'}</button><button class="btn" type="button" data-gb="xd" data-id="${esc(t.id)}">Vinh danh &amp; động viên</button><button class="btn" type="button" data-gb="x1" data-id="${esc(t.id)}">Excel bài này</button><button class="btn danger" type="button" data-gb="del" data-id="${esc(t.id)}">Xóa bài</button></div>
     </div>`;
   }
   return h + '</article>';
@@ -9059,11 +9207,40 @@ $('#gt_kt').addEventListener('input', e => {
   if (t.id === 'khGv') { cfg.khenGv = t.value.trim(); khSaveSoon(); }
   else if (t.dataset.khnx && lop) { cfg.khenNx ||= {}; (cfg.khenNx[lop] ||= {})[t.dataset.khnx] = t.value; khSaveSoon(); }
 });
+$('#gt_xd').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'xdSel') { XD.tid = t.value; renderClass(true); }
+  else if (t.id === 'xdShowLow') { xdSet({ showLow: t.checked }); renderClass(true); }
+});
+$('#gt_xd').addEventListener('click', e => {
+  const lop = cfg.curClass, t = GB.tests.get(XD.tid); if (!lop || !t) return;
+  const rr = () => renderClass(true);
+  const tp = e.target.closest('[data-xdtop]'); if (tp) { xdSet({ top: tp.dataset.xdtop }); rr(); return; }
+  const lw = e.target.closest('[data-xdlow]'); if (lw) { xdSet({ low: +lw.dataset.xdlow }); rr(); return; }
+  const tq = e.target.closest('[data-khtpl]'); if (tq) { cfg.khenTpl ||= {}; cfg.khenTpl[lop] = tq.dataset.khtpl; saveCfg(); rr(); return; }
+  const ci = e.target.closest('[data-khcgic]'); if (ci) { cfg.khenCgIc ||= {}; cfg.khenCgIc[lop] = ci.dataset.khcgic; saveCfg(); rr(); return; }
+  const ic = e.target.closest('[data-khic]'); if (ic) { cfg.khenIcon ||= {}; cfg.khenIcon[lop] = ic.dataset.khic; saveCfg(); rr(); return; }
+  const one = e.target.closest('[data-xdone]'); if (one) {
+    const L = xdRows(t), r = L.find(z => stKey(z.st) === one.dataset.xdone); if (!r) return;
+    const tail = r.d >= 8 ? 'Chúc mừng em, tiếp tục phát huy nhé!' : r.d >= 5 ? 'Em ôn kĩ thêm để lần sau điểm cao hơn nhé!' : 'Em ôn lại bài, chỗ nào chưa hiểu hỏi thầy cô nhé. Lần sau em sẽ làm tốt hơn!';
+    const msg = r.d >= 5 ? `Chúc mừng em ${r.st.ten} đạt ${fmt(r.d)} điểm bài ${t.ten}${t.ngay ? ' (' + fmtDY(t.ngay) + ')' : ''}, xếp hạng ${r.rank}/${L.length} lớp ${lop}. ${tail}`
+      : `Em ${r.st.ten} ơi, bài ${t.ten}${t.ngay ? ' (' + fmtDY(t.ngay) + ')' : ''} em được ${fmt(r.d)} điểm. ${tail}`;
+    khFonts().then(() => khPreview(xdImgOne(lop, t, r, L.length), `diem-${slug(r.st.ten)}-${slug(t.ten)}.png`, 'Ảnh gửi học sinh', msg)); return;
+  }
+  const b = e.target.closest('[data-xd]'); if (!b || b.disabled) return;
+  const a = b.dataset.xd, C = xdCfg(), L = xdRows(t);
+  if (a === 'imgtop') khFonts().then(() => khPreview(xdImgTop(lop, t), `vinh-danh-diem-cao-${slug(lop)}-${slug(t.ten)}.png`, 'Ảnh vinh danh điểm cao'));
+  else if (a === 'imglow') khFonts().then(() => khPreview(xdImgLow(lop, t), `dong-vien-${slug(lop)}-${slug(t.ten)}.png`, 'Ảnh động viên'));
+  else if (a === 'showtop') xdShow(lop, t);
+  else if (a === 'msgtop') { const TOP = xdTop(L, C.top); copyText(`Lớp ${lop} · ${t.ten}${t.ngay ? ' (' + fmtDY(t.ngay) + ')' : ''}\nChúc mừng các bạn đạt điểm cao:\n${TOP.map(r => `${r.rank}. ${r.st.ten}: ${fmt(r.d)} điểm`).join('\n')}\nCả lớp cùng cố gắng như các bạn nhé!${cfg.khenGv ? '\n' + cfg.khenGv : ''}`, 'Đã sao chép tin nhắn vinh danh'); }
+  else if (a === 'msglow') { const LOW = xdLow(L, C.low); copyText(`Lớp ${lop} · ${t.ten}${t.ngay ? ' (' + fmtDY(t.ngay) + ')' : ''}\nCác bạn cần cố gắng hơn ở lần kiểm tra sau: ${LOW.map(r => C.showLow ? `${r.st.ten} (${fmt(r.d)})` : r.st.ten).join(', ')}.\nCác em ôn lại bài, chỗ nào chưa hiểu hỏi thầy cô nhé. Lần sau sẽ làm tốt hơn!${cfg.khenGv ? '\n' + cfg.khenGv : ''}`, 'Đã sao chép tin nhắn động viên'); }
+});
 $('#clsFab').addEventListener('click', () => {
   if (!cfg.curClass) { const bx = $('#clsNewBox'); if (bx.hidden) $('#clsNew').click(); $('#stepClass .panel-body').scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => $('#clsNewName')?.focus(), 120); return; }
   openPane('bai'); setTimeout(() => { const t = $('#bnTen'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); } }, 150);
 });
 $('#gt_nd').addEventListener('click', async e => {
+  const xg = e.target.closest('[data-xdgo]'); if (xg) { XD.tid = xg.dataset.xdgo; gTab = 'xd'; renderClass(true); $('#stepClass .panel-body')?.scrollTo({ top: 0 }); return; }
   const b = e.target.closest('[data-nd]'); if (!b || b.disabled) return;
   const a = b.dataset.nd, lop = cfg.curClass;
   if (a === 'stdfile') $('#ndStdIn').click();
@@ -9147,6 +9324,7 @@ $('#stepClass').addEventListener('click', e => {
     setTimeout(() => document.querySelector(`[data-gcell^="${attrQ(nt.id)}|"]`)?.focus(), 50);
   }
   else if (act === 'xlsx') gbXlsx(lop).catch(err => toast(err?.message || 'Không tạo được file Excel'));
+  else if (act === 'xd' && t) { XD.tid = t.id; gTab = 'xd'; renderClass(true); $('#stepClass .panel-body')?.scrollTo({ top: 0 }); }
   else if (act === 'x1' && t) gbXlsxOne(t).catch(err => toast(err?.message || 'Không tạo được file Excel'));
   else if (act === 'so') { gTab = 'so'; renderClass(true); }
   else if (act === 'del' && t) { gOpen = ''; gbDel(t.id); toast(`Đã xóa “${t.ten}” khỏi sổ điểm`, { label: 'Hoàn tác', fn: () => gbPut(t) }); }
@@ -9501,7 +9679,8 @@ const TA_IC = {
   key: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
   info: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
-  del: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'
+  del: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  xd: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>'
 };
 function todoActHtml(p) {
   const b = p.b, id = esc(b.id), has = p.ses > 0 || p.saved > 0;
@@ -9510,7 +9689,7 @@ function todoActHtml(p) {
   const arm = todoDel === b.id;
   return `<li class="todo-act"><div class="ta-grid">
       ${has ? bt('kq', 'Xem kết quả') : ''}${bt('scan', p.cur ? 'Quét phiếu' : has ? 'Chấm tiếp' : 'Chấm bài này')}${bt('key', p.keyOk ? 'Sửa đáp án' : 'Nhập đáp án', p.keyOk ? '' : 'hl')}
-      ${has ? bt('save', svT, p.unsaved || !p.saved ? 'hl' : '') : ''}${bt('info', 'Sửa tên, lớp, ngày')}${bt('del', 'Xóa bài', 'danger')}</div>
+      ${has ? bt('save', svT, p.unsaved || !p.saved ? 'hl' : '') : ''}${p.T.length ? bt('xd', 'Vinh danh &amp; động viên') : ''}${bt('info', 'Sửa tên, lớp, ngày')}${bt('del', 'Xóa bài', 'danger')}</div>
     ${arm ? `<div class="ta-del"><p><b>Xóa bài “${esc(b.ten || 'chưa đặt tên')}”${b.lop ? ' lớp ' + esc(b.lop) : ''}?</b> ${p.T.length ? `Sổ điểm đang có ${p.T.length > 1 ? p.T.length + ' cột' : 'cột'} điểm của bài này.` : 'Bài chưa có điểm trong sổ.'} Xóa xong vẫn bấm Hoàn tác được.</p>
       <div class="btnrow">${p.T.length ? '<button class="btn" type="button" data-ta="delok" data-id="' + id + '">Xóa bài, giữ điểm trong sổ</button><button class="btn danger" type="button" data-ta="delall" data-id="' + id + '">Xóa bài và điểm trong sổ</button>' : '<button class="btn danger" type="button" data-ta="delok" data-id="' + id + '">Xóa bài</button>'}<button class="btn" type="button" data-ta="delx" data-id="${id}">Thôi</button></div></div>` : ''}
     <p class="ta-note">${esc(baiStruct(b))} · ${(b.keys || []).length} mã đề${b.created ? ' · tạo ' + tShort(b.created) : ''}${p.saved ? ` · sổ điểm: ${p.saved}${p.n ? '/' + p.n : ''} em` : ''}</p></li>`;
@@ -9571,6 +9750,7 @@ $('#todo').addEventListener('click', e => {
     else if (k === 'scan') use().then(ok => { if (!ok) return; const b = baiCur(); if (b && !baiKeyOk(b)) { openPane('key'); toast('Bài chưa đủ đáp án. Thầy nhập đáp án trước khi quét.'); } else openScanner(); });
     else if (k === 'key') use().then(ok => { if (ok) openPane('key'); });
     else if (k === 'save') use().then(ok => { if (ok) tnSave(); });
+    else if (k === 'xd') { const T = GB.ready ? [...GB.tests.values()].filter(t => t.bai === id).sort((a, c) => (c.created || 0) - (a.created || 0)) : []; if (T[0]) openXd(T[0].id); }
     else if (k === 'info') use().then(ok => { if (ok) { openPane('bai'); setTimeout(() => $('#bcTen')?.focus(), 150); } });
     else if (k === 'del') { todoDel = todoDel === id ? '' : id; renderTodo(); }
     else if (k === 'delx') { todoDel = ''; renderTodo(); }
@@ -10007,7 +10187,7 @@ function tnCardHtml() {
   const last = TN_LAST[cfg.curBai], L = x.ch.length ? x.ch : (last && Date.now() - last.at < 36e5 ? last.ch : []);
   const lst = L.length ? `<div class="tn-ch"><span>${x.ch.length ? 'Điểm thay đổi (thang 10)' : 'Lần sửa đáp án vừa rồi, sổ đã cập nhật'}:</span><ul>${L.slice(0, 8).map(c => `<li>${esc(c.ten || 'SBD ' + c.sbd)} <s>${sc(c.from)}</s> → <b>${sc(c.to)}</b></li>`).join('')}${L.length > 8 ? `<li>… và ${L.length - 8} em nữa</li>` : ''}</ul></div>` : '';
   return `<section class="tn-card" id="tnCard" data-need="${x.need}"><p class="tn-st">${st}</p>${lst}
-    <div class="btnrow">${btn}<button class="btn" type="button" data-tn="more">Chấm tiếp</button><button class="btn" type="button" data-tn="key">Sửa đáp án</button></div>
+    <div class="btnrow">${btn}<button class="btn" type="button" data-tn="more">Chấm tiếp</button><button class="btn" type="button" data-tn="key">Sửa đáp án</button><button class="btn" type="button" data-tn="xd">Vinh danh &amp; động viên</button></div>
     <p class="hint">Sửa đáp án thì điểm tự tính lại${x.t ? ' và sổ điểm tự cập nhật (trừ ô thầy sửa tay)' : ''}. Lần sau mở lại bài ở trang chủ, mục Bài cần chấm.</p></section>`;
 }
 document.addEventListener('click', e => {
@@ -10015,6 +10195,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.tn;
   if (a === 'save') { b.disabled = true; tnSave().finally(() => { b.disabled = false; }); return; }
   if (a === 'key') { openPane('key'); return; }
+  if (a === 'xd') { const t0 = tnTest(cfg.curBai); if (t0 && !tnState()?.need) { openXd(t0.id); return; } b.disabled = true; tnSave().then(() => { const t1 = tnTest(cfg.curBai); if (t1) openXd(t1.id); }).finally(() => { b.disabled = false; }); return; }
   if (a === 'more') { closePane(); if (!$('#ov2').hidden) closeSummary(); setTimeout(() => { const q = $('#quick'); if (q) q.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); toast('Quét hoặc tải thêm phiếu, điểm cộng vào bài này'); }
 });
 
@@ -10640,7 +10821,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-1843';
+var APP_VER = '2026.12.19-1853';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
