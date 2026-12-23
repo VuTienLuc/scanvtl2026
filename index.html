@@ -4474,8 +4474,13 @@ function ensurePdf() {
   return pdfReady || (pdfReady = (async () => {
     if (!window.pdfjsLib) await loadScript(PDF_CDN + 'pdf.min.js');
     if (!window.pdfjsLib) throw new Error('Không tải được thư viện đọc PDF. Kiểm tra mạng rồi thử lại.');
-    if (webMode()) pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href;
-    else { pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_CDN + 'pdf.worker.min.js'; if (!window.pdfjsWorker) await loadScript(PDF_CDN + 'pdf.worker.min.js'); }
+    if (webMode()) {   // có tệp worker cùng trang (trong bộ nhớ ngoại tuyến hoặc trên mạng) thì dùng Web Worker riêng
+      let ok = false;
+      try { const r = await fetch('lib/pdf.worker.min.js', { cache: 'force-cache' }); ok = r.ok && /javascript/i.test(r.headers.get('content-type') || ''); } catch (e) {}
+      if (ok) { pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href; return window.pdfjsLib; }
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_CDN + 'pdf.worker.min.js';
+    if (!window.pdfjsWorker) await loadScript(PDF_CDN + 'pdf.worker.min.js');
     return window.pdfjsLib;
   })().catch(e => { pdfReady = null; throw e; }));
 }
@@ -11294,7 +11299,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.23-1723';
+var APP_VER = '2026.12.23-1726';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }

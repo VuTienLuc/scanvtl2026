@@ -1,4 +1,4 @@
-/* Chấm Phiếu VTL · service worker · bản 2026.12.23-1723
+/* Chấm Phiếu VTL · service worker · bản 2026.12.23-1726
    Giúp app mở và chấm được khi mất mạng:
    - trang chính: lấy bản mới trên mạng trước, mất mạng (hoặc mạng quá chậm) thì dùng bản đã lưu trong máy;
    - thư viện đọc PDF (phần giải mã chạy riêng ở lib/pdf.worker.min.js), Excel, Word, xuất PDF, nén zip, mã QR: tải sẵn một lần, sau đó dùng trong máy;
