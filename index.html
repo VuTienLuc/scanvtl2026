@@ -2577,8 +2577,6 @@ function deGet_(b) {
 
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -4304,6 +4302,11 @@ function flags(sh) {
 }
 
 const canvasBlob = (c, q = 0.86) => new Promise(res => c.toBlob(b => res(b), 'image/jpeg', q));
+// Nhường máy giữa các bước nặng để màn hình vẫn vẽ lại, vẫn nhận chạm (Safari không báo "Trang không phản hồi").
+// Dùng MessageChannel thay setTimeout: không bị chậm lại khi tab ở nền.
+const yieldUI = (() => { const ch = new MessageChannel(), q = []; ch.port1.onmessage = () => { const f = q.shift(); if (f) f(); }; return () => new Promise(r => { q.push(r); ch.port2.postMessage(0); }); })();
+// trả bộ nhớ của ảnh vẽ tạm ngay, không chờ dọn rác (iPhone/iPad dễ tràn bộ nhớ ảnh khi mở PDF nhiều trang)
+const freeCanvas = c => { try { if (c && c.width) { c.width = 0; c.height = 0; } } catch (e) {} };
 function crop(src, y0, y1) {
   const c = document.createElement('canvas'); const h = Math.round(src.height * (y1 - y0));
   c.width = src.width; c.height = h;
@@ -4314,26 +4317,27 @@ async function addCanvas(c, name, noQ) {
   const Q = noQ ? null : imgQual(c, c._srcPx);
   const t = document.createElement('canvas'); const tw = 220; t.width = tw; t.height = Math.round(c.height * tw / c.width);
   t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+  const thumb = t.toDataURL('image/jpeg', 0.7); freeCanvas(t);
   const full = await canvasBlob(c);
-  const [top, bot] = await Promise.all([canvasBlob(crop(c, 0, 0.56)), canvasBlob(crop(c, 0.44, 1))]);
+  const c1 = crop(c, 0, 0.56), c2 = crop(c, 0.44, 1);
+  const [top, bot] = await Promise.all([canvasBlob(c1), canvasBlob(c2)]); freeCanvas(c1); freeCanvas(c2);
   const url0 = URL.createObjectURL(full);
-  sheets.push({ id: ++uid, sid: newSid(), name, full, top, bot, url: url0, _psFullUrl: url0, thumb: t.toDataURL('image/jpeg', 0.7),
+  sheets.push({ id: ++uid, sid: newSid(), name, full, top, bot, url: url0, _psFullUrl: url0, thumb,
     simg: syncImg(c), status: 'wait', data: null, err: '', ...(Q && Q.q.length ? { q: Q.q } : {}), ...(Q && Q.v.length ? { qv: Q.v } : {}) });
 }
 function newSid() { try { return crypto.randomUUID().replace(/-/g, '').slice(0, 20); } catch (e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } }
 function syncImg(c) {   // ảnh 560px gửi cho máy khác, gọn dưới 45.000 ký tự
   const w = Math.min(560, c.width), x = document.createElement('canvas'); x.width = w; x.height = Math.round(c.height * w / c.width);
   x.getContext('2d').drawImage(c, 0, 0, x.width, x.height);
-  for (const q of [0.62, 0.5, 0.4, 0.3]) { const u = x.toDataURL('image/jpeg', q); if (u.length < 45000) return u; }
-  return '';
+  try { for (const q of [0.62, 0.5, 0.4, 0.3]) { const u = x.toDataURL('image/jpeg', q); if (u.length < 45000) return u; } return ''; }
+  finally { freeCanvas(x); }
 }
-function whiteCanvas(w, h) {
+function whiteCanvas(w, h, rd) {   // rd: ảnh app sẽ đọc điểm ảnh nhiều lần (trang PDF, ảnh phiếu, khung hình camera) → giữ ở bộ nhớ thường, Safari đọc lại từ GPU rất chậm
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return c;
+  const g = c.getContext('2d', rd ? { willReadFrequently: true } : undefined); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return c;
 }
 async function addPdf(file) {
-  if (!window.pdfjsLib) throw new Error('Không tải được thư viện đọc PDF. Kiểm tra mạng rồi tải lại trang.');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  await ensurePdf();
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
   for (let p = 1; p <= pdf.numPages; p++) {
     setBar(`Đang mở ${file.name}`, `Trang ${p}/${pdf.numPages}`);
@@ -4341,25 +4345,36 @@ async function addPdf(file) {
     const v1 = page.getViewport({ scale: 1 });
     const scale = Math.min(3, 1700 / Math.max(v1.width, v1.height) * (v1.height > v1.width ? 1.18 : 1));
     const vp = page.getViewport({ scale });
-    const c = whiteCanvas(Math.ceil(vp.width), Math.ceil(vp.height));
+    const c = whiteCanvas(Math.ceil(vp.width), Math.ceil(vp.height), true);
     await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    try { page.cleanup(); } catch (e) {}
     await addSheetCanvas(c, pdf.numPages > 1 ? `${file.name} · tr.${p}` : file.name);
+    freeCanvas(c);
     renderSheets();
+    await yieldUI();
   }
+  try { pdf.destroy(); } catch (e) {}
 }
 async function addImage(file) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch (e) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Ảnh không mở được')); im.src = URL.createObjectURL(file); }); }
   const w = bmp.width, h = bmp.height, k = Math.min(1, 2000 / Math.max(w, h));
-  const c = whiteCanvas(Math.round(w * k), Math.round(h * k));
+  const c = whiteCanvas(Math.round(w * k), Math.round(h * k), true);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  try { bmp.close?.(); } catch (e) {}
   await addSheetCanvas(c, file.name);
+  freeCanvas(c);
   renderSheets();
+  await yieldUI();
 }
 async function addSheetCanvas(c, name) {
-  if (omrOn()) return (await omrAdd(c, name)).sh;
-  await addCanvas(flatten(c), name); return sheets[sheets.length - 1];
+  if (omrOn()) { const { sh, res } = await omrAdd(c, name); if (res?.canvas && res.canvas !== c) freeCanvas(res.canvas); return sh; }
+  await yieldUI();
+  const f = flatten(c);
+  await yieldUI();
+  await addCanvas(f, name); if (f !== c) freeCanvas(f);
+  return sheets[sheets.length - 1];
 }
 let loading = false;
 async function addFiles(list, quiet) {
@@ -4449,6 +4464,21 @@ let sampleFn = null, maxImgs = 0, engineProbe = true, downloadsCap = null, mcpCa
 const inClaude = !!(window.claude && window.claude.use);
 /* ---------- Dùng khi mất mạng: lưu app và thư viện trong máy (service worker), báo khi mất mạng ---------- */
 const swOn = () => 'serviceWorker' in navigator && location.protocol === 'https:' && !inClaude && !/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
+// Thư viện đọc PDF: nạp khi cần (mở app nhanh hơn).
+// Bản web: giải mã trang PDF trong Web Worker riêng (lib/pdf.worker.min.js cùng trang), màn hình không bị đơ khi mở PDF nhiều trang.
+// Trong Claude: nạp worker vào trang như trước.
+const PDF_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const webMode = () => location.protocol === 'https:' && !inClaude && !/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
+let pdfReady = null;
+function ensurePdf() {
+  return pdfReady || (pdfReady = (async () => {
+    if (!window.pdfjsLib) await loadScript(PDF_CDN + 'pdf.min.js');
+    if (!window.pdfjsLib) throw new Error('Không tải được thư viện đọc PDF. Kiểm tra mạng rồi thử lại.');
+    if (webMode()) pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href;
+    else { pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_CDN + 'pdf.worker.min.js'; if (!window.pdfjsWorker) await loadScript(PDF_CDN + 'pdf.worker.min.js'); }
+    return window.pdfjsLib;
+  })().catch(e => { pdfReady = null; throw e; }));
+}
 function swReg() { navigator.serviceWorker.register('sw.js').then(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {} }).catch(() => {}); }
 if (swOn()) { if (document.readyState === 'complete') swReg(); else addEventListener('load', swReg); }
 function renderOff() {
@@ -4795,6 +4825,7 @@ function imgQual(c, srcPx) {
     if (sharp < 30) q.push('mo');
     const S = Math.min(L, srcPx || L);
     if (S < 900) q.push('nho');
+    freeCanvas(x);
     return { q, v: [sharp, white, S] };
   } catch (e) { return { q: [], v: [] }; }
 }
@@ -4804,8 +4835,9 @@ async function shHalves(sh) {   // phiếu khôi phục từ phiên trước ch�
   if (sh.top && sh.bot) return true;
   if (!(sh.full instanceof Blob)) return false;
   try {
-    const c = await blobCanvas(sh.full);
-    [sh.top, sh.bot] = await Promise.all([canvasBlob(crop(c, 0, 0.56)), canvasBlob(crop(c, 0.44, 1))]);
+    const c = await blobCanvas(sh.full), c1 = crop(c, 0, 0.56), c2 = crop(c, 0.44, 1);
+    [sh.top, sh.bot] = await Promise.all([canvasBlob(c1), canvasBlob(c2)]);
+    [c, c1, c2].forEach(freeCanvas);
     return true;
   } catch (e) { return false; }
 }
@@ -6716,18 +6748,37 @@ function homography(P, Q) {   // P: điểm đích, Q: điểm nguồn → H v�
 function warpQuad(src, quad, outW) {
   const [tl, tr, br, bl] = quad, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const wq = (D(tl, tr) + D(bl, br)) / 2, hq = (D(tl, bl) + D(tr, br)) / 2;
-  const W = outW || 1240, m = Math.round(W * 0.022), Wi = W - 2 * m, H = Math.round(Wi * hq / wq) + 2 * m;
+  const W = outW || 1240, m = Math.round(W * 0.022), Wi = W - 2 * m, H = Math.round(Wi * hq / wq) + 2 * m, Hi = H - 2 * m;
   if (!isFinite(H) || H < 200 || H > 4000) return src;
-  const h = homography([[m, m], [W - m, m], [W - m, H - m], [m, H - m]], [tl, tr, br, bl]);
-  const sw = src.width, sh = src.height, sd = src.getContext('2d').getImageData(0, 0, sw, sh).data;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
-  const ox = out.getContext('2d'), od = ox.createImageData(W, H), o = od.data;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const den = h[6] * x + h[7] * y + 1, u = (h[0] * x + h[1] * y + h[2]) / den, v = (h[3] * x + h[4] * y + h[5]) / den;
-    const k = (y * W + x) * 4; o[k + 3] = 255;
-    if (u < 0 || v < 0 || u >= sw - 1 || v >= sh - 1) { o[k] = o[k + 1] = o[k + 2] = 255; continue; }
-    const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, i0 = (y0 * sw + x0) * 4, i1 = i0 + sw * 4;
-    for (let c = 0; c < 3; c++) o[k + c] = (sd[i0 + c] * (1 - fx) + sd[i0 + 4 + c] * fx) * (1 - fy) + (sd[i1 + c] * (1 - fx) + sd[i1 + 4 + c] * fx) * fy;
+  const ox = out.getContext('2d');
+  // Phiếu quét (máy photo, PDF) gần như hình bình hành: vẽ thẳng bằng canvas, nhanh gấp nhiều lần vòng lặp từng điểm ảnh.
+  const e1 = [tr[0] - tl[0], tr[1] - tl[1]], e2 = [bl[0] - tl[0], bl[1] - tl[1]], det = e1[0] * e2[1] - e2[0] * e1[1];
+  const dev = D([tr[0] + bl[0] - tl[0], tr[1] + bl[1] - tl[1]], br) * Wi / wq;   // góc thứ 4 lệch khỏi hình bình hành (điểm ảnh đầu ra)
+  if (dev < 3 && Math.abs(det) > 1) {
+    const a = Wi * e2[1] / det, c = -Wi * e2[0] / det, b = -Hi * e1[1] / det, d = Hi * e1[0] / det;
+    ox.fillStyle = '#fff'; ox.fillRect(0, 0, W, H);
+    ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+    ox.setTransform(a, b, c, d, m - (a * tl[0] + c * tl[1]), m - (b * tl[0] + d * tl[1]));
+    ox.drawImage(src, 0, 0); ox.setTransform(1, 0, 0, 1, 0, 0);
+    return out;
+  }
+  // Ảnh chụp nghiêng: nắn phối cảnh từng điểm ảnh (nội suy song tuyến)
+  const h = homography([[m, m], [W - m, m], [W - m, H - m], [m, H - m]], [tl, tr, br, bl]);
+  const sw = src.width, sh = src.height, W4 = sw * 4, sd = src.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const od = ox.createImageData(W, H), o = od.data, uMax = sw - 1, vMax = sh - 1;
+  for (let y = 0; y < H; y++) {
+    const nx = h[1] * y + h[2], ny = h[4] * y + h[5], dd = h[7] * y + 1;
+    for (let x = 0, k = y * W * 4; x < W; x++, k += 4) {
+      const den = h[6] * x + dd, u = (h[0] * x + nx) / den, v = (h[3] * x + ny) / den;
+      o[k + 3] = 255;
+      if (u < 0 || v < 0 || u >= uMax || v >= vMax) { o[k] = o[k + 1] = o[k + 2] = 255; continue; }
+      const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, i0 = y0 * W4 + x0 * 4, i1 = i0 + W4;
+      const w00 = (1 - fx) * (1 - fy), w01 = fx * (1 - fy), w10 = (1 - fx) * fy, w11 = fx * fy;
+      o[k] = sd[i0] * w00 + sd[i0 + 4] * w01 + sd[i1] * w10 + sd[i1 + 4] * w11;
+      o[k + 1] = sd[i0 + 1] * w00 + sd[i0 + 5] * w01 + sd[i1 + 1] * w10 + sd[i1 + 5] * w11;
+      o[k + 2] = sd[i0 + 2] * w00 + sd[i0 + 6] * w01 + sd[i1 + 2] * w10 + sd[i1 + 6] * w11;
+    }
   }
   ox.putImageData(od, 0, 0);
   return out;
@@ -6999,7 +7050,7 @@ async function scanCapture(r, manual) {
   try {
     const v = $('#scanVid'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
     if (!r) { try { r = scanDetect(v, vw, vh); } catch (e) { r = null; } }
-    const full = whiteCanvas(vw, vh); full.getContext('2d').drawImage(v, 0, 0, vw, vh);
+    const full = whiteCanvas(vw, vh, true); full.getContext('2d').drawImage(v, 0, 0, vw, vh);
     if (scan.target !== 'van' && omrOn() && await scanOmr(full, r)) return;
     let fine = null; try { fine = detectQuad(full, vw, vh, 1000); } catch (e) {}
     const q = fine?.quad || r?.quad;
@@ -7127,17 +7178,21 @@ const OMR_TB = (() => {
 })();
 const OMR_BY = { omr: OMR_T, omrd: OMR_TD, omr50: OMR_T50, omrtl: OMR_TL, omrbgd: OMR_TB };
 // Đọc theo loại phiếu đang chọn; "tự nhận" thử phiếu ngang rồi phiếu dọc, không khớp mẫu nào thì để AI đọc
-function omrReadAny(src) {
+function omrReadAny(src) { const g = omrReadAnyG(src); let st = g.next(); while (!st.done) st = g.next(); return st.value; }
+// bản có nhường máy giữa các bước (mở PDF nhiều trang, máy đọc lại cả lớp)
+async function omrReadAnyA(src) { const g = omrReadAnyG(src); let st = g.next(); while (!st.done) { await yieldUI(); st = g.next(); } return st.value; }
+function* omrReadAnyG(src) {
   // Vạch đen ở mép trên cho biết đúng mẫu: đọc nhầm mẫu thì vạch rơi vào chỗ trắng.
   // Chọn mẫu này mà quét phiếu mẫu khác, máy tự đổi mẫu; "Tự nhận" không thấy vạch ở mẫu nào thì để AI đọc.
   const first = OMR_BY[cfg.reader] || OMR_T, order = [first, ...[OMR_T, OMR_TD, OMR_T50, OMR_TL, OMR_TB].filter(t => t !== first)];
   const tried = [], dets = new Map();   // phiếu của máy dùng chung một lần dò góc; phiếu mẫu Bộ (ô góc nhỏ) dò riêng
   for (const T of order) {
     const dk = T.det ? T.id : 'std';
-    if (!dets.has(dk)) { let d = null; try { d = detectQuad(src, src.width, src.height, T.det?.max || 1000, T.det); } catch (e) {} dets.set(dk, d); }
+    if (!dets.has(dk)) { let d = null; try { d = detectQuad(src, src.width, src.height, T.det?.max || 1000, T.det); } catch (e) {} dets.set(dk, d); yield; }
     if (!dets.get(dk)) { tried.push({ ok: false, kind: 'nocorner', err: 'Không thấy đủ 4 ô vuông đen ở góc phiếu' }); continue; }
     const r = omrRead(src, T, dets.get(dk)); tried.push(r);
-    if (r.ok && !r.noBar) return r;
+    if (r.ok && !r.noBar) { tried.forEach(x => { if (x !== r && x.canvas && x.canvas !== r.canvas && x.canvas !== src) freeCanvas(x.canvas); }); return r; }
+    yield;
   }
   if (tried.every(r => r.kind === 'nocorner')) return tried[0];
   if (cfg.reader === 'auto') return { ok: false, kind: 'mismatch', err: 'Không khớp mẫu phiếu nào của máy chấm', canvas: tried.find(r => r.canvas)?.canvas };
@@ -7344,7 +7399,8 @@ function omrNote(d, unsure) {   // chỉ nhắc những câu thuộc đề đang
 }
 const omrSig = d => [normSbd(d.sbd), d.ma_de, d.p1.join(''), d.p2.map(r => r.join('')).join(''), d.p3.join('|')].join('/');
 async function omrAdd(c, name, keepTo) {
-  let res; try { res = omrReadAny(c); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh: ' + (e.message || '') }; }
+  let res; try { res = await omrReadAnyA(c); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh: ' + (e.message || '') }; }
+  await yieldUI();
   if (!res.ok) {
     if (cfg.reader === 'auto') {   // phiếu dọc / mẫu khác: để AI đọc
       await addCanvas(flatten(c), name);
@@ -7364,12 +7420,12 @@ async function omrApply(sh, res) {
   try { URL.revokeObjectURL(sh.url); } catch (e) {}
   sh.url = URL.createObjectURL(blob);
   const t = document.createElement('canvas'); t.width = 220; t.height = Math.round(ann.height * 220 / ann.width); t.getContext('2d').drawImage(ann, 0, 0, t.width, t.height);
-  sh.thumb = t.toDataURL('image/jpeg', 0.7);
+  sh.thumb = t.toDataURL('image/jpeg', 0.7); freeCanvas(t); freeCanvas(ann);
   const keepTl = sh.data?.tl; sh.data = omrData(res); if (keepTl != null) sh.data.tl = keepTl;   // đọc lại không mất điểm tự luận
   sh.manual = false; applyMatch(sh); sh.status = 'done'; sh.err = ''; sh.omrFail = false; sh.ms = res.ms;
 }
 async function blobCanvas(b) {
-  const bmp = await createImageBitmap(b); const c = whiteCanvas(bmp.width, bmp.height); c.getContext('2d').drawImage(bmp, 0, 0); return c;
+  const bmp = await createImageBitmap(b); const c = whiteCanvas(bmp.width, bmp.height, true); c.getContext('2d').drawImage(bmp, 0, 0); try { bmp.close?.(); } catch (e) {} return c;
 }
 // phiếu máy đã chấm, chưa sửa tay: đọc lại được bằng cách nhận ô tô mới (bút chì nhạt)
 const omrRedo = () => sheets.filter(s => s.full && s.data?.omr && !s.edited && !s.viaAi && s.status !== 'busy');
@@ -7380,10 +7436,12 @@ async function omrRunAll(ids) {
     if (!sh.full) continue;
     if (cfg.reader === 'auto' && sh.viaAi) { toAi.push(sh.id); continue; }
     sh.status = 'busy'; renderSheets();
-    let res; try { res = omrReadAny(await blobCanvas(sh.full)); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh' }; }
+    let res, cv = null; try { cv = await blobCanvas(sh.full); res = await omrReadAnyA(cv); } catch (e) { res = { ok: false, err: 'Lỗi xử lý ảnh' }; }
     if (res.ok) { await omrApply(sh, res); ok++; }
     else if (cfg.reader === 'auto') { sh.status = 'wait'; sh.err = ''; sh.viaAi = true; toAi.push(sh.id); }
     else { sh.status = 'error'; sh.err = res.err; sh.omrFail = true; bad++; }
+    if (res.canvas && res.canvas !== cv) freeCanvas(res.canvas); freeCanvas(cv);
+    await yieldUI();
   }
   renderAll();
   if (todo.length) toast(`Máy đọc ${ok}/${todo.length} phiếu${bad ? ` · ${bad} phiếu không đọc được, chụp lại cho rõ 4 góc` : ''}${toAi.length ? ` · ${toAi.length} phiếu chuyển AI đọc${engineReady() ? '' : ' (AI chưa sẵn sàng)'}` : ''}`);
@@ -8633,8 +8691,7 @@ async function fileToText(file, what) {
   }
   if (/\.doc$/.test(n)) throw new Error('File .doc cũ: thầy lưu lại thành .docx hoặc PDF rồi tải lên');
   if (/\.pdf$/.test(n) || file.type === 'application/pdf') {
-    if (!window.pdfjsLib) throw new Error('Không tải được thư viện đọc PDF');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    await ensurePdf();
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     let txt = '';
     for (let p = 1; p <= pdf.numPages; p++) {
@@ -9021,8 +9078,7 @@ async function vanAddFiles(list) {
   for (const f of files) {
     try {
       if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
-        if (!window.pdfjsLib) throw new Error('pdf');
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        await ensurePdf();
         const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
         for (let p = 1; p <= pdf.numPages; p++) {
           if (st) st.textContent = `Đang mở ${f.name} · trang ${p}/${pdf.numPages}`;
@@ -11238,7 +11294,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.19-2120';
+var APP_VER = '2026.12.23-1723';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }

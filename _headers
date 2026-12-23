@@ -12,3 +12,6 @@
 /sw.js
   Cache-Control: no-cache
   Content-Type: application/javascript; charset=utf-8
+/lib/*
+  Cache-Control: public, max-age=86400
+  Content-Type: application/javascript; charset=utf-8

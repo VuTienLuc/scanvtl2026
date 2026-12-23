@@ -1,13 +1,12 @@
-/* Chấm Phiếu VTL · service worker · bản 2026.12.19-2120
+/* Chấm Phiếu VTL · service worker · bản 2026.12.23-1723
    Giúp app mở và chấm được khi mất mạng:
    - trang chính: lấy bản mới trên mạng trước, mất mạng (hoặc mạng quá chậm) thì dùng bản đã lưu trong máy;
-   - thư viện đọc PDF, Excel, Word, xuất PDF, nén zip, mã QR: tải sẵn một lần, sau đó dùng trong máy;
+   - thư viện đọc PDF (phần giải mã chạy riêng ở lib/pdf.worker.min.js), Excel, Word, xuất PDF, nén zip, mã QR: tải sẵn một lần, sau đó dùng trong máy;
    - phông chữ, biểu tượng, phiếu mẫu: lưu lại sau lần dùng đầu. */
 const SHELL = 'vtl-shell-v1', LIB = 'vtl-lib-v1', FONT = 'vtl-font-v1';
-const SHELL_FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+const SHELL_FILES = ['./', 'manifest.webmanifest', 'lib/pdf.worker.min.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
