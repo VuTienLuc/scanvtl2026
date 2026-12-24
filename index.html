@@ -474,8 +474,8 @@ select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line-s
 .vmon button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
 
 /* Toast */
-.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px)}
-.toast button{background:none;border:0;color:var(--accent-soft);font-weight:700;min-height:32px;text-decoration:underline}
+.toast{position:fixed;z-index:60;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));line-height:1.4}
+.toast button{flex:none;background:none;border:0;color:var(--accent-soft);font-weight:700;min-height:36px;padding:0 4px;text-decoration:underline;white-space:nowrap}
 
 @media (max-width:520px){
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -1066,6 +1066,9 @@ a.btn.primary-soft{color:var(--accent-ink)}
 :root{--gold:#a86f00;--gold-soft:#fff1c7;--gold-ink:#3b2700;--gold-fill:#f2b705}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gold:#f2c14e;--gold-soft:#3a2e0b;--gold-ink:#2b1d00;--gold-fill:#f2c14e}}
 :root[data-theme="dark"]{--gold:#f2c14e;--gold-soft:#3a2e0b;--gold-ink:#2b1d00;--gold-fill:#f2c14e}
+:root{--cg:#2b8a3e;--cg-ink:#ffffff;--cg-text:#2b8a3e;--cg-soft:#e3f6e7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cg:#5cc97a;--cg-ink:#07210f;--cg-text:#7ad992;--cg-soft:#16301e}}
+:root[data-theme="dark"]{--cg:#5cc97a;--cg-ink:#07210f;--cg-text:#7ad992;--cg-soft:#16301e}
 .kh-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.kh-nav button{padding:0 6px}
 .kh-day{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px}
 .kh-day .cd-ic{font:700 26px var(--f-body,inherit);border:1px solid var(--line)}.kh-day .cd-ic:disabled{opacity:.35}
@@ -1073,7 +1076,7 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-date input{border:0;background:none;color:var(--muted);font:500 15px var(--f-body,inherit);text-align:center}
 .kh-types{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch}
 .kh-types button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body,inherit);cursor:pointer}
-.kh-types button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.kh-types button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .kh-types .kh-edit{border-style:dashed;color:var(--muted)}
 .kh-sum{margin:0;font-size:15px;color:var(--muted)}.kh-sum b{color:var(--ink)}
 .kh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
@@ -1189,6 +1192,41 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .qk-err .qk-tip{color:var(--muted);font-size:13.5px}
 .qk-err .btnrow{gap:6px}.qk-err .btn{min-height:40px;padding:0 12px;font-size:13.5px}
 .res-err{margin-bottom:12px}
+/* Khen nhanh theo số thứ tự */
+.khq{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);min-width:0}
+.khq.cg{border-color:var(--cg);background:var(--cg-soft)}
+.khq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.khq-mode{display:grid;grid-template-columns:1fr 1fr;flex:1 1 240px}
+.khq-mode button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+.khq.cg .khq-mode button[aria-checked="true"]{background:var(--cg);color:var(--cg-ink)}
+.khq-mul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:1 1 220px}
+.khq-mul button{min-height:42px;padding:0 4px;font:700 15px var(--f-mono)}
+.khq-mul button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
+.khq-in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab lab" "inp btn";gap:6px 8px;align-items:center}
+.khq-lab{grid-area:lab;font-size:13.5px;font-weight:600;color:var(--muted)}
+.khq-in input{grid-area:inp;min-width:0;min-height:48px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.khq-in .btn{grid-area:btn;min-height:48px;white-space:nowrap;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
+.khq.cg .khq-in .btn.primary{background:var(--cg);border-color:var(--cg);color:var(--cg-ink)}
+.khq-pv{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;line-height:1.45;color:var(--muted);min-height:20px}
+.khq-pv b{color:var(--accent)}.khq-pv .w{color:var(--warn);font-weight:600}
+.khq .kh-types{padding-bottom:2px}
+.kh-cgb{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:1px 7px;border-radius:999px;background:var(--cg-soft);color:var(--cg-text)!important;font-weight:700;font-size:11px!important}
+.kh-grid.cgmode .kh-st{border-style:dashed}
+.kh-st.hascg:not(.l1):not(.l2):not(.l3):not(.l4){border-color:var(--cg)}
+.kh-cgs{color:var(--cg-text);font-weight:600}
+.kh-lops{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch}
+.kh-lops button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body,inherit);cursor:pointer}
+.kh-lops button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* Trang chủ: Khen thưởng nhanh */
+.khome{display:grid;gap:10px;margin-bottom:12px;padding:12px 14px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);min-width:0}
+.khome[hidden]{display:none}
+.khome-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.khome-h h2{margin:0;display:inline-flex;align-items:center;gap:8px;font:700 16.5px/1.2 var(--f-display)}
+.khome-lops{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;min-width:0;-webkit-overflow-scrolling:touch}
+.khome-l{flex:none;display:grid;gap:2px;min-width:108px;min-height:56px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.khome-l b{font:700 17px var(--f-display)}.khome-l small{font-size:12px;color:var(--muted);white-space:nowrap}
+.khome-l[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.khome-hint{margin:0}
 .qrow.x2{box-shadow:inset 0 0 0 2px var(--omr)}
 .q2 .qrow.x2{border-radius:8px}
 @media (prefers-reduced-motion:reduce){.ahd-sw span,.ahd-sw span::after{transition:none}}
@@ -1575,6 +1613,8 @@ h1 .vtl{color:var(--accent);letter-spacing:.06em;font-weight:800;margin-left:.05
     <ol class="todo-list" id="todoList"></ol>
     <button class="todo-more" type="button" id="todoMore" aria-expanded="false" hidden></button>
   </section>
+
+  <section class="khome" id="khHome" aria-labelledby="khHomeH" hidden></section>
 
   <button class="rescard" type="button" id="resCard" data-pane="res"></button>
 
@@ -3379,7 +3419,7 @@ const KH_DEF = [
   { id: 'pb', t: 'Phát biểu xây dựng bài' }, { id: 'bt', t: 'Làm bài tập trên lớp tốt' }, { id: 'lb', t: 'Lên bảng giải đúng' },
   { id: 'hay', t: 'Có cách giải hay' }, { id: 'tb', t: 'Tiến bộ rõ' }, { id: 'gd', t: 'Giúp đỡ bạn' },
   { id: 'cb', t: 'Chuẩn bị bài tốt' }, { id: 'nh', t: 'Tích cực hoạt động nhóm' }, { id: 'hb', t: 'Trả lời đúng khi hỏi bài' }];
-const KH = { call: { n: 3, skip: true, picked: [], day: '' }, view: 'ngay', per: 'ngay', day: '', type: 'pb', rg: '', edit: false, pop: '' };
+const KH = { call: { n: 3, skip: true, picked: [], day: '' }, view: 'ngay', per: 'ngay', day: '', type: 'pb', rg: '', edit: false, pop: '', pops: null, mode: 'khen', mul: 1, stt: '' };
 const khTypes = () => (cfg.khenTypes && cfg.khenTypes.length ? cfg.khenTypes : KH_DEF);
 const khLab = id => (khTypes().find(t => t.id === id) || KH_DEF.find(t => t.id === id) || { t: id }).t;
 const WD = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -3413,16 +3453,17 @@ function khRange(sel) {
   const k = R[sel] ? sel : def; return { k, from: R[k][0], to: R[k][1], lab: R[k][2] };
 }
 function khSum(lop, rg) {
-  const R = cfg.classes[lop] || [], A = khAll(lop), M = new Map(R.map(st => [khKey(lop, st), { st, tot: 0, by: {}, days: 0, cg: 0 }]));
+  const R = cfg.classes[lop] || [], A = khAll(lop), M = new Map(R.map(st => [khKey(lop, st), { st, tot: 0, by: {}, days: 0, cg: 0, cgm: 0 }]));
   const dates = Object.keys(A).filter(d => d >= rg.from && d <= rg.to).sort();
   dates.forEach(d => Object.entries(A[d]).forEach(([k, o]) => { const s = M.get(k); if (!s) return; s.days++; Object.entries(o).forEach(([ty, n]) => { s.by[ty] = (s.by[ty] || 0) + n; s.tot += n; }); }));
   Object.entries(khGoiAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, v]) => { const s = M.get(k); if (s && v === 's') s.cg++; }); });
+  Object.entries(khCgAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, n]) => { const s = M.get(k); if (s && n > 0) s.cgm += n; }); });
   const L = [...M.values()].sort((a, b) => b.tot - a.tot || b.days - a.days || (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
   return { L, dates, tot: L.reduce((a, s) => a + s.tot, 0) };
 }
 const khGiven = ten => String(ten || '').trim().split(/\s+/).slice(-1)[0] || ten;
 function khNx(s) {
-  const cgT = s.cg ? ` Cần ôn bài cũ kĩ hơn trước giờ học (${s.cg} lần chưa trả lời được khi hỏi bài).` : '';
+  const cgT = (s.cg ? ` Cần ôn bài cũ kĩ hơn trước giờ học (${s.cg} lần chưa trả lời được khi hỏi bài).` : '') + (s.cgm ? ` Cần tập trung, cố gắng hơn trong giờ học (${s.cgm} lần được nhắc).` : '');
   if (!s.tot) return 'Em cần mạnh dạn hơn trong giờ học: chủ động phát biểu, làm đầy đủ bài tập trên lớp để được ghi nhận sự cố gắng.' + cgT;
   const top = Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${khLab(id).toLowerCase()} (${n} lần)`);
   const list = top.length > 1 ? top.slice(0, -1).join(', ') + ' và ' + top[top.length - 1] : top[0];
@@ -3445,21 +3486,26 @@ function renderKh() {
   if (!khTypes().some(t => t.id === KH.type)) KH.type = khTypes()[0].id;
   const nav = `<div class="seg kh-nav" role="tablist">${[['ngay', 'Trong giờ'], ['goi', 'Gọi bài'], ['bv', 'Bảng vàng'], ['nx', 'Nhận xét']].map(([k, t]) => `<button type="button" role="tab" data-khv="${k}" aria-selected="${KH.view === k}">${t}</button>`).join('')}</div>`;
   if (!R.length) { $('#gt_kt').innerHTML = nav + '<div class="empty">Lớp chưa có danh sách học sinh. Vào <b>Học sinh</b> nhập danh sách trước.</div>'; return; }
-  let h = nav;
+  const lops = gbClassNames().filter(l => (cfg.classes[l] || []).length);
+  let h = (lops.length > 1 ? `<div class="kh-lops" role="group" aria-label="Đổi lớp">${lops.map(l => `<button type="button" data-khlop="${esc(l)}" aria-pressed="${l === lop}">${esc(l)}</button>`).join('')}</div>` : '') + nav;
   if (KH.view === 'ngay') {
     const D = khDay(lop, KH.day), nL = Object.values(D).reduce((a, o) => a + khN(o), 0), nE = Object.keys(D).length, today = KH.day === todayISO();
+    const cgD = khCgDay(lop, KH.day), gD = khGoiDay(lop, KH.day), cgTh = khCgTheme(lop), cgMode = KH.mode === 'cg', nCg = khCgEm(lop, KH.day);
     h += `<div class="kh-day"><button type="button" class="cd-ic" data-kh="prev" aria-label="Ngày trước">‹</button>
       <label class="kh-date"><b>${today ? 'Hôm nay' : khWd(KH.day)}</b><input type="date" id="khDate" value="${KH.day}"></label>
       <button type="button" class="cd-ic" data-kh="next" aria-label="Ngày sau"${today ? ' disabled' : ''}>›</button></div>
-      <div class="kh-types" role="radiogroup" aria-label="Khen về">${khTypes().map(t => `<button type="button" role="radio" data-khty="${esc(t.id)}" aria-checked="${t.id === KH.type}">${esc(t.t)}</button>`).join('')}<button type="button" class="kh-edit" data-kh="edit" aria-expanded="${KH.edit}">Sửa danh mục</button></div>
+      ${khQuickHtml(lop, false)}
+      ${cgMode ? '' : `<div class="kh-types" role="radiogroup" aria-label="Khen về">${khTypes().map(t => `<button type="button" role="radio" data-khty="${esc(t.id)}" aria-checked="${t.id === KH.type}">${esc(t.t)}</button>`).join('')}<button type="button" class="kh-edit" data-kh="edit" aria-expanded="${KH.edit}">Sửa danh mục</button></div>`}
       ${KH.edit ? `<div class="nd-paste"><textarea id="khTyTa" rows="6">${esc(khTypes().map(t => t.t).join('\n'))}</textarea><div class="btnrow"><button class="btn primary-soft" type="button" data-kh="tyok">Lưu danh mục</button><button class="btn" type="button" data-kh="tyx">Thôi</button><button class="btn link inline" type="button" data-kh="tydef">Về danh mục gốc</button></div><p class="hint">Mỗi dòng một lời khen. Lượt khen đã ghi vẫn giữ.</p></div>` : ''}
-      <p class="kh-sum">${nL ? `<b>${nL} lượt khen</b> · ${nE} em được khen${today ? ' hôm nay' : ''}` : 'Chạm vào tên em được khen. Chạm nhiều lần lời khen càng nổi bật.'}</p>
-      <div class="kh-grid">${R.map(st => { const k = khKey(lop, st), o = D[k] || {}, n = khN(o), L = khLvl(n), top = Object.entries(o).sort((a, b) => b[1] - a[1])[0];
-        return `<div class="kh-cell"><button type="button" class="kh-st ${L.c}${KH.pop === k ? ' pop' : ''}" data-khst="${esc(k)}" aria-label="${esc(st.ten)}${n ? `, ${n} lượt khen` : ''}">
+      <p class="kh-sum">${nL ? `<b>${nL} lượt khen</b> · ${nE} em được khen${today ? ' hôm nay' : ''}` : cgMode ? '' : 'Chạm vào tên em được khen. Chạm nhiều lần lời khen càng nổi bật.'}${nCg ? `${nL ? ' · ' : ''}<span class="kh-cgs">${nCg} em cần cố gắng</span>` : ''}${cgMode ? `${nL || nCg ? ' · ' : ''}Chạm vào tên em cần cố gắng${KH.mul > 1 ? `, mỗi lần ×${KH.mul}` : ''}.` : KH.mul > 1 ? ` · Mỗi lần chạm cộng ${KH.mul} lượt.` : ''}</p>
+      <div class="kh-grid${cgMode ? ' cgmode' : ''}">${R.map(st => { const k = khKey(lop, st), o = D[k] || {}, n = khN(o), L = khLvl(n), top = Object.entries(o).sort((a, b) => b[1] - a[1])[0];
+        const cm = cgD[k] || 0, cn = cm + (gD[k] === 's' ? 1 : 0), pop = KH.pops ? KH.pops.has(k) : KH.pop === k;
+        return `<div class="kh-cell"><button type="button" class="kh-st ${L.c}${cn ? ' hascg' : ''}${pop ? ' pop' : ''}" data-khst="${esc(k)}" aria-label="${esc(st.ten)}${n ? `, ${n} lượt khen` : ''}${cn ? `, cần cố gắng ${cn} lần` : ''}">
           <span class="kh-no">${esc(st.stt || '')}</span><b>${esc(khGiven(st.ten))}</b><small>${esc(st.ten)}</small>
-          ${n ? `${STAR(n)}<em>${esc(L.t)}</em>${top ? `<small class="kh-why">${esc(khLab(top[0]))}${Object.keys(o).length > 1 ? ' …' : ''}</small>` : ''}` : ''}</button>
-          ${n ? `<button type="button" class="kh-minus" data-khminus="${esc(k)}" aria-label="Bớt một lượt khen của ${esc(st.ten)}">−</button>` : ''}</div>`; }).join('')}</div>
-      ${khPerHtml(lop)}`;
+          ${n ? `${STAR(n)}<em>${esc(L.t)}</em>${top ? `<small class="kh-why">${esc(khLab(top[0]))}${Object.keys(o).length > 1 ? ' …' : ''}</small>` : ''}` : ''}
+          ${cn ? `<small class="kh-cgb">${khIcSvg(cgTh, 14)}Cần cố gắng${cn > 1 ? ' ×' + cn : ''}</small>` : ''}</button>
+          ${(cgMode ? cm : n) ? `<button type="button" class="kh-minus" data-khminus="${esc(k)}" aria-label="${cgMode ? 'Bớt một lần cần cố gắng' : 'Bớt một lượt khen'} của ${esc(st.ten)}">−</button>` : ''}</div>`; }).join('')}</div>
+      ${khPerHtml(lop)}${khCgHtml(lop, true)}`;
   } else if (KH.view === 'goi') {
     if (KH.call.day !== KH.day) { KH.call.picked = []; KH.call.day = KH.day; }
     h += khGoiHtml(lop);
@@ -3487,8 +3533,8 @@ function renderKh() {
         <div class="btnrow"><button class="btn primary" type="button" data-kh="xlsx">Excel nhận xét cả lớp</button><button class="btn" type="button" data-kh="copynx">Sao chép tất cả</button></div>`;
     }
   }
-  $('#gt_kt').innerHTML = h;
-  if (KH.pop) { const el = $('#gt_kt').querySelector('.kh-st.pop'); KH.pop = ''; if (el) setTimeout(() => el.classList.remove('pop'), 450); }
+  $('#gt_kt').innerHTML = h; khTypesScroll($('#gt_kt'));
+  if (KH.pop || KH.pops) { const els = $('#gt_kt').querySelectorAll('.kh-st.pop'); KH.pop = ''; KH.pops = null; if (els.length) setTimeout(() => els.forEach(el => el.classList.remove('pop')), 450); }
 }
 /* ---- biểu tượng dễ thương (dùng chung cho màn hình và ảnh) ---- */
 const khCp = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
@@ -3745,11 +3791,143 @@ function khGoiSet(lop, d, key, v) {
   D[key] = v; saveCfg();
 }
 // danh sách cần cố gắng trong một khoảng: số buổi trả lời chưa đúng
-function khCgSum(lop, rg) {
-  const R = cfg.classes[lop] || [], A = khGoiAll(lop), M = new Map(R.map(st => [khKey(lop, st), { st, n: 0, days: [] }]));
-  Object.keys(A).filter(d => d >= rg.from && d <= rg.to).sort().forEach(d => Object.entries(A[d]).forEach(([k, v]) => { const s = M.get(k); if (s && v === 's') { s.n++; s.days.push(d); } }));
-  return [...M.values()].filter(s => s.n).sort((a, b) => b.n - a.n || (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
+function khCgSum(lop, rg) {   // n: số lần (gọi bài chưa đúng + thầy ghi), g: từ gọi bài, m: thầy ghi, days: các buổi
+  const R = cfg.classes[lop] || [], M = new Map(R.map(st => [khKey(lop, st), { st, n: 0, g: 0, m: 0, dd: new Set() }]));
+  Object.entries(khGoiAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, v]) => { const s = M.get(k); if (s && v === 's') { s.n++; s.g++; s.dd.add(d); } }); });
+  Object.entries(khCgAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, n]) => { const s = M.get(k); if (s && n > 0) { s.n += n; s.m += n; s.dd.add(d); } }); });
+  return [...M.values()].filter(s => s.n).map(({ dd, ...s }) => ({ ...s, days: [...dd].sort() }))
+    .sort((a, b) => b.n - a.n || (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
 }
+/* ---- Khen nhanh: gõ số thứ tự nhiều em một lần, mỗi lần cộng ×1…×5, ghi cả “Cần cố gắng” (trang chủ và trang Khen thưởng của lớp) ---- */
+const KHQ = { lop: '', stt: '' };   // ô khen nhanh ở trang chủ
+// cần cố gắng ghi tay: cfg.khenCg[lớp][ngày][em] = số lượt (khác với Gọi bài: mỗi buổi chỉ 1 lần chưa đúng)
+const khCgAll = lop => ((cfg.khenCg || {})[lop] || {});
+const khCgDay = (lop, d) => khCgAll(lop)[d] || {};
+function khCgAdd(lop, d, key, delta) {
+  cfg.khenCg ||= {}; const L = (cfg.khenCg[lop] ||= {}), D = (L[d] ||= {});
+  const n = (D[key] || 0) + delta; if (n > 0) D[key] = n; else delete D[key];
+  if (!Object.keys(D).length) delete L[d];
+  saveCfg();
+}
+const khCgN = (lop, d, key) => (khCgDay(lop, d)[key] || 0) + (khGoiDay(lop, d)[key] === 's' ? 1 : 0);
+const khCgEm = (lop, d) => new Set([...Object.keys(khCgDay(lop, d)), ...Object.entries(khGoiDay(lop, d)).filter(([, v]) => v === 's').map(([k]) => k)]).size;
+const khCgLine = s => s.m ? (s.n > 1 ? `Cần cố gắng hơn · ${s.n} lần nhắc${s.days.length > 1 ? ` trong ${s.days.length} buổi` : ''}` : 'Cần cố gắng hơn ở buổi sau')
+  : (s.days.length > 1 ? `Ôn lại bài · ${s.days.length} buổi chưa trả lời được` : 'Ôn lại bài cũ cho buổi sau');
+// "3, 7, 12" · "3 7 12" · "20-25" · gõ một số hai lần = hai lượt
+function khParseStt(lop, text) {
+  const R = cfg.classes[lop] || [], M = new Map(), hits = new Map(), miss = [];
+  R.forEach((st, i) => { const n = parseInt(st.stt, 10); M.set(n > 0 ? n : i + 1, st); });
+  const toks = String(text || '').replace(/[–—]/g, '-').replace(/\s*-\s*/g, '-').split(/[,;.\s]+/).filter(Boolean);
+  for (const t of toks) {
+    const r = t.match(/^(\d{1,3})-(\d{1,3})$/); let nums = null;
+    if (/^\d{1,3}$/.test(t)) nums = [+t];
+    else if (r && Math.abs(r[2] - r[1]) <= 60) { nums = []; for (let i = Math.min(+r[1], +r[2]); i <= Math.max(+r[1], +r[2]); i++) nums.push(i); }
+    if (!nums) { miss.push(t); continue; }
+    for (const n of nums) { const st = M.get(n); if (!st) { miss.push(String(n)); continue; } const k = khKey(lop, st), h = hits.get(k); if (h) h.c++; else hits.set(k, { st, k, c: 1 }); }
+  }
+  return { L: [...hits.values()], miss: [...new Set(miss)] };
+}
+function khQuickLabel(lop, text) {
+  const { L } = khParseStt(lop, text), cg = KH.mode === 'cg', m = KH.mul > 1 ? ` ×${KH.mul}` : '';
+  return L.length ? (cg ? `Nhắc ${L.length} em${m}` : `Khen ${L.length} em${m}`) : (cg ? 'Nhắc' : 'Khen');
+}
+// bàn phím số của iPhone/iPad không có dấu gạch ngang nên không gợi ý cách gõ dãy số
+const khIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function khSttPv(lop, text) {
+  if (!String(text || '').trim()) return KH.mode === 'cg' ? 'Các em được nhắc sẽ vào danh sách Cần cố gắng của buổi học.'
+    : khIOS() ? 'Gõ một số hai lần thì em đó được hai lượt.' : 'Gõ một số hai lần thì em đó được hai lượt. Gõ 20-25 để chọn cả dãy số.';
+  const { L, miss } = khParseStt(lop, text);
+  return L.map(h => `<span>${esc(h.st.stt || '')}. ${esc(h.st.ten)}${h.c > 1 ? ` <b>×${h.c}</b>` : ''}</span>`).join('') + (miss.length ? `<span class="w">Không có số ${esc(miss.slice(0, 6).join(', '))}</span>` : '');
+}
+function khQuickHtml(lop, home) {
+  const cg = KH.mode === 'cg', id = home ? 'khqStt' : 'khStt', v = (home ? KHQ.stt : KH.stt) || '';
+  return `<section class="khq${cg ? ' cg' : ''}" aria-label="Khen nhanh theo số thứ tự">
+    <div class="khq-row">
+      <div class="seg khq-mode" role="radiogroup" aria-label="Ghi">
+        <button type="button" role="radio" data-khmode="khen" aria-checked="${!cg}">${khIcSvg(khTheme(lop), 20)}Khen</button>
+        <button type="button" role="radio" data-khmode="cg" aria-checked="${cg}">${khIcSvg(khCgTheme(lop), 20)}Cần cố gắng</button></div>
+      <div class="seg khq-mul" role="radiogroup" aria-label="Mỗi lần cộng">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" data-khmul="${n}" aria-checked="${KH.mul === n}" aria-label="Mỗi lần ${n} lượt">×${n}</button>`).join('')}</div>
+    </div>
+    ${home && !cg ? `<div class="kh-types" role="radiogroup" aria-label="Khen về">${khTypes().map(t => `<button type="button" role="radio" data-khty="${esc(t.id)}" aria-checked="${t.id === KH.type}">${esc(t.t)}</button>`).join('')}</div>` : ''}
+    <div class="khq-in">
+      <label class="khq-lab" for="${id}">Số thứ tự, cách nhau dấu phẩy</label>
+      <input type="text" inputmode="decimal" id="${id}" data-khstt="${home ? 'home' : 'cls'}" value="${esc(v)}" placeholder="VD: 3, 7, 12" autocomplete="off" enterkeyhint="done">
+      <button type="button" class="btn primary" data-khqgo="${home ? 'home' : 'cls'}">${esc(khQuickLabel(lop, v))}</button>
+    </div>
+    <p class="khq-pv" id="${id}Pv" aria-live="polite">${khSttPv(lop, v)}</p>
+  </section>`;
+}
+// cộng cho các em theo số thứ tự; trả về true nếu đã ghi
+function khQuickApply(lop, d, text) {
+  const { L, miss } = khParseStt(lop, text);
+  if (!L.length) { toast(miss.length ? `Lớp ${lop} không có số thứ tự ${miss.slice(0, 5).join(', ')}` : 'Gõ số thứ tự học sinh, cách nhau dấu phẩy'); return false; }
+  const cg = KH.mode === 'cg', mul = KH.mul, ty = KH.type, undo = [];
+  const before = new Map(L.map(h => [h.k, khN(khDay(lop, d)[h.k])]));
+  L.forEach(h => { const n = h.c * mul; if (cg) khCgAdd(lop, d, h.k, n); else khAdd(lop, d, h.k, ty, n); undo.push([h.k, n]); });
+  KH.pops = new Set(L.map(h => h.k));
+  const names = L.map(h => khGiven(h.st.ten)), tot = undo.reduce((a, [, n]) => a + n, 0);
+  const star = cg ? [] : L.filter(h => { const b = before.get(h.k), a = b + h.c * mul; return b < 5 && a >= 5; }).map(h => khGiven(h.st.ten));
+  const who = names.slice(0, 5).join(', ') + (names.length > 5 ? ` và ${names.length - 5} em` : '');
+  const head = cg ? `${lop} · Cần cố gắng${mul > 1 ? ` ×${mul}` : ''}: ${who}` : `${lop} · +${tot} lượt khen cho ${who}`;
+  toast(`${head}${star.length ? ` · Ngôi sao: ${star.slice(0, 3).join(', ')}${star.length > 3 ? '…' : ''}` : ''}${miss.length ? ` · không có số ${miss.slice(0, 4).join(', ')}` : ''}`,
+    { label: 'Hoàn tác', fn: () => { undo.forEach(([k, n]) => cg ? khCgAdd(lop, d, k, -n) : khAdd(lop, d, k, ty, -n)); renderKhHome(true); if (openPaneId === 'cls') renderClass(true); toast('Đã hoàn tác'); } });
+  try { navigator.vibrate && navigator.vibrate(cg ? 20 : [25, 40, 25]); } catch (e) {}
+  return true;
+}
+function khTypesScroll(root) {
+  if (!root) return;
+  root.querySelectorAll('.kh-types').forEach(r => {
+    const c = r.querySelector('[aria-checked="true"]'); if (!c || r.scrollWidth <= r.clientWidth) return;
+    const rb = r.getBoundingClientRect(), cb = c.getBoundingClientRect();
+    if (cb.left < rb.left || cb.right > rb.right) r.scrollLeft += cb.left - rb.left - (rb.width - cb.width) / 2;
+  });
+}
+function khOpenClass(lop, focus) {
+  cfg.curClass = lop; saveCfg(); gTab = 'kt'; KH.view = 'ngay'; KH.day = todayISO(); KH.stt = '';
+  if (openPaneId !== 'cls') openPane('cls');
+  renderClass(true);
+  if (focus) setTimeout(() => $('#khStt')?.focus(), 250);
+}
+// ô Khen thưởng nhanh ở trang chủ: chọn lớp, gõ số thứ tự, không cần mở trang lớp
+function renderKhHome(force) {
+  const box = $('#khHome'); if (!box) return;
+  const a = document.activeElement; if (!force && a && a.id === 'khqStt' && box.contains(a)) return;   // đang gõ
+  const L = gbClassNames().filter(l => (cfg.classes[l] || []).length);
+  box.hidden = !L.length; if (!L.length) { box.innerHTML = ''; return; }
+  if (KHQ.lop && !L.includes(KHQ.lop)) KHQ.lop = '';
+  const t = todayISO(), cnt = l => { const D = khDay(l, t); return { n: Object.values(D).reduce((s, o) => s + khN(o), 0), e: Object.keys(D).length, cg: khCgEm(l, t) }; };
+  const lop = KHQ.lop, C = lop ? cnt(lop) : null;
+  box.innerHTML = `<div class="khome-h"><h2 id="khHomeH">${khIcSvg('sao', 24)}Khen thưởng nhanh</h2>${lop ? `<button class="btn link inline" type="button" data-khopen="${esc(lop)}">Trang khen lớp ${esc(lop)} ›</button>` : ''}</div>
+    <div class="khome-lops" role="group" aria-label="Chọn lớp để khen">${L.map(l => { const c = cnt(l); return `<button type="button" class="khome-l" data-khhome="${esc(l)}" aria-pressed="${l === lop}"><b>${esc(l)}</b><small>${c.n ? `${c.n} lượt khen` : 'Hôm nay chưa khen'}${c.cg ? ` · ${c.cg} cần cố gắng` : ''}</small></button>`; }).join('')}</div>
+    ${lop ? khQuickHtml(lop, true) + `<p class="kh-sum">Hôm nay lớp ${esc(lop)}: ${C.n ? `<b>${C.n} lượt khen</b> · ${C.e} em` : 'chưa khen em nào'}${C.cg ? ` · <span class="kh-cgs">${C.cg} em cần cố gắng</span>` : ''}</p>`
+      : '<p class="hint khome-hint">Chọn lớp, gõ số thứ tự các em (cách nhau dấu phẩy) rồi bấm Khen. Chọn ×2 … ×5 để cộng nhiều lượt một lần.</p>'}`;
+  khTypesScroll(box);
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#khHome')) return;
+  const h = e.target.closest('[data-khhome]'); if (h) { const l = h.dataset.khhome; KHQ.lop = KHQ.lop === l ? '' : l; KHQ.stt = ''; renderKhHome(true); return; }
+  const op = e.target.closest('[data-khopen]'); if (op) { khOpenClass(op.dataset.khopen, true); return; }
+  const md = e.target.closest('[data-khmode]'); if (md) { KH.mode = md.dataset.khmode; renderKhHome(true); return; }
+  const mu = e.target.closest('[data-khmul]'); if (mu) { KH.mul = +mu.dataset.khmul; renderKhHome(true); return; }
+  const ty = e.target.closest('[data-khty]'); if (ty) { KH.type = ty.dataset.khty; renderKhHome(true); return; }
+  const go = e.target.closest('[data-khqgo]'); if (go && KHQ.lop) { const inp = $('#khqStt'); if (khQuickApply(KHQ.lop, todayISO(), inp ? inp.value : KHQ.stt)) { KHQ.stt = ''; renderKhHome(true); } }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches || !t.matches('[data-khstt]')) return;
+  const home = t.dataset.khstt === 'home', lop = home ? KHQ.lop : cfg.curClass; if (!lop) return;
+  if (home) KHQ.stt = t.value; else KH.stt = t.value;
+  const pv = document.getElementById(t.id + 'Pv'); if (pv) pv.innerHTML = khSttPv(lop, t.value);
+  const b = t.closest('.khq')?.querySelector('[data-khqgo]'); if (b) b.textContent = khQuickLabel(lop, t.value);
+});
+document.addEventListener('keydown', e => {
+  const t = e.target; if (e.key !== 'Enter' || !t.matches || !t.matches('[data-khstt]')) return;
+  e.preventDefault();
+  const home = t.dataset.khstt === 'home', lop = home ? KHQ.lop : cfg.curClass; if (!lop) return;
+  if (!khQuickApply(lop, home ? todayISO() : KH.day, t.value)) return;
+  if (home) { KHQ.stt = ''; renderKhHome(true); setTimeout(() => $('#khqStt')?.focus(), 30); }
+  else { KH.stt = ''; renderClass(true); setTimeout(() => $('#khStt')?.focus(), 30); }
+});
+
 function khGoiHtml(lop) {
   const cgTh = khCgTheme(lop);
   const R = cfg.classes[lop] || [], C = KH.call, G = khGoiDay(lop, KH.day), called = Object.keys(G).length, today = KH.day === todayISO();
@@ -3759,7 +3937,6 @@ function khGoiHtml(lop) {
     return `<li class="kg-c ${v === 'd' ? 'ok' : v === 's' ? 'cg' : ''}"><div class="kg-n"><span class="kh-no">${esc(st.stt || '')}</span><b>${esc(khGiven(st.ten))}</b><small>${esc(st.ten)}</small>
       ${v === 'd' ? `<em>${khIcSvg(khTheme(lop), 22)} Được khen</em>` : v === 's' ? `<em>${khIcSvg(cgTh, 22)} Cần cố gắng</em>` : ''}</div>
       <div class="kg-b"><button type="button" class="kg-ok" data-khgoi="d" data-k="${esc(k)}" aria-pressed="${v === 'd'}">Đúng</button><button type="button" class="kg-no" data-khgoi="s" data-k="${esc(k)}" aria-pressed="${v === 's'}">Chưa đúng</button></div></li>`; };
-  const P = khPer(KH.per, KH.day), CG = khCgSum(lop, P);
   return `<div class="kh-day"><button type="button" class="cd-ic" data-kh="prev" aria-label="Ngày trước">‹</button>
       <label class="kh-date"><b>${today ? 'Hôm nay' : khWd(KH.day)}</b><input type="date" id="khDate" value="${KH.day}"></label>
       <button type="button" class="cd-ic" data-kh="next" aria-label="Ngày sau"${today ? ' disabled' : ''}>›</button></div>
@@ -3772,9 +3949,15 @@ function khGoiHtml(lop) {
       <p class="kh-sum">${called ? `${today ? 'Hôm nay' : fmtDY(KH.day)}: gọi ${called} em · <b>${nD} đúng</b> · ${nS} cần cố gắng` : 'Bấm Gọi ngẫu nhiên. Em trả lời đúng được khen ngay, chưa đúng ghi vào danh sách cần cố gắng.'}</p>
       ${called && called > C.picked.filter(k => G[k] !== undefined).length ? `<details class="howto"><summary>Các em đã gọi ${today ? 'hôm nay' : 'ngày này'} (${called})</summary><ol class="kg-list">${Object.keys(G).map(card).join('')}</ol></details>` : ''}
     </section>
-    <section class="kh-per kg-cg"><div class="kh-ph"><h5>${khIcSvg(cgTh, 28)} Cần cố gắng</h5><div class="seg kh-pseg" role="tablist">${[['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng']].map(([k, t]) => `<button type="button" role="tab" data-khper="${k}" aria-selected="${KH.per === k}">${t}</button>`).join('')}</div></div>
+    ${khCgHtml(lop)}`;
+}
+// danh sách Cần cố gắng của khoảng Ngày / Tuần / Tháng (gọi bài chưa đúng + thầy ghi), ảnh "Cố lên nào!"
+function khCgHtml(lop, onlyIf) {
+  const cgTh = khCgTheme(lop), P = khPer(KH.per, KH.day), CG = khCgSum(lop, P);
+  if (onlyIf && !CG.length) return '';
+  return `<section class="kh-per kg-cg"><div class="kh-ph"><h5>${khIcSvg(cgTh, 28)} Cần cố gắng</h5><div class="seg kh-pseg" role="tablist">${[['ngay', 'Ngày'], ['tuan', 'Tuần'], ['thang', 'Tháng']].map(([k, t]) => `<button type="button" role="tab" data-khper="${k}" aria-selected="${KH.per === k}">${t}</button>`).join('')}</div></div>
       <p class="kh-sum"><b>${esc(P.lab)}</b>: ${CG.length ? `${CG.length} em cần cố gắng hơn ở buổi học tiếp theo` : 'chưa có em nào trong danh sách'}</p>
-      ${CG.length ? `<ol class="kh-mini">${CG.map((s, i) => `<li><button type="button" tabindex="-1"><span class="kh-rk">${i + 1}</span><b>${esc(s.st.ten)}</b><span class="kg-d">${s.n > 1 ? s.n + ' buổi' : fmtD(s.days[0])}</span><span>${khIcSvg(cgTh, 22)}</span></button></li>`).join('')}</ol>
+      ${CG.length ? `<ol class="kh-mini">${CG.map((s, i) => `<li><button type="button" tabindex="-1"><span class="kh-rk">${i + 1}</span><b>${esc(s.st.ten)}</b><span class="kg-d">${s.days.length > 1 ? s.days.length + ' buổi' : fmtD(s.days[0])}${s.n > s.days.length ? ' · ' + s.n + ' lần' : ''}</span><span>${khIcSvg(cgTh, 22)}</span></button></li>`).join('')}</ol>
         <p class="kh-lbl">Biểu tượng động viên</p><div class="kh-icsel" role="radiogroup" aria-label="Biểu tượng cần cố gắng">${Object.entries(KH_XT).map(([k, T]) => `<button type="button" role="radio" data-khcgic="${k}" aria-checked="${cgTh === k}">${khIcSvg(k, 30)}<span>${T.t}</span></button>`).join('')}</div>
         <p class="kh-lbl">Mẫu ảnh</p>${khTplHtml(lop, cgTh, true)}
         <div class="btnrow"><button class="btn primary" type="button" data-kh="imgcg">Ảnh “Cố lên nào!”</button><button class="btn" type="button" data-kh="showcg">Chiếu lên bảng</button><button class="btn" type="button" data-kh="msgcg">Sao chép tin nhắn</button></div>
@@ -3812,7 +3995,7 @@ function khImgCg(lop, rg) {
     const X = X1 + (j % 2) * (cw + 24), Y = y0 + Math.floor(j / 2) * rowH;
     card(X, Y, cw, rowH - 22, 24, j); khIcDraw(x, cg, X + 58, Y + (rowH - 22) / 2, 72);
     x.textAlign = 'left'; x.fillStyle = '#1b1d24'; khFit(x, s.st.ten, cw - 130, 800, 34); x.fillText(s.st.ten, X + 104, Y + 50);
-    x.fillStyle = '#5b6070'; x.font = KH_F(500, 24); x.fillText(s.n > 1 ? `Ôn lại bài · ${s.n} buổi chưa trả lời được` : 'Ôn lại bài cũ cho buổi sau', X + 104, Y + 86);
+    x.fillStyle = '#5b6070'; x.font = KH_F(500, 24); x.fillText(khCgLine(s), X + 104, Y + 86);
   });
   const fy = H - FG + 40, msg = KH_PICK(KH_CG_MSG); x.textAlign = 'center';
   card(80, fy, W - 160, 150, 75, 2);
@@ -3837,7 +4020,7 @@ function khTplHtml(lop, th, cg) {
 function khCgShow(lop) {
   const rg = khPer(KH.per, KH.day), CG = khCgSum(lop, rg), cgTh = khCgTheme(lop), T = KH_XT[cgTh];
   const ov = document.createElement('div'); ov.className = 'kh-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Cố lên nào'); ov.style.setProperty('--km', T.main); ov.style.background = T.bg;
-  ov.innerHTML = `<header>${khIcSvg(cgTh, 96)}<h2>Cố lên nào! · Lớp ${esc(lop)}</h2><p>${esc(rg.lab)} · Ôn lại bài, buổi sau mình trả lời thật tốt nhé</p></header><div class="kh-sg">${CG.map(s => `<div class="kh-sc"><b>${esc(s.st.ten)}</b>${khIcSvg(cgTh, 40)}<span>${s.n > 1 ? s.n + ' buổi cần cố gắng' : 'Ôn lại bài cũ'}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
+  ov.innerHTML = `<header>${khIcSvg(cgTh, 96)}<h2>Cố lên nào! · Lớp ${esc(lop)}</h2><p>${esc(rg.lab)} · Ôn lại bài, buổi sau mình trả lời thật tốt nhé</p></header><div class="kh-sg">${CG.map(s => `<div class="kh-sc"><b>${esc(s.st.ten)}</b>${khIcSvg(cgTh, 40)}<span>${esc(khCgLine(s))}</span></div>`).join('')}</div><p class="kh-sx">Chạm để đóng</p>`;
   ov.addEventListener('click', () => { ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
   document.body.append(ov); try { ov.requestFullscreen && ov.requestFullscreen().catch(() => {}); } catch (e) {}
 }
@@ -4007,7 +4190,7 @@ async function khXlsx(lop) {
   const rg = khRange(KH.rg), S = khSum(lop, rg), TY = khTypes(), NX = ((cfg.khenNx || {})[lop] || {});
   const R = (cfg.classes[lop] || []).map(st => S.L.find(s => s.st === st));
   const head = ['STT', 'Họ và tên', ...TY.map(t => t.t), 'Tổng lượt khen', 'Số buổi được khen', 'Lần cần cố gắng', 'Danh hiệu', 'Nhận xét'];
-  const rows = R.map(s => [s.st.stt || '', s.st.ten, ...TY.map(t => s.by[t.id] || ''), s.tot, s.days, s.cg || '', khTier(s.tot).t, NX[khKey(lop, s.st)] ?? khNx(s)]);
+  const rows = R.map(s => [s.st.stt || '', s.st.ten, ...TY.map(t => s.by[t.id] || ''), s.tot, s.days, (s.cg + (s.cgm || 0)) || '', khTier(s.tot).t, NX[khKey(lop, s.st)] ?? khNx(s)]);
   const ws = XLSX.utils.aoa_to_sheet([[`Khen thưởng và nhận xét lớp ${lop} · ${rg.lab} (${fmtDY(rg.from)} – ${fmtDY(rg.to)})`], [], head, ...rows]);
   ws['!cols'] = [{ wch: 5 }, { wch: 26 }, ...TY.map(() => ({ wch: 11 })), { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 20 }, { wch: 80 }];
   const A = khAll(lop), dates = S.dates, log = [['Ngày', 'Thứ', 'Họ và tên', 'Lời khen', 'Số lần']];
@@ -8213,6 +8396,7 @@ function renderTiles() {
   }
   set('Sum', G.length ? `${G.length} bài · Excel, PDF, nhận xét` : 'Chấm xong để xuất file', G.length ? 'ok' : '');
   if (openPaneId === 'aihd') { try { renderAiHd(); } catch (e) {} }
+  try { renderKhHome(); } catch (e) {}
   // thẻ kết quả
   const card = $('#resCard'), mx = maxScore() || 10;
   if (!G.length) {
@@ -9628,15 +9812,24 @@ $('#gt_kt').addEventListener('click', e => {
   const rr = () => renderClass(true);
   const v = e.target.closest('[data-khv]'); if (v) { KH.view = v.dataset.khv; rr(); return; }
   const ty = e.target.closest('[data-khty]'); if (ty) { KH.type = ty.dataset.khty; rr(); return; }
+  const lp = e.target.closest('[data-khlop]'); if (lp) { cfg.curClass = lp.dataset.khlop; saveCfg(); KH.call.picked = []; KH.stt = ''; renderClass(true); return; }
+  const md = e.target.closest('[data-khmode]'); if (md) { KH.mode = md.dataset.khmode; rr(); return; }
+  const mu = e.target.closest('[data-khmul]'); if (mu) { KH.mul = +mu.dataset.khmul; rr(); return; }
+  const qg = e.target.closest('[data-khqgo]'); if (qg) { const inp = $('#khStt'); if (khQuickApply(lop, KH.day, inp ? inp.value : KH.stt)) { KH.stt = ''; rr(); } return; }
   const st = e.target.closest('[data-khst]'); if (st) {
-    const k = st.dataset.khst, before = khN(khDay(lop, KH.day)[k]);
-    khAdd(lop, KH.day, k, KH.type, 1); KH.pop = k; rr();
-    const n = before + 1; if (n === 3 || n === 5) { const R = cfg.classes[lop] || [], x = R.find(r => khKey(lop, r) === k); if (x) toast(`${x.ten}: ${khLvl(n).t}!`); }
+    const k = st.dataset.khst, m = KH.mul;
+    if (KH.mode === 'cg') { khCgAdd(lop, KH.day, k, m); KH.pop = k; rr(); try { navigator.vibrate && navigator.vibrate(15); } catch (err) {} return; }
+    const before = khN(khDay(lop, KH.day)[k]);
+    khAdd(lop, KH.day, k, KH.type, m); KH.pop = k; rr();
+    const n = before + m, lv = [5, 3].find(t => before < t && n >= t);
+    if (lv) { const R = cfg.classes[lop] || [], x = R.find(r => khKey(lop, r) === k); if (x) toast(`${x.ten}: ${khLvl(n).t}!`); }
     try { navigator.vibrate && navigator.vibrate(n >= 3 ? [30, 40, 30] : 20); } catch (err) {}
     return;
   }
   const mi = e.target.closest('[data-khminus]'); if (mi) {
-    const k = mi.dataset.khminus, o = khDay(lop, KH.day)[k] || {}, t = o[KH.type] ? KH.type : Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const k = mi.dataset.khminus;
+    if (KH.mode === 'cg') { khCgAdd(lop, KH.day, k, -1); rr(); return; }
+    const o = khDay(lop, KH.day)[k] || {}, t = o[KH.type] ? KH.type : Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0];
     if (t) khAdd(lop, KH.day, k, t, -1); rr(); return;
   }
   const cert = e.target.closest('[data-khcert]'); if (cert) { const rg = cert.dataset.khp ? khPer(KH.per, KH.day) : khRange(KH.rg), k = cert.dataset.khcert;
@@ -11299,7 +11492,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.23-1726';
+var APP_VER = '2026.12.24-1444';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
