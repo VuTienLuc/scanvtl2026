@@ -1118,7 +1118,15 @@ a.btn.primary-soft{color:var(--accent-ink)}
 .kh-dd small{color:var(--muted)}
 .kh-nx{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .kh-nxh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.kh-nxh small{color:var(--muted)}.kh-nxh .btn{margin-left:auto}
-.kh-nx textarea{width:100%;font:15px/1.45 var(--f-body,inherit);padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
+.kh-nx textarea{width:100%;font:15px/1.45 var(--f-body,inherit);padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical;field-sizing:content;min-height:4.6em;letter-spacing:0}
+.kh-dk-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kh-dk-in input{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.kh-dk-in input[aria-invalid="true"]{border-color:var(--bad);outline-color:var(--bad)}
+.kh-dsc{margin-left:auto;min-width:54px;padding:3px 10px;border-radius:999px;text-align:center;font:700 15.5px var(--f-body,inherit);font-variant-numeric:tabular-nums;background:var(--sunken);color:var(--muted)}
+.kh-dsc.pos{background:var(--ok-soft);color:var(--ok)}.kh-dsc.neg{background:var(--bad-soft);color:var(--bad)}
+.kh-nxm{display:flex;align-items:center;gap:8px;margin:-2px 0 6px}.kh-nxm small{color:var(--muted);font-size:13px}.kh-nxm .btn{margin-left:auto}
+.kh-neg{color:var(--bad);font-weight:600}
+.kh-h5{margin:8px 0 -2px;font:700 17px var(--f-display)}
 .kh-prev{position:fixed;inset:0;z-index:9998;background:rgba(10,12,20,.72);display:grid;place-items:center;padding:16px}
 .kh-pv{display:grid;gap:10px;width:min(560px,100%);max-height:100%;overflow:auto;padding:14px;border-radius:14px;background:var(--paper)}
 .kh-pv img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}.kh-pv .hint{margin:0}
@@ -3452,24 +3460,83 @@ function khRange(sel) {
   const def = (t >= R.hk2[0] && t <= R.hk2[1]) ? 'hk2' : 'hk1';
   const k = R[sel] ? sel : def; return { k, from: R[k][0], to: R[k][1], lab: R[k][2] };
 }
-function khSum(lop, rg) {
-  const R = cfg.classes[lop] || [], A = khAll(lop), M = new Map(R.map(st => [khKey(lop, st), { st, tot: 0, by: {}, days: 0, cg: 0, cgm: 0 }]));
-  const dates = Object.keys(A).filter(d => d >= rg.from && d <= rg.to).sort();
-  dates.forEach(d => Object.entries(A[d]).forEach(([k, o]) => { const s = M.get(k); if (!s) return; s.days++; Object.entries(o).forEach(([ty, n]) => { s.by[ty] = (s.by[ty] || 0) + n; s.tot += n; }); }));
-  Object.entries(khGoiAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, v]) => { const s = M.get(k); if (s && v === 's') s.cg++; }); });
-  Object.entries(khCgAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, n]) => { const s = M.get(k); if (s && n > 0) s.cgm += n; }); });
+function khSum(lop, rg) {   // kd/cd: số lần khen / cần cố gắng theo từng ngày; sess: các buổi có ghi nhận (khen, gọi bài, nhắc)
+  const R = cfg.classes[lop] || [], A = khAll(lop), M = new Map(R.map(st => { const k = khKey(lop, st); return [k, { st, k, tot: 0, by: {}, days: 0, cg: 0, cgm: 0, kd: {}, cd: {} }]; }));
+  const dates = Object.keys(A).filter(d => d >= rg.from && d <= rg.to).sort(), sess = new Set(dates);
+  dates.forEach(d => Object.entries(A[d]).forEach(([k, o]) => { const s = M.get(k); if (!s) return; s.days++; Object.entries(o).forEach(([ty, n]) => { s.by[ty] = (s.by[ty] || 0) + n; s.tot += n; s.kd[d] = (s.kd[d] || 0) + n; }); }));
+  Object.entries(khGoiAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, v]) => { sess.add(d); const s = M.get(k); if (s && v === 's') { s.cg++; s.cd[d] = (s.cd[d] || 0) + 1; } }); });
+  Object.entries(khCgAll(lop)).forEach(([d, D]) => { if (d < rg.from || d > rg.to) return; Object.entries(D).forEach(([k, n]) => { const s = M.get(k); if (s && n > 0) { sess.add(d); s.cgm += n; s.cd[d] = (s.cd[d] || 0) + n; } }); });
   const L = [...M.values()].sort((a, b) => b.tot - a.tot || b.days - a.days || (parseInt(a.st.stt, 10) || 0) - (parseInt(b.st.stt, 10) || 0));
-  return { L, dates, tot: L.reduce((a, s) => a + s.tot, 0) };
+  return { L, dates, sess: [...sess].sort(), tot: L.reduce((a, s) => a + s.tot, 0), cgTot: L.reduce((a, s) => a + s.cg + s.cgm, 0) };
 }
 const khGiven = ten => String(ten || '').trim().split(/\s+/).slice(-1)[0] || ten;
-function khNx(s) {
-  const cgT = (s.cg ? ` Cần ôn bài cũ kĩ hơn trước giờ học (${s.cg} lần chưa trả lời được khi hỏi bài).` : '') + (s.cgm ? ` Cần tập trung, cố gắng hơn trong giờ học (${s.cgm} lần được nhắc).` : '');
-  if (!s.tot) return 'Em cần mạnh dạn hơn trong giờ học: chủ động phát biểu, làm đầy đủ bài tập trên lớp để được ghi nhận sự cố gắng.' + cgT;
-  const top = Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${khLab(id).toLowerCase()} (${n} lần)`);
-  const list = top.length > 1 ? top.slice(0, -1).join(', ') + ' và ' + top[top.length - 1] : top[0];
-  const lead = s.tot >= 20 ? 'Em là gương mặt tiêu biểu của lớp' : s.tot >= 10 ? 'Em học tập rất tích cực' : s.tot >= 5 ? 'Em có ý thức học tập tốt' : 'Em đã có những cố gắng đáng ghi nhận';
-  const tail = s.tot >= 10 ? 'Tiếp tục phát huy.' : s.tot >= 5 ? 'Cần duy trì và phát huy hơn nữa.' : 'Cần tích cực phát biểu hơn để tiến bộ nhanh hơn.';
-  return `${lead}: ${list}; được tuyên dương ${s.tot} lần trong ${s.days} buổi học. ${tail}${cgT}`;
+// điểm khen thưởng: mỗi lần khen +0,2; mỗi lần cần cố gắng −0,5 (thầy đổi được)
+const KH_DIEM = { k: 0.2, c: 0.5 };
+function khDiem() { const d = cfg.khenDiem || {}; return { k: Number.isFinite(d.k) ? d.k : KH_DIEM.k, c: Number.isFinite(d.c) ? d.c : KH_DIEM.c }; }
+const khCgT = s => (s.cg || 0) + (s.cgm || 0);
+const khScore = (s, D = khDiem()) => Math.round((s.tot * D.k - khCgT(s) * D.c) * 100) / 100;
+const khScTxt = v => v > 0 ? '+' + fmt(v) : v < 0 ? '−' + fmt(-v) : '0';
+const khHash = t => { let h = 7; for (const ch of String(t)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
+// nhận xét quá trình: từ các lần khen và cần cố gắng qua từng buổi trong khoảng thời gian đang chọn
+function khNx(s, S) {
+  if (!s) return '';
+  const sess = (S && S.sess) || [], ns = sess.length, cgn = khCgT(s), h = khHash(s.k || (s.st && s.st.ten) || ''), pick = a => a[h % a.length];
+  const top = Object.entries(s.by || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
+  const why = !top.length ? '' : top.length === 1 && top[0][1] === s.tot ? ` (${khLab(top[0][0]).toLowerCase()})` : '';
+  const inc = !top.length || why ? '' : `, trong đó ${top.map(([id, n]) => `${khLab(id).toLowerCase()} ${n} lần`).join(', ')}`;
+  const out = [];
+  if (!s.tot) out.push(pick(['Em còn ít tham gia xây dựng bài, chưa có lần nào được tuyên dương.', 'Em chưa mạnh dạn phát biểu trong giờ học, chưa có lần nào được tuyên dương.']));
+  else {
+    const lead = s.tot >= 20 ? 'Em học tập rất tích cực, là gương mặt tiêu biểu của lớp' : s.tot >= 10 ? pick(['Em học tập tích cực', 'Em học tập chăm chỉ, tích cực'])
+      : s.tot >= 5 ? pick(['Em có ý thức học tập tốt', 'Em chăm chỉ, chịu khó trong giờ học']) : pick(['Em đã có cố gắng trong học tập', 'Em đã có những cố gắng bước đầu']);
+    out.push(`${lead}: được tuyên dương ${s.tot} lần${why} trong ${ns > 1 && ns >= s.days ? `${s.days}/${ns}` : s.days} buổi học${inc}.`);
+  }
+  // xu hướng: so nửa đầu với nửa sau các buổi đã ghi nhận
+  let a = 0, b = 0, ca = 0, cb = 0, down = false;
+  if (ns >= 4) {
+    const mid = sess[Math.floor(ns / 2)];
+    Object.entries(s.kd || {}).forEach(([d, n]) => { if (d < mid) a += n; else b += n; });
+    Object.entries(s.cd || {}).forEach(([d, n]) => { if (d < mid) ca += n; else cb += n; });
+    if (s.tot >= 2) {
+      if (b >= a + 2 && b >= 1.5 * a) out.push('Càng về sau em càng tích cực, tiến bộ rõ.');
+      else if (a >= b + 2 && a >= 1.5 * b) { down = true; out.push('Những buổi gần đây em ít được tuyên dương hơn trước.'); }
+      else if (s.days >= Math.ceil(ns * 0.6)) out.push('Em giữ được sự tích cực đều đặn qua các buổi.');
+    }
+  }
+  const fixed = ns >= 4 && ca > 0 && !cb;
+  if (cgn) {
+    const p = [s.cg ? `${s.cg} lần chưa trả lời được khi hỏi bài` : '', s.cgm ? `${s.cgm} lần được nhắc cần cố gắng trong giờ` : ''].filter(Boolean);
+    out.push(`Có ${p.join(' và ')}${fixed ? ', nhưng đã khắc phục ở các buổi gần đây' : ns >= 4 && cb >= 2 && !ca ? ', chủ yếu ở các buổi gần đây' : ''}.`);
+  }
+  out.push(cgn >= 3 && !fixed ? (s.cg ? 'Cần tập trung hơn trong giờ học và ôn bài cũ kĩ trước khi đến lớp.' : 'Cần tập trung, chú ý hơn trong giờ học.')
+    : down ? 'Cần lấy lại sự tích cực như những buổi đầu.'
+    : !s.tot ? (cgn ? 'Cần mạnh dạn phát biểu, ôn bài cũ kĩ trước khi đến lớp.' : 'Cần mạnh dạn phát biểu, làm đầy đủ bài tập trên lớp để tiến bộ.')
+    : s.tot >= 10 ? (cgn && !fixed ? 'Cần chuẩn bị bài chu đáo hơn để kết quả đều tay.' : pick(['Tiếp tục phát huy.', 'Cần tiếp tục phát huy.']))
+    : s.tot >= 5 ? (cgn && !fixed ? 'Cần chú ý chuẩn bị bài kĩ hơn.' : 'Cần duy trì và phát huy hơn nữa.')
+    : 'Cần tích cực phát biểu hơn để tiến bộ nhanh hơn.');
+  return out.join(' ');
+}
+function khDkStat(L, D) {
+  const sc = L.map(s => khScore(s, D)), pos = sc.filter(v => v > 0).length, neg = sc.filter(v => v < 0).length, mx = sc.length ? Math.max(...sc) : 0;
+  return `<b>${pos} em được cộng</b>${neg ? ` · <span class="kh-neg">${neg} em bị trừ</span>` : ''} · ${sc.length - pos - neg} em 0 điểm${mx > 0 ? ` · cao nhất ${khScTxt(mx)}` : ''}`;
+}
+function khDkHtml(RL, D) {
+  return `<section class="kh-per kh-dk" aria-labelledby="khDkH"><div class="kh-ph"><h5 id="khDkH">Điểm khen thưởng</h5></div>
+    <div class="kh-dk-in">
+      <label class="field"><span>Mỗi lần khen cộng</span><input type="text" inputmode="decimal" id="khDk" value="${fmt(D.k)}" autocomplete="off"></label>
+      <label class="field"><span>Mỗi lần cần cố gắng trừ</span><input type="text" inputmode="decimal" id="khDc" value="${fmt(D.c)}" autocomplete="off"></label>
+    </div>
+    <p class="hint" id="khDkF">Điểm tổng = số lần khen × ${fmt(D.k)} − số lần cần cố gắng × ${fmt(D.c)}</p>
+    <p class="kh-sum" id="khDkS">${khDkStat(RL, D)}</p>
+    <div class="btnrow"><button class="btn primary" type="button" data-kh="xlsx">Excel điểm và nhận xét</button><button class="btn" type="button" data-kh="copynx">Sao chép nhận xét</button></div>
+  </section>`;
+}
+// đổi hệ số: tính lại điểm ngay trên màn hình, không vẽ lại cả trang (giữ con trỏ trong ô)
+function khDkRefresh() {
+  const D = khDiem(), box = $('#gt_kt'); if (!box) return;
+  const L = [...box.querySelectorAll('[data-khsc]')].map(el => { const z = { tot: +el.dataset.t || 0, cg: +el.dataset.c || 0, cgm: 0 }, v = khScore(z, D); el.textContent = khScTxt(v); el.className = 'kh-dsc' + (v > 0 ? ' pos' : v < 0 ? ' neg' : ''); return z; });
+  const f = $('#khDkF'); if (f) f.textContent = `Điểm tổng = số lần khen × ${fmt(D.k)} − số lần cần cố gắng × ${fmt(D.c)}`;
+  const st = $('#khDkS'); if (st) st.innerHTML = khDkStat(L, D);
 }
 function khPerHtml(lop) {
   const P = khPer(KH.per, KH.day), PS = khSum(lop, P), on = PS.L.filter(s => s.tot), th = khTheme(lop);
@@ -3484,7 +3551,7 @@ function renderKh() {
   const lop = cfg.curClass, R = cfg.classes[lop] || [];
   if (!KH.day) KH.day = todayISO();
   if (!khTypes().some(t => t.id === KH.type)) KH.type = khTypes()[0].id;
-  const nav = `<div class="seg kh-nav" role="tablist">${[['ngay', 'Trong giờ'], ['goi', 'Gọi bài'], ['bv', 'Bảng vàng'], ['nx', 'Nhận xét']].map(([k, t]) => `<button type="button" role="tab" data-khv="${k}" aria-selected="${KH.view === k}">${t}</button>`).join('')}</div>`;
+  const nav = `<div class="seg kh-nav" role="tablist">${[['ngay', 'Trong giờ'], ['goi', 'Gọi bài'], ['bv', 'Bảng vàng'], ['nx', 'Tổng kết']].map(([k, t]) => `<button type="button" role="tab" data-khv="${k}" aria-selected="${KH.view === k}">${t}</button>`).join('')}</div>`;
   if (!R.length) { $('#gt_kt').innerHTML = nav + '<div class="empty">Lớp chưa có danh sách học sinh. Vào <b>Học sinh</b> nhập danh sách trước.</div>'; return; }
   const lops = gbClassNames().filter(l => (cfg.classes[l] || []).length);
   let h = (lops.length > 1 ? `<div class="kh-lops" role="group" aria-label="Đổi lớp">${lops.map(l => `<button type="button" data-khlop="${esc(l)}" aria-pressed="${l === lop}">${esc(l)}</button>`).join('')}</div>` : '') + nav;
@@ -3512,7 +3579,7 @@ function renderKh() {
   } else {
     const rg = khRange(KH.rg), S = khSum(lop, rg);
     h += `<div class="kh-rg"><label class="field"><span>Thời gian</span><select id="khRg">${['hk1', 'hk2', 'nam', 'thang'].map(k => `<option value="${k}"${k === rg.k ? ' selected' : ''}>${esc(khRange(k).lab)}</option>`).join('')}</select></label>
-      <p class="kh-sum">${fmtDY(rg.from)} – ${fmtDY(rg.to)}: <b>${S.tot} lượt khen</b> · ${S.L.filter(s => s.tot).length}/${R.length} em · ${S.dates.length} buổi</p></div>`;
+      <p class="kh-sum">${fmtDY(rg.from)} – ${fmtDY(rg.to)}: <b>${S.tot} lượt khen</b> · ${S.L.filter(s => s.tot).length}/${R.length} em${S.cgTot ? ` · <span class="kh-cgs">${S.cgTot} lần cần cố gắng</span>` : ''} · ${S.sess.length} buổi</p></div>`;
     if (KH.view === 'bv') {
       const on = S.L.filter(s => s.tot), off = S.L.filter(s => !s.tot), pod = on.slice(0, 3);
       if (pod.length) h += `<div class="kh-pod">${[1, 0, 2].filter(i => pod[i]).map(i => { const s = pod[i], T = khTier(s.tot); return `<div class="kh-pd p${i + 1}"><span class="kh-rank">${i + 1}</span><b>${esc(khGiven(s.st.ten))}</b><small>${esc(s.st.ten)}</small>${STAR(Math.min(5, Math.ceil(s.tot / 4)), 'gold')}<span class="kh-tier ${T.c}">${T.t}</span><span class="kh-n">${s.tot} lượt khen</span></div>`; }).join('')}</div>`;
@@ -3521,16 +3588,17 @@ function renderKh() {
           <span class="kh-tot">${s.tot}<small>lượt</small></span><button type="button" class="btn link inline" data-khcert="${esc(k)}">Ảnh vinh danh</button></li>`; }).join('')}</ol>`
         : '<div class="empty">Chưa có lượt khen nào trong thời gian này. Vào <b>Khen trong giờ</b>, chạm vào tên em được khen.</div>';
       if (off.length && on.length) h += `<p class="hint">Chưa được khen (${off.length} em): ${off.map(s => esc(s.st.ten)).join(', ')}.</p>`;
-      h += `<div class="btnrow"><button class="btn primary" type="button" data-kh="imgbv"${on.length ? '' : ' disabled'}>Ảnh bảng vàng</button><button class="btn" type="button" data-kh="showbv"${on.length ? '' : ' disabled'}>Chiếu lên bảng</button><button class="btn" type="button" data-kh="xlsx">Excel tổng hợp</button></div>`;
+      h += `<div class="btnrow"><button class="btn primary" type="button" data-kh="imgbv"${on.length ? '' : ' disabled'}>Ảnh bảng vàng</button><button class="btn" type="button" data-kh="showbv"${on.length ? '' : ' disabled'}>Chiếu lên bảng</button><button class="btn" type="button" data-kh="xlsx">Excel điểm khen thưởng</button></div>`;
       if (S.dates.length) h += `<details class="howto"><summary>Các buổi đã khen (${S.dates.length})</summary><div class="kh-days">${S.dates.slice().reverse().map(d => { const D = khAll(lop)[d]; return `<button type="button" class="kh-dd" data-khgo="${d}"><b>${khWd(d)}, ${fmtDY(d)}</b><small>${Object.values(D).reduce((a, o) => a + khN(o), 0)} lượt · ${Object.keys(D).length} em</small></button>`; }).join('')}</div></details>`;
     } else {
-      const NX = ((cfg.khenNx || {})[lop] || {});
-      h += `<label class="field"><span>Tên giáo viên (ghi trên ảnh và nhận xét)</span><input type="text" id="khGv" value="${esc(cfg.khenGv || '')}" placeholder="VD: Thầy Vũ Tiến Lực" autocomplete="off"></label>
-        <p class="hint">Nhận xét viết sẵn từ số lần khen của từng em; thầy sửa trực tiếp trong ô, app tự lưu. Bấm <b>Viết lại</b> để lấy lại câu gợi ý.</p>
-        <ol class="kh-nx">${S.L.map(s => { const k = khKey(lop, s.st), T = khTier(s.tot), v = NX[k] ?? khNx(s);
-          return `<li><div class="kh-nxh"><b>${esc(s.st.stt ? s.st.stt + '. ' : '')}${esc(s.st.ten)}</b><span class="kh-tier ${T.c}">${T.t}</span><small>${s.tot} lượt</small><button type="button" class="btn link inline" data-khre="${esc(k)}">Viết lại</button></div>
-            <textarea rows="2" data-khnx="${esc(k)}">${esc(v)}</textarea></li>`; }).join('')}</ol>
-        <div class="btnrow"><button class="btn primary" type="button" data-kh="xlsx">Excel nhận xét cả lớp</button><button class="btn" type="button" data-kh="copynx">Sao chép tất cả</button></div>`;
+      const NX = ((cfg.khenNx || {})[lop] || {}), D = khDiem(), RL = R.map(st => S.L.find(z => z.st === st)).filter(Boolean);
+      h += khDkHtml(RL, D) + `<label class="field"><span>Tên giáo viên (ghi trên ảnh và nhận xét)</span><input type="text" id="khGv" value="${esc(cfg.khenGv || '')}" placeholder="VD: Thầy Vũ Tiến Lực" autocomplete="off"></label>
+        <h5 class="kh-h5">Nhận xét quá trình</h5>
+        <p class="hint">Viết sẵn từ các lần khen và cần cố gắng qua từng buổi; thầy sửa trực tiếp trong ô, app tự lưu. Bấm <b>Viết lại</b> để lấy lại câu gợi ý.</p>
+        <ol class="kh-nx">${RL.map(s => { const k = s.k, T = khTier(s.tot), v = NX[k] ?? khNx(s, S), sc = khScore(s, D), cgn = khCgT(s);
+          return `<li><div class="kh-nxh"><b>${esc(s.st.stt ? s.st.stt + '. ' : '')}${esc(s.st.ten)}</b><span class="kh-dsc${sc > 0 ? ' pos' : sc < 0 ? ' neg' : ''}" data-khsc="${esc(k)}" data-t="${s.tot}" data-c="${cgn}" title="Điểm khen thưởng">${khScTxt(sc)}</span></div>
+            <div class="kh-nxm"><small>Khen ${s.tot}${cgn ? ` · <span class="kh-cgs">Cần cố gắng ${cgn}</span>` : ''}${s.tot ? ` · ${T.t}` : ''}</small><button type="button" class="btn link inline" data-khre="${esc(k)}">Viết lại</button></div>
+            <textarea rows="3" data-khnx="${esc(k)}" aria-label="Nhận xét quá trình của ${esc(s.st.ten)}">${esc(v)}</textarea></li>`; }).join('')}</ol>`;
     }
   }
   $('#gt_kt').innerHTML = h; khTypesScroll($('#gt_kt'));
@@ -4187,17 +4255,37 @@ function khShow(lop, mode) {   // chiếu lên bảng: chữ to, biểu tượng
 }
 async function khXlsx(lop) {
   if (!window.XLSX) await loadScript(XLSX_SRC);
-  const rg = khRange(KH.rg), S = khSum(lop, rg), TY = khTypes(), NX = ((cfg.khenNx || {})[lop] || {});
-  const R = (cfg.classes[lop] || []).map(st => S.L.find(s => s.st === st));
-  const head = ['STT', 'Họ và tên', ...TY.map(t => t.t), 'Tổng lượt khen', 'Số buổi được khen', 'Lần cần cố gắng', 'Danh hiệu', 'Nhận xét'];
-  const rows = R.map(s => [s.st.stt || '', s.st.ten, ...TY.map(t => s.by[t.id] || ''), s.tot, s.days, (s.cg + (s.cgm || 0)) || '', khTier(s.tot).t, NX[khKey(lop, s.st)] ?? khNx(s)]);
-  const ws = XLSX.utils.aoa_to_sheet([[`Khen thưởng và nhận xét lớp ${lop} · ${rg.lab} (${fmtDY(rg.from)} – ${fmtDY(rg.to)})`], [], head, ...rows]);
-  ws['!cols'] = [{ wch: 5 }, { wch: 26 }, ...TY.map(() => ({ wch: 11 })), { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 20 }, { wch: 80 }];
-  const A = khAll(lop), dates = S.dates, log = [['Ngày', 'Thứ', 'Họ và tên', 'Lời khen', 'Số lần']];
-  dates.forEach(d => (cfg.classes[lop] || []).forEach(st => { const o = A[d][khKey(lop, st)]; if (o) Object.entries(o).forEach(([id, n]) => log.push([fmtDY(d), khWd(d), st.ten, khLab(id), n])); }));
-  const wl = XLSX.utils.aoa_to_sheet(log); wl['!cols'] = [{ wch: 11 }, { wch: 9 }, { wch: 26 }, { wch: 28 }, { wch: 7 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tổng hợp'); XLSX.utils.book_append_sheet(wb, wl, 'Nhật kí từng buổi');
-  await saveFile(`khen-thuong-lop-${slug(lop)}-${rg.k}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), 'Đã lưu file Excel khen thưởng');
+  const rg = khRange(KH.rg), S = khSum(lop, rg), TY = khTypes(), NX = ((cfg.khenNx || {})[lop] || {}), D = khDiem();
+  const R = (cfg.classes[lop] || []).map(st => S.L.find(s => s.st === st)).filter(Boolean);
+  const sttV = st => { const t = String(st.stt || '').trim(); return /^\d+$/.test(t) ? +t : t; };
+  // Trang 1: theo danh sách lớp, 2 cột số lần + cột điểm tổng (công thức theo ô hệ số C3, C4) + nhận xét quá trình
+  const top = [[`BẢNG ĐIỂM KHEN THƯỞNG VÀ NHẬN XÉT QUÁ TRÌNH · LỚP ${lop}`],
+    [`${rg.lab} · ${fmtDY(rg.from)} – ${fmtDY(rg.to)} · ${S.sess.length} buổi có ghi nhận${cfg.khenGv ? ' · ' + cfg.khenGv : ''}`],
+    ['', 'Mỗi lần khen cộng', D.k], ['', 'Mỗi lần cần cố gắng trừ', D.c], [],
+    ['STT', 'Họ và tên', 'Số lần khen', 'Số lần cần cố gắng', 'Điểm tổng', 'Nhận xét quá trình']];
+  const H = top.length, rows = R.map(s => [sttV(s.st), s.st.ten, s.tot, khCgT(s), khScore(s, D), NX[s.k] ?? khNx(s, S)]);
+  const last = H + rows.length;
+  const ws = XLSX.utils.aoa_to_sheet([...top, ...rows, [], ['', 'Cả lớp', S.tot, S.cgTot],
+    [`Điểm tổng = Số lần khen × ${fmt(D.k)} − Số lần cần cố gắng × ${fmt(D.c)}. Sửa hệ số ở ô C3, C4 thì cột Điểm tổng tự tính lại.`]]);
+  rows.forEach((r, i) => { const n = H + 1 + i; ws['E' + n].f = `ROUND(C${n}*$C$3-D${n}*$C$4,2)`; });
+  if (rows.length) { ws['C' + (last + 2)].f = `SUM(C${H + 1}:C${last})`; ws['D' + (last + 2)].f = `SUM(D${H + 1}:D${last})`; }
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }, { s: { r: last + 2, c: 0 }, e: { r: last + 2, c: 5 } }];
+  ws['!cols'] = [{ wch: 5 }, { wch: 26 }, { wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 110 }];
+  if (rows.length) ws['!autofilter'] = { ref: `A${H}:F${last}` };
+  // Trang 2: chi tiết từng loại lời khen
+  const det = [['STT', 'Họ và tên', ...TY.map(t => t.t), 'Tổng lượt khen', 'Số buổi được khen', 'Chưa trả lời được khi hỏi bài', 'Được nhắc cần cố gắng', 'Danh hiệu']];
+  R.forEach(s => det.push([sttV(s.st), s.st.ten, ...TY.map(t => s.by[t.id] || ''), s.tot, s.days, s.cg || '', s.cgm || '', s.tot ? khTier(s.tot).t : '']));
+  const wd = XLSX.utils.aoa_to_sheet(det); wd['!cols'] = [{ wch: 5 }, { wch: 26 }, ...TY.map(() => ({ wch: 12 })), { wch: 9 }, { wch: 9 }, { wch: 12 }, { wch: 12 }, { wch: 20 }];
+  // Trang 3: nhật kí từng buổi (khen và cần cố gắng)
+  const A = khAll(lop), G = khGoiAll(lop), C = khCgAll(lop), log = [['Ngày', 'Thứ', 'STT', 'Họ và tên', 'Nội dung', 'Số lần']];
+  S.sess.forEach(d => R.forEach(s => {
+    Object.entries((A[d] || {})[s.k] || {}).forEach(([id, n]) => log.push([fmtDY(d), khWd(d), sttV(s.st), s.st.ten, khLab(id), n]));
+    if ((G[d] || {})[s.k] === 's') log.push([fmtDY(d), khWd(d), sttV(s.st), s.st.ten, 'Cần cố gắng: chưa trả lời được khi hỏi bài', 1]);
+    const m = (C[d] || {})[s.k]; if (m > 0) log.push([fmtDY(d), khWd(d), sttV(s.st), s.st.ten, 'Cần cố gắng: thầy nhắc trong giờ', m]);
+  }));
+  const wl = XLSX.utils.aoa_to_sheet(log); wl['!cols'] = [{ wch: 11 }, { wch: 9 }, { wch: 5 }, { wch: 26 }, { wch: 40 }, { wch: 7 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Điểm khen thưởng'); XLSX.utils.book_append_sheet(wb, wd, 'Chi tiết lời khen'); XLSX.utils.book_append_sheet(wb, wl, 'Nhật kí từng buổi');
+  await saveFile(`diem-khen-thuong-lop-${slug(lop)}-${rg.k}.xlsx`, new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XL_MIME }), `Đã lưu Excel điểm khen thưởng lớp ${lop}`);
 }
 
 function renderXf() {
@@ -9863,18 +9951,24 @@ $('#gt_kt').addEventListener('click', e => {
   else if (a === 'msgcg') { const P = khPer(KH.per, KH.day), CG = khCgSum(lop, P); copyText(`Lớp ${lop} · ${P.lab}\nCác bạn cần cố gắng hơn ở buổi học tiếp theo: ${CG.map(z => z.st.ten).join(', ')}.\nCác em ôn lại bài cũ, buổi sau trả lời thật tốt để được khen nhé. Cố lên!${cfg.khenGv ? '\n' + cfg.khenGv : ''}`, 'Đã sao chép tin nhắn'); }
   else if (a === 'showbv') khShow(lop, 'bv');
   else if (a === 'xlsx') khXlsx(lop).catch(err => toast(err?.message || 'Không tạo được file Excel'));
-  else if (a === 'copynx') { const S = khSum(lop, khRange(KH.rg)), N = (cfg.khenNx || {})[lop] || {}; copyText((cfg.classes[lop] || []).map(st => { const z = S.L.find(q => q.st === st); return `${st.stt ? st.stt + '. ' : ''}${st.ten}: ${N[khKey(lop, st)] ?? khNx(z)}`; }).join('\n'), 'Đã sao chép nhận xét cả lớp'); }
+  else if (a === 'copynx') { const S = khSum(lop, khRange(KH.rg)), N = (cfg.khenNx || {})[lop] || {}; copyText((cfg.classes[lop] || []).map(st => { const z = S.L.find(q => q.st === st); return `${st.stt ? st.stt + '. ' : ''}${st.ten}: ${N[khKey(lop, st)] ?? khNx(z, S)}`; }).join('\n'), 'Đã sao chép nhận xét cả lớp'); }
 });
 $('#gt_kt').addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'khDate' && t.value) { KH.day = t.value > todayISO() ? todayISO() : t.value; renderClass(true); }
   else if (t.id === 'khRg') { KH.rg = t.value; renderClass(true); }
+  else if (t.id === 'khDk' || t.id === 'khDc') { t.value = fmt(khDiem()[t.id === 'khDk' ? 'k' : 'c']); t.removeAttribute('aria-invalid'); }
   else if (t.id === 'khSkip') { KH.call.skip = t.checked; renderClass(true); }
   else if (t.id === 'khCn') { KH.call.n = Math.max(1, Math.min(10, parseInt(t.value, 10) || 1)); renderClass(true); }
 });
 $('#gt_kt').addEventListener('input', e => {
   const t = e.target, lop = cfg.curClass;
   if (t.id === 'khGv') { cfg.khenGv = t.value.trim(); khSaveSoon(); }
+  else if (t.id === 'khDk' || t.id === 'khDc') {
+    const v = parseFloat(String(t.value).trim().replace(',', '.'));
+    if (!Number.isFinite(v) || v < 0 || v > 10) { t.setAttribute('aria-invalid', 'true'); return; }
+    t.removeAttribute('aria-invalid'); cfg.khenDiem = { ...khDiem(), [t.id === 'khDk' ? 'k' : 'c']: v }; khSaveSoon(); khDkRefresh();
+  }
   else if (t.dataset.khnx && lop) { cfg.khenNx ||= {}; (cfg.khenNx[lop] ||= {})[t.dataset.khnx] = t.value; khSaveSoon(); }
 });
 $('#gt_xd').addEventListener('change', e => {
@@ -11492,7 +11586,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Cài đặt: API key · Apps Script · cập nhật ---------- */
-var APP_VER = '2026.12.24-1444';
+var APP_VER = '2026.12.24-1505';
 var GAS_VER = +((($('#gasCode').textContent.match(/case 'ping':[^\n]*ver:\s*(\d+)/) || [])[1]) || 0);
 function jsq(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '); }
 function gasCodeText() { return $('#gasCode').textContent.replace(/^const MAT_KHAU = '[^'\n]*';/m, () => `const MAT_KHAU = '${jsq(cfg.gas.token)}';`); }
